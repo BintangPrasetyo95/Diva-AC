@@ -1526,6 +1526,12 @@ export const translations: Translations = {
     dash_add_sparepart: { id: '+ Sparepart', en: '+ Sparepart' },
     dash_to_start: { id: 'untuk memulai.', en: 'to start.' },
 
+    // Pagination
+    dash_showing: { id: 'Menampilkan', en: 'Showing' },
+    dash_of: { id: 'dari', en: 'of' },
+    dash_prev: { id: 'Sebelumnya', en: 'Previous' },
+    dash_next: { id: 'Berikutnya', en: 'Next' },
+
     // Inventory Form Modal Translations
     dash_edit_item: { id: 'Edit Item', en: 'Edit Item' },
     dash_add_new_item: { id: 'Tambah Item Baru', en: 'Add New Item' },
