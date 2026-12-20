@@ -17,7 +17,6 @@ DataTable,
 DataTableBody,DataTableHead,DataTableInner
 } from '@/components/ui/DataTable';
 import { useLanguage } from '@/hooks/use-language';
-import { downloadInvoicePdf } from '@/lib/downloadInvoice';
 
 interface OrderItem {
     id_sparepart: number;
@@ -278,6 +277,7 @@ export default function SparepartSellPage({ orders = [], spareparts = [] }: Prop
                                                             toast.loading('Generating PDF...', { id: `pdf-${order.id}` });
 
                                                             try {
+                                                                const { downloadInvoicePdf } = await import('@/lib/downloadInvoice');
                                                                 await downloadInvoicePdf('sparepart', order);
                                                                 toast.success('Invoice downloaded successfully!', { id: `pdf-${order.id}` });
                                                             } catch {

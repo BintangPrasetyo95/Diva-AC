@@ -38,4 +38,15 @@ class WelcomeController extends Controller
             'spareparts' => Sparepart::where('is_public', true)->get(),
         ]);
     }
+
+    /**
+     * Display the public detail page of a landing service.
+     */
+    public function serviceInfo(string $slug): Response
+    {
+        return Inertia::render('services/info', [
+            'service' => ServiceItem::query()->where('slug', '=', $slug)->firstOrFail(),
+            'settings' => StoreSetting::first(),
+        ]);
+    }
 }

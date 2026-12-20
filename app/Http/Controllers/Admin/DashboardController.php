@@ -22,26 +22,29 @@ class DashboardController extends Controller
 
         $now = now();
 
+        // Month boundaries as ranges so the date columns can use indexes
+        // (whereYear/whereMonth wrap the column in a function).
+        $monthStart = $now->copy()->startOfMonth()->toDateString();
+        $monthEnd = $now->copy()->endOfMonth()->toDateString();
+        $prevMonthStart = $now->copy()->subMonthNoOverflow()->startOfMonth()->toDateString();
+        $prevMonthEnd = $now->copy()->subMonthNoOverflow()->endOfMonth()->toDateString();
+
         // ── Monthly Revenue (service + sparepart sales) ──────────────────
-        $serviceRevenue = Service::whereYear('tanggal_service', $now->year)
-            ->whereMonth('tanggal_service', $now->month)
+        $serviceRevenue = Service::whereBetween('tanggal_service', [$monthStart, $monthEnd])
             ->where('bayar_service', '>', 0)
             ->sum('bayar_service');
 
-        $spareRevenue = PenjualanSparepart::whereYear('tanggal_penjualan', $now->year)
-            ->whereMonth('tanggal_penjualan', $now->month)
+        $spareRevenue = PenjualanSparepart::whereBetween('tanggal_penjualan', [$monthStart, $monthEnd])
             ->where('bayar', '>', 0)
             ->sum('bayar');
 
         $monthlyRevenue = $serviceRevenue + $spareRevenue;
 
         // Previous month for delta
-        $prevServiceRevenue = Service::whereYear('tanggal_service', $now->copy()->subMonth()->year)
-            ->whereMonth('tanggal_service', $now->copy()->subMonth()->month)
+        $prevServiceRevenue = Service::whereBetween('tanggal_service', [$prevMonthStart, $prevMonthEnd])
             ->sum('bayar_service');
 
-        $prevSpareRevenue = PenjualanSparepart::whereYear('tanggal_penjualan', $now->copy()->subMonth()->year)
-            ->whereMonth('tanggal_penjualan', $now->copy()->subMonth()->month)
+        $prevSpareRevenue = PenjualanSparepart::whereBetween('tanggal_penjualan', [$prevMonthStart, $prevMonthEnd])
             ->sum('bayar');
 
         $prevMonthRevenue = $prevServiceRevenue + $prevSpareRevenue;
@@ -59,12 +62,10 @@ class DashboardController extends Controller
         $outOfStockParts = Sparepart::where('stock_sparepart', 0)->count();
 
         // ── New Customers (this month) ────────────────────────────────────
-        $newCustomers = Pelanggan::whereYear('created_at', $now->year)
-            ->whereMonth('created_at', $now->month)
+        $newCustomers = Pelanggan::whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])
             ->count();
 
-        $prevNewCustomers = Pelanggan::whereYear('created_at', $now->copy()->subMonth()->year)
-            ->whereMonth('created_at', $now->copy()->subMonth()->month)
+        $prevNewCustomers = Pelanggan::whereBetween('created_at', [$now->copy()->subMonthNoOverflow()->startOfMonth(), $now->copy()->subMonthNoOverflow()->endOfMonth()])
             ->count();
 
         $customerDelta = $prevNewCustomers > 0

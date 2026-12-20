@@ -17,10 +17,15 @@ class IncomeController extends Controller
         $year = $request->integer('year', now()->year);
         $month = $request->integer('month', now()->month);
 
+        // Date ranges (not whereYear/whereMonth) so the date columns stay index-friendly.
+        $monthStart = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
+        $monthEnd = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
+        $yearStart = Carbon::create($year, 1, 1)->toDateString();
+        $yearEnd = Carbon::create($year, 12, 31)->toDateString();
+
         // ── Service income (bayar_service) ──────────────────────────────
         $serviceRows = Service::with(['mobil.pelanggan'])
-            ->whereYear('tanggal_service', $year)
-            ->whereMonth('tanggal_service', $month)
+            ->whereBetween('tanggal_service', [$monthStart, $monthEnd])
             ->whereNotNull('bayar_service')
             ->where('bayar_service', '>', 0)
             ->orderByDesc('tanggal_service')
@@ -35,8 +40,7 @@ class IncomeController extends Controller
             ]);
 
         // ── Sparepart sales income (bayar) ───────────────────────────────
-        $spareRows = PenjualanSparepart::whereYear('tanggal_penjualan', $year)
-            ->whereMonth('tanggal_penjualan', $month)
+        $spareRows = PenjualanSparepart::whereBetween('tanggal_penjualan', [$monthStart, $monthEnd])
             ->whereNotNull('bayar')
             ->where('bayar', '>', 0)
             ->orderByDesc('tanggal_penjualan')
@@ -60,22 +64,28 @@ class IncomeController extends Controller
         $grandTotal = $serviceTotal + $spareTotal;
 
         // ── 12-month chart data (current year) ──────────────────────────
-        $months = collect(range(1, 12))->map(function ($m) use ($year) {
-            $svc = Service::whereYear('tanggal_service', $year)
-                ->whereMonth('tanggal_service', $m)
-                ->where('bayar_service', '>', 0)
-                ->sum('bayar_service');
+        // Two queries for the whole year (was 24), grouped by month in PHP.
+        $serviceByMonth = Service::whereBetween('tanggal_service', [$yearStart, $yearEnd])
+            ->where('bayar_service', '>', 0)
+            ->get(['tanggal_service', 'bayar_service'])
+            ->groupBy(fn ($s) => Carbon::parse($s->tanggal_service)->month)
+            ->map(fn ($rows) => (float) $rows->sum('bayar_service'));
 
-            $spr = PenjualanSparepart::whereYear('tanggal_penjualan', $year)
-                ->whereMonth('tanggal_penjualan', $m)
-                ->where('bayar', '>', 0)
-                ->sum('bayar');
+        $spareByMonth = PenjualanSparepart::whereBetween('tanggal_penjualan', [$yearStart, $yearEnd])
+            ->where('bayar', '>', 0)
+            ->get(['tanggal_penjualan', 'bayar'])
+            ->groupBy(fn ($p) => Carbon::parse($p->tanggal_penjualan)->month)
+            ->map(fn ($rows) => (float) $rows->sum('bayar'));
+
+        $months = collect(range(1, 12))->map(function ($m) use ($serviceByMonth, $spareByMonth) {
+            $svc = $serviceByMonth->get($m, 0.0);
+            $spr = $spareByMonth->get($m, 0.0);
 
             return [
                 'month' => $m,
-                'service' => (float) $svc,
-                'sparepart' => (float) $spr,
-                'total' => (float) ($svc + $spr),
+                'service' => $svc,
+                'sparepart' => $spr,
+                'total' => $svc + $spr,
             ];
         });
 

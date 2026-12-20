@@ -42,7 +42,6 @@ DropdownMenuSeparator,
 import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useLanguage } from '@/hooks/use-language';
-import { downloadInvoicePdf } from '@/lib/downloadInvoice';
 
 interface Customer {
     id: number;
@@ -802,7 +801,7 @@ export default function ServicesPage({
                                                                 onSelect={(e) => {
                                                                     e.preventDefault();
                                                                     toast.loading('Generating PDF...', { id: `pdf-${service.id}` });
-                                                                    downloadInvoicePdf('service', service).then(() => {
+                                                                    import('@/lib/downloadInvoice').then(({ downloadInvoicePdf }) => downloadInvoicePdf('service', service)).then(() => {
                                                                         toast.success('Invoice downloaded successfully!', { id: `pdf-${service.id}` });
                                                                     }).catch((err) => {
                                                                         console.error("PDF Error:", err);

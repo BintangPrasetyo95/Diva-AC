@@ -7,14 +7,16 @@ import {
     m,
 } from 'framer-motion';
 import { ArrowLeft, Menu } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import AppearanceToggleTab from '@/components/appearance-tabs';
-import FluidBubblesScene from '@/components/FluidBubblesScene';
-import Preloader from '@/components/landing/Preloader';
 import { useLanguage } from '@/hooks/use-language';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
+
+// three.js / drei are heavy; keep them out of the entry bundle.
+const FluidBubblesScene = lazy(() => import('@/components/FluidBubblesScene'));
+const Preloader = lazy(() => import('@/components/landing/Preloader'));
 
 // Separate component so it always re-renders on language change,
 // even if the parent layout is memoized by the React compiler.
@@ -49,7 +51,9 @@ export default function AuthSplitLayout({
 
     return (
         <LazyMotion features={domAnimation}>
-            <Preloader onLoadingComplete={() => setIsLoaded(true)} />
+            <Suspense fallback={null}>
+                <Preloader onLoadingComplete={() => setIsLoaded(true)} />
+            </Suspense>
             <m.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{
@@ -66,7 +70,9 @@ export default function AuthSplitLayout({
                 <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
                     {/* 3D bubbles background - covers full screen on mobile, left 50% on desktop */}
                     <div className="absolute inset-0 z-0 lg:w-1/2">
-                        <FluidBubblesScene />
+                        <Suspense fallback={null}>
+                            <FluidBubblesScene />
+                        </Suspense>
                     </div>
 
                     {/* Left Column (hidden on mobile, shown on desktop) */}

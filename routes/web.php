@@ -14,13 +14,10 @@ use App\Http\Controllers\Admin\SparepartController;
 use App\Http\Controllers\Admin\StoreStatusController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\DriveImageController;
 use App\Http\Controllers\SparepartOrderController;
 use App\Http\Controllers\WelcomeController;
-use App\Models\ServiceItem;
-use App\Models\StoreSetting;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
 
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
 
@@ -30,40 +27,9 @@ Route::post('booking', [BookingController::class, 'store'])->name('booking.store
 Route::get('spareparts', [WelcomeController::class, 'spareparts'])->name('spareparts');
 Route::post('spareparts/order', [SparepartOrderController::class, 'store'])->name('spareparts.order');
 
-Route::get('services/info/{slug}', function ($slug) {
-    return Inertia::render('services/info', [
-        'service' => ServiceItem::query()->where('slug', '=', $slug)->firstOrFail(),
-        'settings' => StoreSetting::first(),
-    ]);
-})->name('services.info');
+Route::get('services/info/{slug}', [WelcomeController::class, 'serviceInfo'])->name('services.info');
 
-Route::get('drive-image/{path}', function ($path) {
-    // Public route: only serve images from the folders UploadImageAction writes to,
-    // never arbitrary files from the Drive folder.
-    $segments = explode('/', $path);
-
-    if (! in_array($segments[0], ['gallery', 'spareparts', 'branding', 'services'], true)
-        || in_array('..', $segments, true)) {
-        abort(404);
-    }
-
-    $disk = Storage::disk('google');
-
-    if (! $disk->exists($path)) {
-        abort(404);
-    }
-
-    $mimeType = $disk->mimeType($path);
-
-    if (! is_string($mimeType) || ! str_starts_with($mimeType, 'image/') || $mimeType === 'image/svg+xml') {
-        abort(404);
-    }
-
-    return response($disk->get($path), 200)
-        ->header('Content-Type', $mimeType)
-        ->header('X-Content-Type-Options', 'nosniff')
-        ->header('Cache-Control', 'public, max-age=86400'); // Cache for 1 day
-})->where('path', '.*')->name('drive.image');
+Route::get('drive-image/{path}', [DriveImageController::class, 'show'])->where('path', '.*')->name('drive.image');
 
 // Admin Pages
 Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
