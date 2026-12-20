@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Mobil;
 use App\Models\Pelanggan;
+use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,10 +14,40 @@ use Inertia\Response;
 
 class CustomerController extends Controller
 {
-    public function index(): Response
+    /** Sort key (query string) => column. */
+    private const SORTABLE = [
+        'joined' => 'created_at',
+        'name' => 'name',
+        'id' => 'id',
+        'cars' => 'mobils_count',
+    ];
+
+    public function index(Request $request): Response
     {
+        $filters = ListQuery::filters($request, array_keys(self::SORTABLE), 'joined', 'desc', ['L', 'P']);
+
+        $query = ListQuery::search(
+            Pelanggan::with('mobils')->withCount('mobils'),
+            ['name', 'no_telp', 'email', 'id'],
+            $filters['search'],
+        );
+
+        if ($filters['filter'] !== '') {
+            $query->where('jenis_kelamin', $filters['filter']);
+        }
+
+        $query->orderBy(self::SORTABLE[$filters['sort']], $filters['dir'])->orderBy('id', 'desc');
+
+        $now = now();
+
         return Inertia::render('customers', [
-            'customers' => Pelanggan::with('mobils')->orderBy('name', 'asc')->get(),
+            'customers' => ListQuery::paginate($query, $request),
+            'filters' => $filters,
+            'stats' => [
+                'totalCustomers' => Pelanggan::count(),
+                'totalVehicles' => Mobil::whereHas('pelanggan')->count(),
+                'newThisMonth' => Pelanggan::whereBetween('created_at', [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()])->count(),
+            ],
         ]);
     }
 

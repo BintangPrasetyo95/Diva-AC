@@ -41,8 +41,10 @@ DropdownMenuTrigger,
 DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { useDebounce } from '@/hooks/use-debounce';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
+import { useListQuery } from '@/hooks/use-list-query';
+import type { ListFilters, Paginated } from '@/types/pagination';
 
 interface Mobil {
     id: number;
@@ -93,17 +95,35 @@ const itemVariants: Variants = {
 
 export default function CustomersPage({
     customers,
+    filters,
+    stats,
 }: {
-    customers: Customer[];
+    customers: Paginated<Customer>;
+    filters: ListFilters;
+    stats: {
+        totalCustomers: number;
+        totalVehicles: number;
+        newThisMonth: number;
+    };
 }) {
     const { t } = useLanguage();
-    const [searchQuery, setSearchQuery] = React.useState('');
-    const debouncedSearchQuery = useDebounce(searchQuery, 300);
-    const [genderFilter, setGenderFilter] = React.useState('All');
-    const [sortConfig, setSortConfig] = React.useState<{
-        key: string;
-        direction: 'asc' | 'desc';
-    }>({ key: 'joined', direction: 'desc' });
+    const {
+        search: searchQuery,
+        setSearch: setSearchQuery,
+        sortConfig,
+        setSortConfig,
+        toggleSort: handleSort,
+        filter,
+        setFilter: setGenderFilter,
+        goToPage,
+    } = useListQuery({
+        path: '/admin/customers',
+        filters,
+        only: ['customers', 'filters', 'stats'],
+        defaults: { sort: 'joined', dir: 'desc' },
+    });
+    const genderFilter = filter || 'All';
+    const { totalCustomers, totalVehicles, newThisMonth } = stats;
 
     // Modals state
     const [isCustomerModalOpen, setIsCustomerModalOpen] = React.useState(false);
@@ -136,65 +156,6 @@ export default function CustomersPage({
         setIsCarModalOpen(true);
     };
 
-    const filteredCustomers = customers
-        .filter((c) => {
-            const matchesSearch =
-                (c.nama_pelanggan || '')
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase()) ||
-                (c.no_telp || '').includes(debouncedSearchQuery) ||
-                (c.email || '')
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase()) ||
-                String(c.id || '')
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase());
-            const matchesGender =
-                genderFilter === 'All' || c.jenis_kelamin === genderFilter;
-
-            return matchesSearch && matchesGender;
-        })
-        .sort((a, b) => {
-            const direction = sortConfig.direction === 'asc' ? 1 : -1;
-
-            if (sortConfig.key === 'joined') {
-                const dateA = new Date(
-                    a.created_at || a.tanggal_daftar,
-                ).getTime();
-                const dateB = new Date(
-                    b.created_at || b.tanggal_daftar,
-                ).getTime();
-
-                return (dateA - dateB) * direction;
-            }
-
-            if (sortConfig.key === 'name') {
-                return (
-                    a.nama_pelanggan.localeCompare(b.nama_pelanggan) * direction
-                );
-            }
-
-            if (sortConfig.key === 'id') {
-                return (a.id - b.id) * direction;
-            }
-
-            if (sortConfig.key === 'cars') {
-                return (a.mobils.length - b.mobils.length) * direction;
-            }
-
-            return 0;
-        });
-
-    const handleSort = (key: string) => {
-        setSortConfig((current) => ({
-            key,
-            direction:
-                current.key === key && current.direction === 'asc'
-                    ? 'desc'
-                    : 'asc',
-        }));
-    };
-
     const getSortIcon = (key: string) => {
         if (sortConfig.key !== key) {
             return (
@@ -208,22 +169,6 @@ export default function CustomersPage({
             <ArrowUpDown className="size-3 rotate-180 text-red-600 transition-transform" />
         );
     };
-
-    const totalCustomers = customers.length;
-    const totalVehicles = customers.reduce(
-        (sum, c) => sum + c.mobils.length,
-        0,
-    );
-    // Rough estimation of new this month
-    const newThisMonth = customers.filter((c) => {
-        const d = new Date(c.created_at || c.tanggal_daftar);
-        const now = new Date();
-
-        return (
-            d.getMonth() === now.getMonth() &&
-            d.getFullYear() === now.getFullYear()
-        );
-    }).length;
 
     return (
         <LazyMotion features={domAnimation}>
@@ -474,8 +419,8 @@ export default function CustomersPage({
                                     </tr>
                                 </DataTableHead>
                                 <DataTableBody>
-                                    {filteredCustomers.length > 0 ? (
-                                        filteredCustomers.map((customer) => (
+                                    {customers.data.length > 0 ? (
+                                        customers.data.map((customer) => (
                                             <tr
                                                 key={customer.id}
                                                 className="group transition-colors hover:bg-[#1b1b18]/1 dark:hover:bg-white/1"
@@ -651,6 +596,7 @@ export default function CustomersPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
+                        <PaginationBar paginator={customers} onPageChange={goToPage} />
                     </DataTable>
                 </m.div>
             </m.div>
