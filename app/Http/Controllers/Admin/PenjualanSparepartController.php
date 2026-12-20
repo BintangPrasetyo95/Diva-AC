@@ -6,6 +6,7 @@ use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
 use App\Models\PenjualanSparepart;
 use App\Models\Sparepart;
+use App\Support\ListQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -13,12 +14,13 @@ use Inertia\Response;
 
 class PenjualanSparepartController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $orders = PenjualanSparepart::with(['spareparts'])
-            ->orderByDesc('created_at')
-            ->get()
-            ->map(function ($order) {
+        $orders = ListQuery::paginate(
+            PenjualanSparepart::with(['spareparts'])->orderByDesc('created_at')->orderByDesc('id'),
+            $request,
+        )
+            ->through(function ($order) {
                 return [
                     'id' => $order->id,
                     'customer_name' => $order->customer_name ?? '-',

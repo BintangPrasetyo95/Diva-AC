@@ -16,7 +16,10 @@ import {
 DataTable,
 DataTableBody,DataTableHead,DataTableInner
 } from '@/components/ui/DataTable';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
+import { useListQuery } from '@/hooks/use-list-query';
+import type { ListFilters, Paginated } from '@/types/pagination';
 
 interface OrderItem {
     id_sparepart: number;
@@ -45,7 +48,7 @@ interface Order {
 }
 
 interface Props {
-    orders: Order[];
+    orders: Paginated<Order>;
     spareparts: Sparepart[];
 }
 
@@ -66,8 +69,19 @@ const itemVariants: Variants = {
     },
 };
 
-export default function SparepartSellPage({ orders = [], spareparts = [] }: Props) {
+// No search/filter/sort on this page: the hook is used only for page changes.
+const LIST_FILTERS: ListFilters = { search: '', sort: '', dir: 'desc', filter: '' };
+const LIST_ONLY = ['orders'];
+const LIST_DEFAULTS = { sort: '', dir: 'desc' } as const;
+
+export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
     const { t } = useLanguage();
+    const { goToPage } = useListQuery({
+        path: '/admin/spareparts/sell',
+        filters: LIST_FILTERS,
+        only: LIST_ONLY,
+        defaults: LIST_DEFAULTS,
+    });
 
     const [viewOrder, setViewOrder] = useState<Order | null>(null);
     const [editOrder, setEditOrder] = useState<Order | null>(null);
@@ -173,7 +187,7 @@ export default function SparepartSellPage({ orders = [], spareparts = [] }: Prop
                                     </tr>
                                 </DataTableHead>
                                 <DataTableBody>
-                                    {orders.map((order) => (
+                                    {orders.data.map((order) => (
                                         <tr
                                             key={order.id}
                                             className="group transition-colors hover:bg-[#1b1b18]/1 dark:hover:bg-white/1"
@@ -310,7 +324,7 @@ export default function SparepartSellPage({ orders = [], spareparts = [] }: Prop
                                             </td>
                                         </tr>
                                     ))}
-                                    {orders.length === 0 && (
+                                    {orders.data.length === 0 && (
                                         <tr>
                                             <td
                                                 colSpan={6}
@@ -323,6 +337,7 @@ export default function SparepartSellPage({ orders = [], spareparts = [] }: Prop
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
+                        <PaginationBar paginator={orders} onPageChange={goToPage} />
                     </DataTable>
                 </m.div>
             </m.div>            <OrderViewModal
