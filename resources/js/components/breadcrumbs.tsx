@@ -9,9 +9,9 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { useLanguage } from '@/hooks/use-language';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types/navigation';
 
-import { useLanguage } from '@/hooks/use-language';
 
 type Props = {
     breadcrumbs?: BreadcrumbItemType[];
@@ -19,6 +19,7 @@ type Props = {
 
 export function Breadcrumbs({ breadcrumbs = [] }: Props) {
     const { t } = useLanguage();
+
     if (!breadcrumbs.length) {
         return null;
     }

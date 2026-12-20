@@ -1,23 +1,24 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head,Link,router,usePage } from '@inertiajs/react';
 import type {
-    Variants} from 'framer-motion';
-import {
-    m,
-    LazyMotion,
-    domAnimation,
-    AnimatePresence,
+Variants
 } from 'framer-motion';
 import {
-    TrendingUp,
-    Wrench,
-    Package,
-    Users,
-    ArrowUpRight,
-    ArrowDownRight,
-    Clock,
-    CheckCircle2,
-    AlertCircle,
-    Plus,
+m,
+LazyMotion,
+domAnimation,
+AnimatePresence,
+} from 'framer-motion';
+import {
+TrendingUp,
+Wrench,
+Package,
+Users,
+ArrowUpRight,
+ArrowDownRight,
+Clock,
+CheckCircle2,
+AlertCircle,
+Plus,
 } from 'lucide-react';
 import React from 'react';
 import { useLanguage } from '@/hooks/use-language';
@@ -82,7 +83,6 @@ export default function Dashboard({
     monthlyRevenue,
     revenueDelta,
     totalServices,
-    urgentServices,
     lowStockParts,
     outOfStockParts,
     newCustomers,

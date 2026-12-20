@@ -1,31 +1,28 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link,usePage } from '@inertiajs/react';
 import {
-    LayoutGrid,
-    Wrench,
-    Package,
-    Users,
-    Settings,
-    HelpCircle,
-    ShoppingBag,
-    Image as ImageIcon,
-    ShieldCheck,
-    Store,
-    CircleUserRound,
-    Calendar,
+LayoutGrid,
+Wrench,
+Package,
+Users,
+Settings,Image as ImageIcon,
+ShieldCheck,
+Store,
+CircleUserRound,
+Calendar
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    SidebarGroup,
-    SidebarGroupLabel,
+Sidebar,
+SidebarContent,
+SidebarFooter,
+SidebarHeader,
+SidebarMenu,
+SidebarMenuButton,
+SidebarMenuItem,
+SidebarGroup,
+SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { useLanguage } from '@/hooks/use-language';
 import type { NavItem } from '@/types';

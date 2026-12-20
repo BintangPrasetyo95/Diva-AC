@@ -1,11 +1,10 @@
-import React, { useEffect } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
-import { useForm, router } from '@inertiajs/react';
-import { Banknote, XCircle, CheckCircle2 } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { m,AnimatePresence } from 'framer-motion';
+import { Banknote,XCircle,CheckCircle2 } from 'lucide-react';
+import React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { useLanguage } from '@/hooks/use-language';
-import { Service } from '@/types/admin';
+import type { Service } from '@/types/admin';
 
 interface ServicePaymentModalProps {
     isOpen: boolean;
@@ -18,13 +17,14 @@ export function ServicePaymentModal({
     onClose,
     payingService,
 }: ServicePaymentModalProps) {
-    const { t } = useLanguage();
-
     const isCurrentlyPaid = payingService ? Number(payingService.bayar_service || 0) >= Number(payingService.total_service || 0) : false;
     const [processing, setProcessing] = React.useState(false);
 
     const handleUpdatePayment = (isPaid: boolean) => {
-        if (!payingService) return;
+        if (!payingService) {
+return;
+}
+
         setProcessing(true);
 
         router.patch(`/admin/services/${payingService.id}/pay`, {

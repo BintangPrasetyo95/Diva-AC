@@ -1,20 +1,17 @@
-import { Head, useForm } from '@inertiajs/react';
-import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
+import { Head,useForm } from '@inertiajs/react';
+import { m,LazyMotion,domAnimation,AnimatePresence } from 'framer-motion';
 import {
-    Users,
-    UserPlus,
-    Shield,
-    MoreVertical,
-    Mail,
-    Trash2,
-    Edit2,
-    X,
-    CheckCircle2,
-    Loader2,
-    KeyRound,
-    User as UserIcon,
+UserPlus,
+Shield,Mail,
+Trash2,
+Edit2,
+X,
+CheckCircle2,
+Loader2,
+KeyRound,
+User as UserIcon
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React,{ useState } from 'react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/use-language';
 

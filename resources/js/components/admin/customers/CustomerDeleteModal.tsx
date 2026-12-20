@@ -1,11 +1,11 @@
-import React from 'react';
-import { m, AnimatePresence } from 'framer-motion';
 import { router } from '@inertiajs/react';
+import { m, AnimatePresence } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
+import React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { Customer } from '@/types/admin';
+import type { Customer } from '@/types/admin';
 
 interface CustomerDeleteModalProps {
     isOpen: boolean;
@@ -21,7 +21,9 @@ export function CustomerDeleteModal({
     const { t } = useLanguage();
 
     const handleDelete = () => {
-        if (!deletingCustomer) return;
+        if (!deletingCustomer) {
+return;
+}
 
         router.delete(`/admin/customers/${deletingCustomer.id}`, {
             preserveScroll: true,

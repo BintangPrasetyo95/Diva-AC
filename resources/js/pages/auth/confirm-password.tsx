@@ -1,14 +1,15 @@
-import { useLanguage } from '@/hooks/use-language';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useLanguage } from '@/hooks/use-language';
 import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
     const { t } = useLanguage();
+
     return (
         <>
             <Head title="Confirm password" />

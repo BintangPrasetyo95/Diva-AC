@@ -1,54 +1,48 @@
-import { Head, useForm, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import type {
-    Variants
+Variants
 } from 'framer-motion';
 import {
-    m,
-    LazyMotion,
-    domAnimation,
-    AnimatePresence,
+m,
+LazyMotion,
+domAnimation
 } from 'framer-motion';
 import {
-    Users,
-    Plus,
-    Search,
-    MoreHorizontal,
-    Phone,
-    Mail,
-    Car,
-    Edit3,
-    Trash2,
-    Filter,
-    ArrowUpDown,
-    UserPlus,
-    Calendar,
-    User,
-    X,
-    Loader2,
-    AlertTriangle,
+Users,
+Plus,
+Search,
+MoreHorizontal,
+Phone,
+Mail,
+Car,
+Edit3,
+Trash2,
+Filter,
+ArrowUpDown,
+UserPlus,
+Calendar,
+User
 } from 'lucide-react';
 import React from 'react';
-import { toast } from 'sonner';
+import { CarFormModal } from '@/components/admin/customers/CarFormModal';
+import { CustomerDeleteModal } from '@/components/admin/customers/CustomerDeleteModal';
+import { CustomerFormModal } from '@/components/admin/customers/CustomerFormModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuSeparator,
+DataTable,
+DataTableBody,DataTableHead,DataTableInner
+} from '@/components/ui/DataTable';
+import {
+DropdownMenu,
+DropdownMenuContent,
+DropdownMenuItem,
+DropdownMenuTrigger,
+DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import {
-    DataTable,
-    DataTableBody,
-    DataTableCell,
-    DataTableHead,
-    DataTableHeaderCell,
-    DataTableInner,
-} from '@/components/ui/DataTable';
-import { useLanguage } from '@/hooks/use-language';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useLanguage } from '@/hooks/use-language';
 
 interface Mobil {
     id: number;
@@ -73,9 +67,6 @@ interface Customer {
     created_at?: string;
 }
 
-import { CustomerFormModal } from '@/components/admin/customers/CustomerFormModal';
-import { CarFormModal } from '@/components/admin/customers/CarFormModal';
-import { CustomerDeleteModal } from '@/components/admin/customers/CustomerDeleteModal';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },

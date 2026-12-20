@@ -30,7 +30,9 @@ interface OrderViewModalProps {
 export function OrderViewModal({ isOpen, onClose, order }: OrderViewModalProps) {
     const { t } = useLanguage();
 
-    if (!order) return null;
+    if (!order) {
+return null;
+}
 
     return (
         <Modal

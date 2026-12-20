@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Actions\UploadImageAction;
 use App\Http\Controllers\Controller;
 use App\Models\ServiceItem;
 use Illuminate\Http\RedirectResponse;
@@ -10,7 +11,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Actions\UploadImageAction;
 
 class ServiceSettingsController extends Controller
 {
@@ -62,7 +62,7 @@ class ServiceSettingsController extends Controller
 
             // Handle file upload
             if ($request->hasFile("services.{$index}.image_file")) {
-                $action = new UploadImageAction();
+                $action = new UploadImageAction;
                 $path = $action->execute($request->file("services.{$index}.image_file"), 'services');
                 $serviceData['image'] = $path;
             }
@@ -89,7 +89,7 @@ class ServiceSettingsController extends Controller
                 if ($service) {
                     // Handle file upload and deletion of old image
                     if ($request->hasFile("services.{$index}.image_file")) {
-                        $action = new UploadImageAction();
+                        $action = new UploadImageAction;
                         $path = $action->execute($request->file("services.{$index}.image_file"), 'services', $service->image);
                         $serviceData['image'] = $path;
                     }

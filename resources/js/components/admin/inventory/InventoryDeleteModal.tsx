@@ -1,11 +1,11 @@
-import React from 'react';
-import { m, AnimatePresence } from 'framer-motion';
 import { router } from '@inertiajs/react';
+import { m, AnimatePresence } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
+import React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { Sparepart } from '@/types/admin'; // assume type is exported
+import type { Sparepart } from '@/types/admin'; // assume type is exported
 
 interface InventoryDeleteModalProps {
     isOpen: boolean;
@@ -21,7 +21,9 @@ export function InventoryDeleteModal({
     const { t } = useLanguage();
 
     const handleDelete = () => {
-        if (!deletingPart) return;
+        if (!deletingPart) {
+return;
+}
 
         router.delete(`/admin/inventory/${deletingPart.id}`, {
             preserveScroll: true,

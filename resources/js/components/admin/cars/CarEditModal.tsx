@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
+import React, { useEffect } from 'react';
 import { toast } from 'sonner';
+import { Modal } from '@/components/Modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
-import { Modal } from '@/components/Modal';
 
 interface CustomerOption {
     id: number;
@@ -56,7 +56,9 @@ export function CarEditModal({ isOpen, onClose, customers, editingCar }: CarEdit
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         
-        if (!editingCar) return;
+        if (!editingCar) {
+return;
+}
 
         put(`/admin/cars/${editingCar.id}`, {
             onSuccess: () => {

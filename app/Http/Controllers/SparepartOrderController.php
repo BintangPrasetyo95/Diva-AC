@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\SyncSparepartsAction;
 use App\Models\PenjualanSparepart;
 use App\Models\Sparepart;
 use App\Models\StoreSetting;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Actions\SyncSparepartsAction;
 
 class SparepartOrderController extends Controller
 {
@@ -20,7 +21,7 @@ class SparepartOrderController extends Controller
             'items' => 'required|array|min:1',
             'items.*.partId' => 'required|exists:sparepart,id',
             'items.*.jumlah' => 'nullable|integer|min:1',
-            'cf-turnstile-response' => ['required', 'string', new \App\Rules\Turnstile],
+            'cf-turnstile-response' => ['required', 'string', new Turnstile],
         ]);
 
         return DB::transaction(function () use ($validated) {
@@ -34,9 +35,9 @@ class SparepartOrderController extends Controller
                 'status' => 'pending',
             ]);
 
-            $action = new SyncSparepartsAction();
+            $action = new SyncSparepartsAction;
             $totalHarga = $action->execute($order, $validated['items'] ?? []);
-            
+
             $order->update(['total_harga' => $totalHarga]);
 
             // Generate WhatsApp Link

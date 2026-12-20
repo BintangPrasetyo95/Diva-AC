@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
-
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
 
 class StoreSetting extends Model
@@ -34,15 +33,25 @@ class StoreSetting extends Model
 
     public function getLogoUrlAttribute()
     {
-        if (! $this->logo_path) return null;
-        if (str_starts_with($this->logo_path, 'google:')) return route('drive.image', ['path' => substr($this->logo_path, 7)]);
+        if (! $this->logo_path) {
+            return null;
+        }
+        if (str_starts_with($this->logo_path, 'google:')) {
+            return route('drive.image', ['path' => substr($this->logo_path, 7)]);
+        }
+
         return asset('storage/'.$this->logo_path);
     }
 
     public function getFaviconUrlAttribute()
     {
-        if (! $this->favicon_path) return null;
-        if (str_starts_with($this->favicon_path, 'google:')) return route('drive.image', ['path' => substr($this->favicon_path, 7)]);
+        if (! $this->favicon_path) {
+            return null;
+        }
+        if (str_starts_with($this->favicon_path, 'google:')) {
+            return route('drive.image', ['path' => substr($this->favicon_path, 7)]);
+        }
+
         return asset('storage/'.$this->favicon_path);
     }
 

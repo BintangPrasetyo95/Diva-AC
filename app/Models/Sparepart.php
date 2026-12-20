@@ -2,19 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
-
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['nama_sparepart', 'tipe_sparepart', 'harga_sparepart', 'stock_sparepart', 'keterangan', 'image', 'is_public'])]
 class Sparepart extends Model
 {
-    use SoftDeletes;
-
     use HasFactory;
+    use SoftDeletes;
 
     protected $table = 'sparepart';
 

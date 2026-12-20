@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
-import { X, Loader2, Wrench, PlusCircle, Trash, Package } from 'lucide-react';
+import { X,Loader2,Wrench,PlusCircle,Trash } from 'lucide-react';
+import React,{ useState,useEffect } from 'react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
+import { ModalShell } from '@/components/ui/ModalShell';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
-import { ModalShell } from '@/components/ui/ModalShell';
-import { Service, Mobil, Mekanik, Sparepart, User } from '@/types/admin';
+import type { Service,Mobil,Mekanik,Sparepart,User } from '@/types/admin';
 
 interface ServiceFormModalProps {
     isOpen: boolean;
@@ -63,10 +63,12 @@ export function ServiceFormModal({
     useEffect(() => {
         if (isOpen) {
             clearErrors();
+
             if (editingService) {
                 setActiveTab('existing');
                 
                 const initialLines: LineItem[] = [];
+
                 if (editingService.jasas && editingService.jasas.length > 0) {
                     editingService.jasas.forEach((j: any) => {
                         initialLines.push({
@@ -78,6 +80,7 @@ export function ServiceFormModal({
                     });
                 } else if (editingService.tipe_service) {
                     const parts = editingService.tipe_service.split(',').map(s => s.trim()).filter(Boolean);
+
                     if (parts.length > 0) {
                         initialLines.push({
                             type: 'jasa',
@@ -85,6 +88,7 @@ export function ServiceFormModal({
                             qty: 1,
                             price: Number(editingService.harga_service || 0)
                         });
+
                         for (let i = 1; i < parts.length; i++) {
                             initialLines.push({
                                 type: 'jasa',
@@ -102,6 +106,7 @@ export function ServiceFormModal({
                         });
                     }
                 }
+
                 if (editingService.spareparts) {
                     editingService.spareparts.forEach(sp => {
                         initialLines.push({
@@ -201,6 +206,7 @@ export function ServiceFormModal({
         
         if (item.type === 'sparepart' && field === 'id') {
             const sp = spareparts.find(s => s.id === Number(value));
+
             if (sp) {
                 item.id = sp.id;
                 item.name = sp.nama_sparepart;
@@ -209,6 +215,7 @@ export function ServiceFormModal({
         } else {
             (item as any)[field] = value;
         }
+
         setLineItems(newItems);
     };
 
@@ -223,6 +230,7 @@ export function ServiceFormModal({
         
         if (!data.tipe_service) {
             toast.error(t('msg_service_req', 'Tipe Service wajib diisi (Minimal 1 Jasa)'));
+
             return;
         }
 

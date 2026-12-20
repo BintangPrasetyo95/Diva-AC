@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\UploadImageAction;
 use App\Http\Controllers\Controller;
 use App\Models\Sparepart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Actions\UploadImageAction;
 
 class SparepartController extends Controller
 {
@@ -33,7 +32,7 @@ class SparepartController extends Controller
         ]);
 
         if ($request->hasFile('image_file')) {
-            $action = new UploadImageAction();
+            $action = new UploadImageAction;
             $path = $action->execute($request->file('image_file'), 'spareparts');
             $validated['image'] = $path;
         }
@@ -58,7 +57,7 @@ class SparepartController extends Controller
         ]);
 
         if ($request->hasFile('image_file')) {
-            $action = new UploadImageAction();
+            $action = new UploadImageAction;
             $path = $action->execute($request->file('image_file'), 'spareparts', $sparepart->image);
             $validated['image'] = $path;
         }

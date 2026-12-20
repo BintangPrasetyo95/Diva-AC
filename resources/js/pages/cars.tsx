@@ -1,47 +1,32 @@
 import { Head } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
-import { m, LazyMotion, domAnimation } from 'framer-motion';
+import { m,LazyMotion,domAnimation } from 'framer-motion';
 import {
-    Car,
-    Search,
-    User,
-    Calendar,
-    Wrench,
-    ArrowUpDown,
-    Filter,
-    Plus,
-    MoreHorizontal,
-    Pencil,
+Car,
+Search,Calendar,
+Wrench,
+ArrowUpDown,Plus,
+MoreHorizontal,
+Pencil
 } from 'lucide-react';
 import React from 'react';
+import { CarCreateModal } from '@/components/admin/cars/CarCreateModal';
+import { CarEditModal } from '@/components/admin/cars/CarEditModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
+DataTable,
+DataTableBody,DataTableHead,DataTableInner
+} from '@/components/ui/DataTable';
+import {
+DropdownMenu,
+DropdownMenuContent,
+DropdownMenuItem,
+DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    DataTable,
-    DataTableBody,
-    DataTableCell,
-    DataTableHead,
-    DataTableHeaderCell,
-    DataTableInner,
-} from '@/components/ui/DataTable';
-import { CarCreateModal } from '@/components/admin/cars/CarCreateModal';
-import { CarEditModal } from '@/components/admin/cars/CarEditModal';
-import { useLanguage } from '@/hooks/use-language';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useLanguage } from '@/hooks/use-language';
 
 interface Sparepart {
     id: number;

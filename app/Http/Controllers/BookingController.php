@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -23,7 +24,7 @@ class BookingController extends Controller
             'booking_time' => 'required',
             'service_type' => 'required|string',
             'notes' => 'nullable|string',
-            'cf-turnstile-response' => ['required', 'string', new \App\Rules\Turnstile],
+            'cf-turnstile-response' => ['required', 'string', new Turnstile],
         ]);
 
         // Get current max queue order for that date

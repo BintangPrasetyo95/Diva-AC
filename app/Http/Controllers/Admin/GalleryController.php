@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\UploadImageAction;
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
-use App\Actions\UploadImageAction;
 
 class GalleryController extends Controller
 {
@@ -26,7 +26,7 @@ class GalleryController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        $action = new UploadImageAction();
+        $action = new UploadImageAction;
         $path = $action->execute($request->file('image'), 'gallery');
 
         GalleryItem::create([

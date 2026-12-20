@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\CreateCustomerAndCarAction;
 use App\Http\Controllers\Controller;
 use App\Models\Mobil;
 use App\Models\Pelanggan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Actions\CreateCustomerAndCarAction;
 
 class CarController extends Controller
 {
@@ -67,7 +66,7 @@ class CarController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        $action = new CreateCustomerAndCarAction();
+        $action = new CreateCustomerAndCarAction;
         $action->execute($validated);
 
         return back()->with('success', 'Pelanggan dan kendaraan berhasil ditambahkan.');

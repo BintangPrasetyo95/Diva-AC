@@ -10,15 +10,16 @@ class SyncSparepartsAction
     /**
      * Syncs spareparts to a model (Service or PenjualanSparepart) and returns the total price.
      *
-     * @param Model $model The model that has a `spareparts()` BelongsToMany relationship.
-     * @param array|null $items Array of items containing 'id' (or 'partId') and 'jumlah'. 
-     *                          It can optionally contain 'harga_satuan', but if missing, it will fetch from DB.
+     * @param  Model  $model  The model that has a `spareparts()` BelongsToMany relationship.
+     * @param  array|null  $items  Array of items containing 'id' (or 'partId') and 'jumlah'.
+     *                             It can optionally contain 'harga_satuan', but if missing, it will fetch from DB.
      * @return float The total price of the synced spareparts.
      */
     public function execute(Model $model, ?array $items): float
     {
         if (empty($items)) {
             $model->spareparts()->sync([]);
+
             return 0.0;
         }
 
@@ -28,7 +29,7 @@ class SyncSparepartsAction
         foreach ($items as $item) {
             $partId = $item['id'] ?? $item['partId'];
             $jumlah = $item['jumlah'] ?? 1;
-            
+
             // Allow overriding harga_satuan from request, otherwise fetch current price
             if (isset($item['harga_satuan'])) {
                 $harga = (float) $item['harga_satuan'];

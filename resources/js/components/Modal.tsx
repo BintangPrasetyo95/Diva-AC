@@ -1,6 +1,6 @@
-import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import React from 'react';
 import { useLanguage } from '@/hooks/use-language';
 
 interface ModalProps {

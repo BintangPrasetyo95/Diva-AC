@@ -1,28 +1,28 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import type { Variants} from 'framer-motion';
-import { m, LazyMotion, domAnimation } from 'framer-motion';
+import { Head,Link,usePage } from '@inertiajs/react';
+import type { Variants } from 'framer-motion';
+import { m,LazyMotion,domAnimation } from 'framer-motion';
 import {
-    Wrench,
-    ArrowLeft,
-    Printer,
-    CheckCircle2,
-    Clock,
-    User,
-    Car,
-    Phone,
-    Calendar,
-    Settings,
-    ShieldCheck,
-    ChevronRight,
-    MapPin,
-    Package,
-    CreditCard,
+Wrench,
+ArrowLeft,
+Printer,
+CheckCircle2,
+Clock,
+User,
+Car,
+Phone,
+Calendar,
+Settings,
+ShieldCheck,
+ChevronRight,
+MapPin,
+Package,
+CreditCard,
 } from 'lucide-react';
 import React from 'react';
+import { ServiceFormModal } from '@/components/admin/services/ServiceFormModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { ServiceFormModal } from '@/components/admin/services/ServiceFormModal';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -47,7 +47,7 @@ const itemVariants: Variants = {
     },
 };
 
-export default function ServiceDetails({ id, service, mobils, mekaniks, spareparts, users }: { id: string, service: any, mobils: any[], mekaniks: any[], spareparts: any[], users: any[] }) {
+export default function ServiceDetails({ service, mobils, mekaniks, spareparts, users }: { id: string, service: any, mobils: any[], mekaniks: any[], spareparts: any[], users: any[] }) {
     const { t } = useLanguage();
     const { auth } = usePage().props as any;
     const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
@@ -63,6 +63,7 @@ export default function ServiceDetails({ id, service, mobils, mekaniks, sparepar
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
+
         return date.toLocaleDateString('id-ID', {
             day: '2-digit',
             month: 'long',
@@ -71,6 +72,7 @@ export default function ServiceDetails({ id, service, mobils, mekaniks, sparepar
     };
 
     const invoiceItems: any[] = [];
+
     if (service.jasas && service.jasas.length > 0) {
         service.jasas.forEach((jasa: any) => {
             invoiceItems.push({

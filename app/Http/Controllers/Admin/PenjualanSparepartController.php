@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
 use App\Models\PenjualanSparepart;
 use App\Models\Sparepart;
@@ -9,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Actions\SyncSparepartsAction;
 
 class PenjualanSparepartController extends Controller
 {
@@ -104,7 +104,7 @@ class PenjualanSparepartController extends Controller
                 'address' => $validated['address'],
             ]);
 
-            $action = new SyncSparepartsAction();
+            $action = new SyncSparepartsAction;
             $totalHarga = $action->execute($order, $validated['items'] ?? []);
 
             $order->update(['total_harga' => $totalHarga]);

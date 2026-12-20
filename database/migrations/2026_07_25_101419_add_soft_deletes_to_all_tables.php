@@ -12,10 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         $tables = [
-            'users', 'mekanik', 'mobil', 'sparepart', 'service', 
-            'service_items', 'service_jasa', 'penjualan_sparepart', 
-            'penjualan_sparepart_detail', 'gallery_items', 'admins', 
-            'bookings', 'store_settings'
+            'users', 'mekanik', 'mobil', 'sparepart', 'service',
+            'service_items', 'service_jasa', 'penjualan_sparepart',
+            'penjualan_sparepart_detail', 'gallery_items', 'admins',
+            'bookings', 'store_settings',
         ];
 
         foreach ($tables as $tableName) {
@@ -33,10 +33,10 @@ return new class extends Migration
     public function down(): void
     {
         $tables = [
-            'users', 'mekanik', 'mobil', 'sparepart', 'service', 
-            'service_items', 'service_jasa', 'penjualan_sparepart', 
-            'penjualan_sparepart_detail', 'gallery_items', 'admins', 
-            'bookings', 'store_settings'
+            'users', 'mekanik', 'mobil', 'sparepart', 'service',
+            'service_items', 'service_jasa', 'penjualan_sparepart',
+            'penjualan_sparepart_detail', 'gallery_items', 'admins',
+            'bookings', 'store_settings',
         ];
 
         foreach ($tables as $tableName) {

@@ -3,11 +3,17 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Google\Client;
+use Google\Service\Drive;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use League\Flysystem\Filesystem;
+use Masbug\Flysystem\GoogleDriveAdapter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,10 +32,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        \Illuminate\Support\Facades\Storage::extend('google', function($app, $config) {
+        Storage::extend('google', function ($app, $config) {
             $options = [];
-            $client = new \Google\Client();
-            
+            $client = new Client;
+
             // Force IPv4 to prevent hanging on Windows/certain networks
             $httpClient = new \GuzzleHttp\Client([
                 'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4],
@@ -40,12 +46,12 @@ class AppServiceProvider extends ServiceProvider
             $client->setClientId($config['clientId']);
             $client->setClientSecret($config['clientSecret']);
             $client->refreshToken($config['refreshToken']);
-            
-            $service = new \Google\Service\Drive($client);
-            $adapter = new \Masbug\Flysystem\GoogleDriveAdapter($service, $config['folder'] ?? '/', $options);
-            $driver = new \League\Flysystem\Filesystem($adapter);
 
-            return new \Illuminate\Filesystem\FilesystemAdapter($driver, $adapter);
+            $service = new Drive($client);
+            $adapter = new GoogleDriveAdapter($service, $config['folder'] ?? '/', $options);
+            $driver = new Filesystem($adapter);
+
+            return new FilesystemAdapter($driver, $adapter);
         });
     }
 

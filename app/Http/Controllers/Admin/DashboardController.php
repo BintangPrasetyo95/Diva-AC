@@ -8,12 +8,13 @@ use App\Models\PenjualanSparepart;
 use App\Models\Service;
 use App\Models\Sparepart;
 use App\Models\StoreSetting;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(): Response|\Illuminate\Http\RedirectResponse
+    public function index(): Response|RedirectResponse
     {
         if (auth()->user() && auth()->user()->role === 'customer') {
             return redirect()->route('admin.my-account');

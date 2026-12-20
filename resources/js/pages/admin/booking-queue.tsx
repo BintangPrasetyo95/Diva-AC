@@ -1,35 +1,35 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { format, addDays, startOfDay } from 'date-fns';
-import { id, enUS } from 'date-fns/locale';
-import { LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
+import { Head,router,useForm } from '@inertiajs/react';
+import { format,addDays,startOfDay } from 'date-fns';
+import { id,enUS } from 'date-fns/locale';
+import { LazyMotion,domAnimation,m } from 'framer-motion';
 import {
-    Calendar,
-    Clock,
-    Car,
-    ChevronLeft,
-    ChevronRight,
-    CheckCircle2,
-    XCircle,
-    Wrench,
-    Plus,
-    Loader2,
+Calendar,
+Clock,
+Car,
+ChevronLeft,
+ChevronRight,
+CheckCircle2,
+XCircle,
+Wrench,
+Plus,
+Loader2,
 } from 'lucide-react';
-import React, { useState, useMemo } from 'react';
+import React,{ useState,useMemo } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+Dialog,
+DialogContent,
+DialogHeader,
+DialogTitle,
+DialogDescription,
+DialogFooter,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SearchableSelect } from '@/components/ui/searchable-select';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/components/ui/dialog';
-import AppLayout from '@/layouts/app-layout';
 import { useLanguage } from '@/hooks/use-language';
+import AppLayout from '@/layouts/app-layout';
 
 interface Booking {
     id: number;
@@ -306,7 +306,10 @@ export default function BookingQueue({ bookings }: Props) {
             {/* Create Booking Dialog */}
             <Dialog open={isCreateOpen} onOpenChange={(open) => {
                 setIsCreateOpen(open);
-                if (!open) reset();
+
+                if (!open) {
+reset();
+}
             }}>
                 <DialogContent className="max-w-md rounded-4xl border-none p-8 bg-white dark:bg-[#121212]">
                     <DialogHeader>

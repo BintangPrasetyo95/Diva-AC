@@ -1,54 +1,47 @@
-import { Head, Link, useForm, router } from '@inertiajs/react';
+import { Head,Link } from '@inertiajs/react';
 import type {
-    Variants
+Variants
 } from 'framer-motion';
 import {
-    m,
-    LazyMotion,
-    domAnimation,
-    AnimatePresence,
+m,
+LazyMotion,
+domAnimation
 } from 'framer-motion';
 import {
-    Wrench,
-    Plus,
-    Search,
-    MoreHorizontal,
-    Clock,
-    CheckCircle2,
-    Calendar,
-    Filter,
-    ArrowUpDown,
-    User,
-    Car,
-    X,
-    Loader2,
-    AlertTriangle,
-    PlusCircle,
-    Trash,
+Wrench,
+Plus,
+Search,
+MoreHorizontal,
+Clock,
+CheckCircle2,
+Calendar,
+Filter,
+ArrowUpDown,
+User,
+Car,
+X
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
 import { toast } from 'sonner';
+import { ServiceDeleteModal } from '@/components/admin/services/ServiceDeleteModal';
+import { ServiceFormModal } from '@/components/admin/services/ServiceFormModal';
+import { ServicePaymentModal } from '@/components/admin/services/ServicePaymentModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuSeparator,
+DataTable,
+DataTableBody,DataTableHead,DataTableInner
+} from '@/components/ui/DataTable';
+import {
+DropdownMenu,
+DropdownMenuContent,
+DropdownMenuItem,
+DropdownMenuTrigger,
+DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { SearchableSelect } from '@/components/ui/searchable-select';
-import {
-    DataTable,
-    DataTableBody,
-    DataTableCell,
-    DataTableHead,
-    DataTableHeaderCell,
-    DataTableInner,
-} from '@/components/ui/DataTable';
-import { useLanguage } from '@/hooks/use-language';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useLanguage } from '@/hooks/use-language';
 import { downloadInvoicePdf } from '@/lib/downloadInvoice';
 
 interface Customer {
@@ -84,9 +77,6 @@ interface Service {
     spareparts?: any[];
 }
 
-import { ServiceFormModal } from '@/components/admin/services/ServiceFormModal';
-import { ServiceDeleteModal } from '@/components/admin/services/ServiceDeleteModal';
-import { ServicePaymentModal } from '@/components/admin/services/ServicePaymentModal';
 
 interface User {
     id: number;

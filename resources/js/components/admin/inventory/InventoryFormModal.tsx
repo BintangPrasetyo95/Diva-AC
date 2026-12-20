@@ -1,13 +1,13 @@
-import React, { useEffect, useRef } from 'react';
 import { useForm } from '@inertiajs/react';
 import { X, Loader2, Upload, PackagePlus, Edit3 } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useLanguage } from '@/hooks/use-language';
 import { ModalShell } from '@/components/ui/ModalShell';
-import { Sparepart } from '@/types/admin'; // Make sure type exists or adjust import
+import { useLanguage } from '@/hooks/use-language';
+import type { Sparepart } from '@/types/admin'; // Make sure type exists or adjust import
 
 interface InventoryFormModalProps {
     isOpen: boolean;
@@ -38,6 +38,7 @@ export function InventoryFormModal({
     useEffect(() => {
         if (isOpen) {
             clearErrors();
+
             if (editingPart) {
                 setData({
                     nama_sparepart: editingPart.nama_sparepart,

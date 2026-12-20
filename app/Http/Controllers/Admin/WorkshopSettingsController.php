@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\UploadImageAction;
 use App\Http\Controllers\Controller;
 use App\Models\StoreSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Actions\UploadImageAction;
 
 class WorkshopSettingsController extends Controller
 {
@@ -66,7 +65,7 @@ class WorkshopSettingsController extends Controller
         ]);
 
         if ($request->hasFile('logo')) {
-            $action = new UploadImageAction();
+            $action = new UploadImageAction;
             $path = $action->execute($request->file('logo'), 'branding', $settings->logo_path);
             $validated['logo_path'] = $path;
         }

@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
 import { X, Loader2, Car } from 'lucide-react';
+import React, { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
-import { useLanguage } from '@/hooks/use-language';
 import { ModalShell } from '@/components/ui/ModalShell';
-import { Customer } from '@/types/admin';
+import { useLanguage } from '@/hooks/use-language';
+import type { Customer } from '@/types/admin';
 
 interface CarFormModalProps {
     isOpen: boolean;
@@ -57,7 +57,9 @@ export function CarFormModal({
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!targetCustomerForCar) return;
+        if (!targetCustomerForCar) {
+return;
+}
 
         post(`/admin/customers/${targetCustomerForCar.id}/mobils`, {
             preserveScroll: true,

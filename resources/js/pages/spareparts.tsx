@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { Turnstile } from '@marsidev/react-turnstile';
 import { LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
 import {
     ArrowLeft,
@@ -23,7 +24,6 @@ import {
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
 import { login, register } from '@/routes';
-import { Turnstile } from '@marsidev/react-turnstile';
 
 interface Sparepart {
     id: number;

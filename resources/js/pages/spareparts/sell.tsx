@@ -1,26 +1,22 @@
-import { Head, router } from '@inertiajs/react';
+import { Head,router } from '@inertiajs/react';
 import type {
-    Variants
+Variants
 } from 'framer-motion';
 import {
-    m,
-    LazyMotion,
-    domAnimation,
+m,
+LazyMotion,
+domAnimation,
 } from 'framer-motion';
-import { CheckCircle2, XCircle, Clock, Eye, Edit, Printer, Download, Share2 } from 'lucide-react';
-import React, { useState } from 'react';
+import { CheckCircle2,XCircle,Clock,Eye,Edit,Printer,Download,Share2 } from 'lucide-react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-import { useLanguage } from '@/hooks/use-language';
-import {
-    DataTable,
-    DataTableBody,
-    DataTableCell,
-    DataTableHead,
-    DataTableHeaderCell,
-    DataTableInner,
-} from '@/components/ui/DataTable';
-import { OrderViewModal } from '@/components/admin/spareparts/OrderViewModal';
 import { OrderEditModal } from '@/components/admin/spareparts/OrderEditModal';
+import { OrderViewModal } from '@/components/admin/spareparts/OrderViewModal';
+import {
+DataTable,
+DataTableBody,DataTableHead,DataTableInner
+} from '@/components/ui/DataTable';
+import { useLanguage } from '@/hooks/use-language';
 import { downloadInvoicePdf } from '@/lib/downloadInvoice';
 
 interface OrderItem {
@@ -280,10 +276,11 @@ export default function SparepartSellPage({ orders = [], spareparts = [] }: Prop
                                                     <button
                                                         onClick={async () => {
                                                             toast.loading('Generating PDF...', { id: `pdf-${order.id}` });
+
                                                             try {
                                                                 await downloadInvoicePdf('sparepart', order);
                                                                 toast.success('Invoice downloaded successfully!', { id: `pdf-${order.id}` });
-                                                            } catch (err) {
+                                                            } catch {
                                                                 toast.error('Failed to generate PDF', { id: `pdf-${order.id}` });
                                                             }
                                                         }}

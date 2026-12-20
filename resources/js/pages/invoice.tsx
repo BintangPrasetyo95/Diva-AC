@@ -1,6 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { scale } from 'framer-motion';
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 interface Props {
     type: 'service' | 'sparepart';
@@ -17,7 +16,10 @@ export function InvoiceTemplate({ type, data, autoPrint = true }: Props) {
     }, [autoPrint]);
 
     const formatCurrency = (amount: number | string) => {
-        if (amount === null || amount === undefined || isNaN(Number(amount))) return '-';
+        if (amount === null || amount === undefined || isNaN(Number(amount))) {
+return '-';
+}
+
         return new Intl.NumberFormat('id-ID', {
             style: 'currency',
             currency: 'IDR',
@@ -26,9 +28,16 @@ export function InvoiceTemplate({ type, data, autoPrint = true }: Props) {
     };
 
     const formatDate = (dateString: string) => {
-        if (!dateString) return '-';
+        if (!dateString) {
+return '-';
+}
+
         const date = new Date(dateString);
-        if (isNaN(date.getTime())) return '-';
+
+        if (isNaN(date.getTime())) {
+return '-';
+}
+
         return date.toLocaleDateString('id-ID', {
             day: '2-digit',
             month: 'long',

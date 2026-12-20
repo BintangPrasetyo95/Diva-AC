@@ -1,21 +1,8 @@
-import { m, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { m,AnimatePresence } from 'framer-motion';
+import { X,ChevronLeft,ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/hooks/use-language';
-
-const images = [
-    '/img/gallery/g1.jpg',
-    '/img/gallery/g2.jpg',
-    '/img/gallery/g3.jpg',
-    '/img/gallery/g4.jpg',
-    '/img/gallery/g5.jpg',
-    '/img/gallery/g6.jpg',
-    '/img/gallery/g7.jpg',
-    '/img/gallery/g8.jpg',
-    '/img/gallery/g9.jpg',
-    '/img/gallery/g10.jpg',
-];
 
 function Lightbox({
     images,

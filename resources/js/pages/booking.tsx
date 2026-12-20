@@ -1,25 +1,25 @@
-import { Head, Link, usePage, useForm } from '@inertiajs/react';
-import { LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
+import { Head,Link,usePage,useForm } from '@inertiajs/react';
+import { Turnstile } from '@marsidev/react-turnstile';
+import { LazyMotion,domAnimation,m,AnimatePresence } from 'framer-motion';
 import {
-    ArrowLeft,
-    Calendar,
-    Clock,
-    Car,
-    Phone,
-    User,
-    PenTool,
-    Menu,
-    Loader2,
-    CheckCircle2
+ArrowLeft,
+Calendar,
+Clock,
+Car,
+Phone,
+User,
+PenTool,
+Menu,
+Loader2,
+CheckCircle2
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React,{ useState } from 'react';
 import { toast } from 'sonner';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
-import { dashboard, login, register } from '@/routes';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { login,register } from '@/routes';
 
 export default function Booking() {
     const { t, language, setLanguage } = useLanguage();

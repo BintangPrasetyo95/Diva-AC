@@ -2,17 +2,17 @@
 
 namespace App\Actions;
 
-use App\Models\Pelanggan;
 use App\Models\Mobil;
-use Illuminate\Support\Facades\Hash;
+use App\Models\Pelanggan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class CreateCustomerAndCarAction
 {
     /**
      * Creates a new customer (Pelanggan) and a new car (Mobil) associated with them.
      *
-     * @param array $data The validated data containing customer and car details.
+     * @param  array  $data  The validated data containing customer and car details.
      * @return Mobil The newly created car instance.
      */
     public function execute(array $data): Mobil
@@ -20,7 +20,7 @@ class CreateCustomerAndCarAction
         return DB::transaction(function () use ($data) {
             $user = Pelanggan::create([
                 'name' => $data['nama_pelanggan'],
-                'username' => strtolower(str_replace(' ', '', $data['nama_pelanggan'])) . rand(100, 999),
+                'username' => strtolower(str_replace(' ', '', $data['nama_pelanggan'])).rand(100, 999),
                 'email' => $data['email'] ?? null,
                 'no_telp' => $data['no_telp'],
                 'alamat' => $data['alamat'] ?? null,

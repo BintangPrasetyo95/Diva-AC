@@ -1,12 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
 import {
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    SidebarMenuSub,
-    SidebarMenuSubButton,
-    SidebarMenuSubItem,
+SidebarMenu,
+SidebarMenuButton,
+SidebarMenuItem,
+SidebarMenuSub,
+SidebarMenuSubButton,
+SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';

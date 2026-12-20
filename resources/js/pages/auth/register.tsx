@@ -1,4 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
+import { Turnstile } from '@marsidev/react-turnstile';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -9,8 +11,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { useLanguage } from '@/hooks/use-language';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
-import { Turnstile } from '@marsidev/react-turnstile';
-import { useState } from 'react';
 
 export default function Register() {
     const { t } = useLanguage();

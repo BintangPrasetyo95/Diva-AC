@@ -1,7 +1,7 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
 import html2canvas from 'html2canvas-pro';
 import html2pdf from 'html2pdf.js';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
 import { InvoiceTemplate } from '@/pages/invoice';
 
 const generatePdfBlob = async (type: 'service' | 'sparepart', data: any, invoiceNo: string): Promise<Blob> => {
@@ -35,16 +35,28 @@ const generatePdfBlob = async (type: 'service' | 'sparepart', data: any, invoice
                     const html2pdfLib = (html2pdf as any).default || html2pdf;
                     html2pdfLib().set(opt).from(canvas).output('blob').then((blob: Blob) => {
                         root.unmount();
-                        if (document.body.contains(container)) document.body.removeChild(container);
+
+                        if (document.body.contains(container)) {
+document.body.removeChild(container);
+}
+
                         resolve(blob);
                     }).catch((err: any) => {
                         root.unmount();
-                        if (document.body.contains(container)) document.body.removeChild(container);
+
+                        if (document.body.contains(container)) {
+document.body.removeChild(container);
+}
+
                         reject(err);
                     });
                 } catch (err) {
                     root.unmount();
-                    if (document.body.contains(container)) document.body.removeChild(container);
+
+                    if (document.body.contains(container)) {
+document.body.removeChild(container);
+}
+
                     reject(err);
                 }
             }, 500);

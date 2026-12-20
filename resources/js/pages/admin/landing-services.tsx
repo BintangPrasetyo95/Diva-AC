@@ -1,39 +1,33 @@
-import { Head, useForm } from '@inertiajs/react';
-import { Reorder, useDragControls } from 'framer-motion';
+import { Head,useForm } from '@inertiajs/react';
+import { Reorder,useDragControls } from 'framer-motion';
 import {
-    Image as ImageIcon,
-    Plus,
-    Trash2,
-    X,
-    Upload,
-    CheckCircle2,
-    Loader2,
-    Edit2,
-    Save,
-    Wind,
-    ShoppingCart,
-    PenTool,
-    Gauge,
-    ShieldCheck,
-    History,
-    Wrench,
-    Globe,
-    Layout,
-    ChevronDown,
-    GripVertical,
-    PlusCircle,
-    Trash,
+Image as ImageIcon,Trash2,Upload,
+CheckCircle2,
+Loader2,Save,
+Wind,
+ShoppingCart,
+PenTool,
+Gauge,
+ShieldCheck,
+History,
+Wrench,
+Globe,
+Layout,
+ChevronDown,
+GripVertical,
+PlusCircle,
+Trash
 } from 'lucide-react';
-import React, { useState, useCallback } from 'react';
+import React,{ useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
+Dialog,
+DialogContent,
+DialogHeader,
+DialogTitle,
+DialogDescription,
+DialogFooter,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

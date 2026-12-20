@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
 import { X, Loader2, Users } from 'lucide-react';
+import React, { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { ModalShell } from '@/components/ui/ModalShell';
 import { useLanguage } from '@/hooks/use-language';
-import { Customer } from '@/types/admin'; // assume we'll move types to a shared file or we can define here
+import type { Customer } from '@/types/admin'; // assume we'll move types to a shared file or we can define here
 
 interface CustomerFormModalProps {
     isOpen: boolean;
@@ -43,6 +43,7 @@ export function CustomerFormModal({
     useEffect(() => {
         if (isOpen) {
             clearErrors();
+
             if (editingCustomer) {
                 setData({
                     nama_pelanggan: editingCustomer.nama_pelanggan,

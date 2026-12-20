@@ -1,11 +1,11 @@
-import React from 'react';
-import { m, AnimatePresence } from 'framer-motion';
 import { router } from '@inertiajs/react';
+import { m, AnimatePresence } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
+import React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { Service } from '@/types/admin';
+import type { Service } from '@/types/admin';
 
 interface ServiceDeleteModalProps {
     isOpen: boolean;
@@ -21,7 +21,9 @@ export function ServiceDeleteModal({
     const { t } = useLanguage();
 
     const handleDelete = () => {
-        if (!deletingService) return;
+        if (!deletingService) {
+return;
+}
 
         router.delete(`/admin/services/${deletingService.id}`, {
             preserveScroll: true,

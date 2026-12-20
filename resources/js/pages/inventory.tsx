@@ -1,57 +1,46 @@
-import { Head, useForm, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import type {
-    Variants
+Variants
 } from 'framer-motion';
 import {
-    m,
-    LazyMotion,
-    domAnimation,
-    AnimatePresence,
+m,
+LazyMotion,
+domAnimation
 } from 'framer-motion';
 import {
-    Package,
-    Plus,
-    Search,
-    MoreHorizontal,
-    AlertTriangle,
-    ArrowUpDown,
-    Filter,
-    Layers,
-    Tag,
-    History,
-    Edit3,
-    Trash2,
-    PackagePlus,
-    X,
-    Upload,
-    CheckCircle2,
-    Loader2,
+Package,
+Plus,
+Search,
+MoreHorizontal,
+AlertTriangle,
+ArrowUpDown,
+Filter,
+Layers,
+Tag,
+History,
+Edit3,
+Trash2
 } from 'lucide-react';
-import React, { useRef } from 'react';
-import { toast } from 'sonner';
+import React from 'react';
+import { InventoryDeleteModal } from '@/components/admin/inventory/InventoryDeleteModal';
+import { InventoryFormModal } from '@/components/admin/inventory/InventoryFormModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { ImageLightbox } from '@/components/ui/image-lightbox';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import {
-    DataTable,
-    DataTableBody,
-    DataTableCell,
-    DataTableHead,
-    DataTableHeaderCell,
-    DataTableInner,
+DataTable,
+DataTableBody,DataTableHead,DataTableInner
 } from '@/components/ui/DataTable';
-import { Label } from '@/components/ui/label';
-import { useLanguage } from '@/hooks/use-language';
+import {
+DropdownMenu,
+DropdownMenuContent,
+DropdownMenuItem,
+DropdownMenuTrigger,
+DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { ImageLightbox } from '@/components/ui/image-lightbox';
+import { Input } from '@/components/ui/input';
 import { useDebounce } from '@/hooks/use-debounce';
+import { useLanguage } from '@/hooks/use-language';
 
 interface Sparepart {
     id: number;
@@ -67,8 +56,6 @@ interface Sparepart {
     updated_at?: string;
 }
 
-import { InventoryFormModal } from '@/components/admin/inventory/InventoryFormModal';
-import { InventoryDeleteModal } from '@/components/admin/inventory/InventoryDeleteModal';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
