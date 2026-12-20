@@ -39,8 +39,11 @@ DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { Input } from '@/components/ui/input';
-import { useDebounce } from '@/hooks/use-debounce';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
+import { useListQuery } from '@/hooks/use-list-query';
+import type { ListFilters, Paginated } from '@/types/pagination';
+
 
 interface Sparepart {
     id: number;
@@ -82,17 +85,31 @@ const itemVariants: Variants = {
 
 export default function InventoryPage({
     spareparts,
+    filters,
+    stats,
 }: {
-    spareparts: Sparepart[];
+    spareparts: Paginated<Sparepart>;
+    filters: ListFilters;
+    stats: { totalItems: number; lowStockItems: number; totalValue: number };
 }) {
     const { t } = useLanguage();
-    const [searchQuery, setSearchQuery] = React.useState('');
-    const debouncedSearchQuery = useDebounce(searchQuery, 300);
-    const [statusFilter, setStatusFilter] = React.useState('All');
-    const [sortConfig, setSortConfig] = React.useState<{
-        key: string;
-        direction: 'asc' | 'desc';
-    }>({ key: 'name', direction: 'asc' });
+    const {
+        search: searchQuery,
+        setSearch: setSearchQuery,
+        sortConfig,
+        setSortConfig,
+        toggleSort: handleSort,
+        filter,
+        setFilter: setStatusFilter,
+        goToPage,
+    } = useListQuery({
+        path: '/admin/inventory',
+        filters,
+        only: ['spareparts', 'filters', 'stats'],
+        defaults: { sort: 'name', dir: 'asc' },
+    });
+    const statusFilter = filter || 'All';
+    const { totalItems, lowStockItems, totalValue } = stats;
 
     // Modal States
     const [isAddEditModalOpen, setIsAddEditModalOpen] = React.useState(false);
@@ -116,18 +133,6 @@ export default function InventoryPage({
     const openDeleteModal = (part: Sparepart) => {
         setDeletingPart(part);
         setIsDeleteModalOpen(true);
-    };
-
-    const getStockStatus = (stock: number) => {
-        if (stock === 0) {
-            return 'Out of Stock';
-        }
-
-        if (stock < 5) {
-            return 'Low';
-        }
-
-        return 'Normal';
     };
 
     const getStockBadge = (stock: number) => {
@@ -165,67 +170,6 @@ export default function InventoryPage({
         );
     };
 
-    const filteredInventory = spareparts
-        .filter((item) => {
-            const matchesSearch =
-                item.nama_sparepart
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase()) ||
-                item.tipe_sparepart
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase()) ||
-                String(item.id)
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase());
-            const status = getStockStatus(item.stock_sparepart);
-            const matchesStatus =
-                statusFilter === 'All' || status === statusFilter;
-
-            return matchesSearch && matchesStatus;
-        })
-        .sort((a, b) => {
-            const direction = sortConfig.direction === 'asc' ? 1 : -1;
-
-            if (sortConfig.key === 'stock') {
-                return (a.stock_sparepart - b.stock_sparepart) * direction;
-            }
-
-            if (sortConfig.key === 'price') {
-                const priceA = Number(a.harga_sparepart);
-                const priceB = Number(b.harga_sparepart);
-
-                return (priceA - priceB) * direction;
-            }
-
-            if (sortConfig.key === 'name') {
-                return (
-                    a.nama_sparepart.localeCompare(b.nama_sparepart) * direction
-                );
-            }
-
-            if (sortConfig.key === 'id') {
-                return (a.id - b.id) * direction;
-            }
-
-            if (sortConfig.key === 'category') {
-                return (
-                    a.tipe_sparepart.localeCompare(b.tipe_sparepart) * direction
-                );
-            }
-
-            return 0;
-        });
-
-    const handleSort = (key: string) => {
-        setSortConfig((current) => ({
-            key,
-            direction:
-                current.key === key && current.direction === 'asc'
-                    ? 'desc'
-                    : 'asc',
-        }));
-    };
-
     const getSortIcon = (key: string) => {
         if (sortConfig.key !== key) {
             return (
@@ -239,16 +183,6 @@ export default function InventoryPage({
             <ArrowUpDown className="size-3 rotate-180 text-red-600 transition-transform" />
         );
     };
-
-    // Derived stats
-    const totalItems = spareparts.length;
-    const lowStockItems = spareparts.filter(
-        (p) => p.stock_sparepart > 0 && p.stock_sparepart < 5,
-    ).length;
-    const totalValue = spareparts.reduce(
-        (sum, p) => sum + Number(p.harga_sparepart) * p.stock_sparepart,
-        0,
-    );
 
     const formatCurrency = (amount: number | string) => {
         return new Intl.NumberFormat('id-ID', {
@@ -554,8 +488,8 @@ export default function InventoryPage({
                                     </tr>
                                 </DataTableHead>
                                 <DataTableBody>
-                                    {filteredInventory.length > 0 ? (
-                                        filteredInventory.map((item) => (
+                                    {spareparts.data.length > 0 ? (
+                                        spareparts.data.map((item) => (
                                             <tr
                                                 key={item.id}
                                                 className="group transition-colors hover:bg-[#1b1b18]/1 dark:hover:bg-white/1"
@@ -690,6 +624,7 @@ export default function InventoryPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
+                        <PaginationBar paginator={spareparts} onPageChange={goToPage} />
                     </DataTable>
                 </m.div>
             </m.div>

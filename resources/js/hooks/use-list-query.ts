@@ -76,12 +76,14 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         visit({ search: debouncedSearch, sort, dir, filter, page: 1 });
     }, [debouncedSearch, sort, dir, filter, visit]);
 
-    const toggleSort = (key: string) => {
-        const nextDir = key === sort && dir === 'asc' ? 'desc' : 'asc';
+    const setSortConfig = (config: { key: string; direction: 'asc' | 'desc' }) => {
+        setSort(config.key);
+        setDir(config.direction);
+        visit({ search: appliedSearch.current, sort: config.key, dir: config.direction, filter, page: 1 });
+    };
 
-        setSort(key);
-        setDir(nextDir);
-        visit({ search: appliedSearch.current, sort: key, dir: nextDir, filter, page: 1 });
+    const toggleSort = (key: string) => {
+        setSortConfig({ key, direction: key === sort && dir === 'asc' ? 'desc' : 'asc' });
     };
 
     const setFilter = (value: string) => {
@@ -95,5 +97,14 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         visit({ search: appliedSearch.current, sort, dir, filter, page });
     };
 
-    return { search, setSearch, sort, dir, toggleSort, filter, setFilter, goToPage };
+    return {
+        search,
+        setSearch,
+        sortConfig: { key: sort, direction: dir },
+        setSortConfig,
+        toggleSort,
+        filter,
+        setFilter,
+        goToPage,
+    };
 }
