@@ -6,6 +6,7 @@ use App\Actions\CreateCustomerAndCarAction;
 use App\Http\Controllers\Controller;
 use App\Models\Mobil;
 use App\Models\Pelanggan;
+use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,10 +14,40 @@ use Inertia\Response;
 
 class CarController extends Controller
 {
-    public function index(): Response
+    /** Sort key (query string) => column ('customer' sorts by the owner's name). */
+    private const SORTABLE = [
+        'date' => 'created_at',
+        'plate' => 'no_polisi',
+        'merk' => 'merk',
+        'customer' => null,
+    ];
+
+    public function index(Request $request): Response
     {
+        $filters = ListQuery::filters($request, array_keys(self::SORTABLE), 'date', 'desc');
+
+        $query = ListQuery::search(
+            Mobil::with(['pelanggan', 'services.spareparts']),
+            ['no_polisi', 'merk', 'model', 'id'],
+            $filters['search'],
+            fn ($group, string $like) => $group->orWhereHas(
+                'pelanggan',
+                fn ($owner) => $owner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$like]),
+            ),
+        );
+
+        $query->orderBy(
+            self::SORTABLE[$filters['sort']] ?? Pelanggan::query()->select('name')->whereColumn('users.id', 'mobil.id_pelanggan')->limit(1),
+            $filters['dir'],
+        )->orderBy('id', 'desc');
+
         return Inertia::render('cars', [
-            'cars' => Mobil::with(['pelanggan', 'services.spareparts'])->orderBy('created_at', 'desc')->get(),
+            'cars' => ListQuery::paginate($query, $request),
+            'filters' => $filters,
+            'stats' => [
+                'totalCars' => Mobil::count(),
+                'carsWithService' => Mobil::has('services')->count(),
+            ],
             'customers' => Pelanggan::orderBy('name', 'asc')->get()->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->nama_pelanggan,

@@ -25,8 +25,10 @@ DropdownMenuItem,
 DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { useDebounce } from '@/hooks/use-debounce';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
+import { useListQuery } from '@/hooks/use-list-query';
+import type { ListFilters, Paginated } from '@/types/pagination';
 
 interface Sparepart {
     id: number;
@@ -92,17 +94,29 @@ const itemVariants: Variants = {
 export default function CarsPage({
     cars,
     customers,
+    filters,
+    stats,
 }: {
-    cars: Mobil[];
+    cars: Paginated<Mobil>;
     customers: CustomerOption[];
+    filters: ListFilters;
+    stats: { totalCars: number; carsWithService: number };
 }) {
     const { t } = useLanguage();
-    const [searchQuery, setSearchQuery] = React.useState('');
-    const debouncedSearchQuery = useDebounce(searchQuery, 300);
-    const [sortConfig, setSortConfig] = React.useState<{
-        key: string;
-        direction: 'asc' | 'desc';
-    }>({ key: 'date', direction: 'desc' });
+    const {
+        search: searchQuery,
+        setSearch: setSearchQuery,
+        sortConfig,
+        setSortConfig,
+        toggleSort: handleSort,
+        goToPage,
+    } = useListQuery({
+        path: '/admin/cars',
+        filters,
+        only: ['cars', 'filters', 'stats'],
+        defaults: { sort: 'date', dir: 'desc' },
+    });
+    const { totalCars, carsWithService } = stats;
     const [isDialogOpen, setIsDialogOpen] = React.useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
     const [editingCar, setEditingCar] = React.useState<Mobil | null>(null);
@@ -113,59 +127,6 @@ export default function CarsPage({
             currency: 'IDR',
             minimumFractionDigits: 0,
         }).format(amount);
-    };
-
-    const filteredCars = cars
-        .filter((c) => {
-            const searchLower = debouncedSearchQuery.toLowerCase();
-
-            return (
-                c.no_polisi.toLowerCase().includes(searchLower) ||
-                c.merk.toLowerCase().includes(searchLower) ||
-                (c.model && c.model.toLowerCase().includes(searchLower)) ||
-                c.pelanggan.nama_pelanggan
-                    .toLowerCase()
-                    .includes(searchLower) ||
-                String(c.id).includes(searchLower)
-            );
-        })
-        .sort((a, b) => {
-            const direction = sortConfig.direction === 'asc' ? 1 : -1;
-
-            if (sortConfig.key === 'date') {
-                const dateA = new Date(a.created_at || 0).getTime();
-                const dateB = new Date(b.created_at || 0).getTime();
-
-                return (dateA - dateB) * direction;
-            }
-
-            if (sortConfig.key === 'plate') {
-                return a.no_polisi.localeCompare(b.no_polisi) * direction;
-            }
-
-            if (sortConfig.key === 'merk') {
-                return a.merk.localeCompare(b.merk) * direction;
-            }
-
-            if (sortConfig.key === 'customer') {
-                return (
-                    a.pelanggan.nama_pelanggan.localeCompare(
-                        b.pelanggan.nama_pelanggan,
-                    ) * direction
-                );
-            }
-
-            return 0;
-        });
-
-    const handleSort = (key: string) => {
-        setSortConfig((current) => ({
-            key,
-            direction:
-                current.key === key && current.direction === 'asc'
-                    ? 'desc'
-                    : 'asc',
-        }));
     };
 
     const getSortIcon = (key: string) => {
@@ -181,11 +142,6 @@ export default function CarsPage({
             <ArrowUpDown className="size-3 rotate-180 text-red-600 transition-transform" />
         );
     };
-
-    const totalCars = cars.length;
-    const carsWithService = cars.filter(
-        (c) => c.services && c.services.length > 0,
-    ).length;
 
     return (
         <LazyMotion features={domAnimation}>
@@ -359,8 +315,8 @@ export default function CarsPage({
                                     </tr>
                                 </DataTableHead>
                                 <DataTableBody>
-                                    {filteredCars.length > 0 ? (
-                                        filteredCars.map((car) => (
+                                    {cars.data.length > 0 ? (
+                                        cars.data.map((car) => (
                                             <tr
                                                 key={car.id}
                                                 className="group align-top transition-colors hover:bg-[#1b1b18]/1 dark:hover:bg-white/1"
@@ -525,6 +481,7 @@ export default function CarsPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
+                        <PaginationBar paginator={cars} onPageChange={goToPage} />
                     </DataTable>
                 </m.div>
                 <CarCreateModal
