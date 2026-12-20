@@ -8,9 +8,11 @@ use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
 use App\Models\Mekanik;
 use App\Models\Mobil;
+use App\Models\Pelanggan;
 use App\Models\Service;
 use App\Models\Sparepart;
 use App\Models\User;
+use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,17 +21,65 @@ use Inertia\Response;
 
 class ServiceController extends Controller
 {
-    public function index(): Response
+    /** Sort keys accepted from the query string (see sortExpression()). */
+    private const SORT_KEYS = ['date', 'customer', 'id', 'car', 'mechanic', 'status', 'total'];
+
+    public function index(Request $request): Response
     {
+        $filters = ListQuery::filters($request, self::SORT_KEYS, 'date', 'desc', ['antri', 'proses', 'selesai', 'batal']);
+
+        $query = ListQuery::search(
+            Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas']),
+            ['id'],
+            $filters['search'],
+            fn ($group, string $like) => $group->orWhereHas('mobil', fn ($car) => $car
+                ->whereRaw("LOWER(no_polisi) LIKE ? ESCAPE '\\'", [$like])
+                ->orWhereHas('pelanggan', fn ($owner) => $owner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$like]))),
+        );
+
+        if ($filters['filter'] !== '') {
+            $query->where('status_service', $filters['filter']);
+        }
+
+        $query->orderBy($this->sortExpression($filters['sort']), $filters['dir'])->orderBy('id', 'desc');
+
+        $byStatus = Service::query()->selectRaw('status_service, COUNT(*) as aggregate')->groupBy('status_service')->pluck('aggregate', 'status_service');
+
         return Inertia::render('services', [
-            'services' => Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas'])
-                ->orderBy('tanggal_service', 'desc')
-                ->get(),
+            'services' => ListQuery::paginate($query, $request),
+            'filters' => $filters,
+            'stats' => [
+                'total' => (int) $byStatus->sum(),
+                'pending' => (int) ($byStatus['antri'] ?? 0),
+                'inProgress' => (int) ($byStatus['proses'] ?? 0),
+                'completed' => (int) ($byStatus['selesai'] ?? 0),
+            ],
             'mobils' => Mobil::with('pelanggan')->get(),
             'mekaniks' => Mekanik::with('user')->where('aktif', true)->get(),
             'spareparts' => Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get(),
             'users' => User::where('role', 'customer')->get(),
         ]);
+    }
+
+    /**
+     * Column or correlated subquery to order by. Related-table sorts use
+     * subqueries (not joins) so services with a missing car/mechanic still list.
+     */
+    private function sortExpression(string $key): mixed
+    {
+        return match ($key) {
+            'id' => 'id',
+            'status' => 'status_service',
+            'total' => 'total_service',
+            'car' => Mobil::query()->select('no_polisi')->whereColumn('mobil.id', 'service.id_mobil')->limit(1),
+            'customer' => Pelanggan::query()->select('users.name')
+                ->join('mobil', 'mobil.id_pelanggan', '=', 'users.id')
+                ->whereColumn('mobil.id', 'service.id_mobil')->limit(1),
+            'mechanic' => User::query()->select('users.name')
+                ->join('mekanik', 'mekanik.user_id', '=', 'users.id')
+                ->whereColumn('mekanik.id', 'service.id_mekanik')->limit(1),
+            default => 'tanggal_service',
+        };
     }
 
     public function store(Request $request): RedirectResponse

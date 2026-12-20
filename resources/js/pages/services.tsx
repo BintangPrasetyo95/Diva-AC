@@ -40,8 +40,10 @@ DropdownMenuTrigger,
 DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { useDebounce } from '@/hooks/use-debounce';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
+import { useListQuery } from '@/hooks/use-list-query';
+import type { ListFilters, Paginated } from '@/types/pagination';
 
 interface Customer {
     id: number;
@@ -116,25 +118,43 @@ const itemVariants: Variants = {
 
 export default function ServicesPage({
     services,
+    filters,
+    stats,
     mobils,
     mekaniks,
     spareparts,
     users,
 }: {
-    services: Service[];
+    services: Paginated<Service>;
+    filters: ListFilters;
+    stats: {
+        total: number;
+        pending: number;
+        inProgress: number;
+        completed: number;
+    };
     mobils: Mobil[];
     mekaniks: Mekanik[];
     spareparts: Sparepart[];
     users: User[];
 }) {
     const { t } = useLanguage();
-    const [searchQuery, setSearchQuery] = React.useState('');
-    const debouncedSearchQuery = useDebounce(searchQuery, 300);
-    const [statusFilter, setStatusFilter] = React.useState('All');
-    const [sortConfig, setSortConfig] = React.useState<{
-        key: string;
-        direction: 'asc' | 'desc';
-    }>({ key: 'date', direction: 'desc' });
+    const {
+        search: searchQuery,
+        setSearch: setSearchQuery,
+        sortConfig,
+        setSortConfig,
+        toggleSort: handleSort,
+        filter,
+        setFilter: setStatusFilter,
+        goToPage,
+    } = useListQuery({
+        path: '/admin/services',
+        filters,
+        only: ['services', 'filters', 'stats'],
+        defaults: { sort: 'date', dir: 'desc' },
+    });
+    const statusFilter = filter || 'All';
 
     // Modal State
     const [isModalOpen, setIsModalOpen] = React.useState(false);
@@ -212,94 +232,6 @@ export default function ServicesPage({
                     </Badge>
                 );
         }
-    };
-
-    const stats = {
-        total: services.length,
-        pending: services.filter((s) => s.status_service === 'antri').length,
-        inProgress: services.filter((s) => s.status_service === 'proses')
-            .length,
-        completed: services.filter((s) => s.status_service === 'selesai')
-            .length,
-    };
-
-    const filteredServices = services
-        .filter((s) => {
-            const matchesSearch =
-                (s.mobil?.pelanggan?.nama_pelanggan || '')
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase()) ||
-                (s.mobil?.no_polisi || '')
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase()) ||
-                String(s.id || '')
-                    .toLowerCase()
-                    .includes(debouncedSearchQuery.toLowerCase());
-            const matchesStatus =
-                statusFilter === 'All' || s.status_service === statusFilter;
-
-            return matchesSearch && matchesStatus;
-        })
-        .sort((a, b) => {
-            const direction = sortConfig.direction === 'asc' ? 1 : -1;
-
-            if (sortConfig.key === 'date') {
-                return (
-                    (new Date(a.tanggal_service).getTime() -
-                        new Date(b.tanggal_service).getTime()) *
-                    direction
-                );
-            }
-
-            if (sortConfig.key === 'customer') {
-                const nameA = a.mobil?.pelanggan?.nama_pelanggan || '';
-                const nameB = b.mobil?.pelanggan?.nama_pelanggan || '';
-
-                return nameA.localeCompare(nameB) * direction;
-            }
-
-            if (sortConfig.key === 'id') {
-                return (a.id - b.id) * direction;
-            }
-
-            if (sortConfig.key === 'car') {
-                const carA = a.mobil?.no_polisi || '';
-                const carB = b.mobil?.no_polisi || '';
-
-                return carA.localeCompare(carB) * direction;
-            }
-
-            if (sortConfig.key === 'mechanic') {
-                const mekA = a.mekanik?.nama_mekanik || '';
-                const mekB = b.mekanik?.nama_mekanik || '';
-
-                return mekA.localeCompare(mekB) * direction;
-            }
-
-            if (sortConfig.key === 'status') {
-                return (
-                    a.status_service.localeCompare(b.status_service) * direction
-                );
-            }
-
-            if (sortConfig.key === 'total') {
-                const totalA = Number(a.total_service);
-                const totalB = Number(b.total_service);
-
-                return (totalA - totalB) * direction;
-            }
-
-            return 0;
-        });
-
-    const handleSort = (key: string) => {
-        setSortConfig((current) => ({
-            key,
-            direction:
-                current.key === key && current.direction === 'asc'
-                    ? 'desc'
-                    : 'asc',
-        }));
     };
 
     const getSortIcon = (key: string) => {
@@ -634,8 +566,8 @@ export default function ServicesPage({
                                     </tr>
                                 </DataTableHead>
                                 <DataTableBody>
-                                    {filteredServices.length > 0 ? (
-                                        filteredServices.map((service) => (
+                                    {services.data.length > 0 ? (
+                                        services.data.map((service) => (
                                             <tr
                                                 key={service.id}
                                                 className="group transition-colors hover:bg-[#1b1b18]/1 dark:hover:bg-white/1"
@@ -851,6 +783,7 @@ export default function ServicesPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
+                        <PaginationBar paginator={services} onPageChange={goToPage} />
                     </DataTable>
                 </m.div>
             </m.div>
