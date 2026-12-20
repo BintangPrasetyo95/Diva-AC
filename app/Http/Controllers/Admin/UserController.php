@@ -54,6 +54,10 @@ class UserController extends Controller
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
+        if ($user->id === auth()->id() && $validated['role'] !== $user->role) {
+            return back()->withErrors(['role' => 'You cannot change your own role.']);
+        }
+
         if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
@@ -61,6 +65,14 @@ class UserController extends Controller
         }
 
         $user->update($validated);
+
+        // Keep the role-specific profile in sync (same as store()), otherwise a
+        // user promoted to mekanik/admin has no profile row to be assigned to.
+        if ($user->role === 'admin') {
+            $user->admin()->firstOrCreate();
+        } elseif ($user->role === 'mekanik') {
+            $user->mekanik()->firstOrCreate([], ['aktif' => true]);
+        }
 
         return back()->with('status', 'user-updated');
     }

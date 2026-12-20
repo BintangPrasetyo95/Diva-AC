@@ -88,30 +88,6 @@ export const translations: Translations = {
         id: 'Gagal menambahkan suku cadang',
         en: 'Failed to add sparepart',
     },
-    dash_notes: {
-        id: 'Catatan',
-        en: 'Notes',
-    },
-    dash_form_item_image: {
-        id: 'Gambar Barang (Opsional)',
-        en: 'Item Image (Optional)',
-    },
-    dash_click_to_change: {
-        id: 'Klik untuk mengubah',
-        en: 'Click to change',
-    },
-    dash_click_to_upload: {
-        id: 'Klik untuk mengunggah gambar',
-        en: 'Click to upload image',
-    },
-    dash_make_public: {
-        id: 'Buat Publik',
-        en: 'Make Public',
-    },
-    dash_make_public_desc: {
-        id: 'Izinkan pelanggan melihat barang ini di katalog publik.',
-        en: 'Allow customers to view this item on the public catalog.',
-    },
     booking_success: {
         id: 'Booking berhasil dikirim! Kami akan segera menghubungi Anda.',
         en: 'Booking submitted successfully! We will contact you soon.',
@@ -576,10 +552,6 @@ export const translations: Translations = {
     dash_save_changes: {
         id: 'Simpan Semua Perubahan',
         en: 'Save All Changes',
-    },
-    dash_saving: {
-        id: 'Menyimpan...',
-        en: 'Saving...',
     },
     dash_saved: {
         id: 'Pengaturan Tersimpan',
@@ -1061,10 +1033,6 @@ export const translations: Translations = {
         id: 'Harga',
         en: 'Price',
     },
-    dash_gender: {
-        id: 'Jenis Kelamin',
-        en: 'Gender',
-    },
     dash_ascending: {
         id: 'Menaik',
         en: 'Ascending',
@@ -1141,21 +1109,9 @@ export const translations: Translations = {
         id: 'Urutkan',
         en: 'Sort',
     },
-    dash_col_item_name: {
-        id: 'Nama Barang',
-        en: 'Item Name',
-    },
     dash_col_category: {
         id: 'Kategori',
         en: 'Category',
-    },
-    dash_col_stock_status: {
-        id: 'Status Stok',
-        en: 'Stock Status',
-    },
-    dash_col_price: {
-        id: 'Harga',
-        en: 'Price',
     },
     dash_edit_details: {
         id: 'Edit Detail',
@@ -1168,10 +1124,6 @@ export const translations: Translations = {
     dash_delete_item: {
         id: 'Hapus Barang',
         en: 'Delete Item',
-    },
-    dash_no_items: {
-        id: 'Tidak ada barang ditemukan',
-        en: 'No items found',
     },
     dash_logs: {
         id: 'Log',
@@ -1233,14 +1185,6 @@ export const translations: Translations = {
         id: 'Tanggal Bergabung',
         en: 'Joined Date',
     },
-    dash_male: {
-        id: 'Laki-laki',
-        en: 'Male',
-    },
-    dash_female: {
-        id: 'Perempuan',
-        en: 'Female',
-    },
     dash_registration: {
         id: 'Registrasi',
         en: 'Registration',
@@ -1264,10 +1208,6 @@ export const translations: Translations = {
     dash_part_name: {
         id: 'Nama Suku Cadang',
         en: 'Part Name',
-    },
-    dash_part_type: {
-        id: 'Tipe Suku Cadang',
-        en: 'Part Type',
     },
     dash_description: {
         id: 'Deskripsi',
@@ -1410,10 +1350,6 @@ export const translations: Translations = {
     dash_select_existing: {
         id: 'Pilih Mobil',
         en: 'Select Registered Car',
-    },
-    dash_new_car: {
-        id: '+ Mobil Baru',
-        en: '+ New Car',
     },
     income_title: {
         id: 'Laporan Pendapatan',
@@ -1563,12 +1499,7 @@ export const translations: Translations = {
     dash_select_car: { id: 'Pilih Mobil', en: 'Select Car' },
     dash_new_car: { id: 'Mobil Baru', en: 'New Car' },
     dash_customer: { id: 'Pelanggan', en: 'Customer' },
-    dash_new_customer: { id: '+ Pelanggan Baru', en: '+ New Customer' },
-    dash_customer_name: { id: 'Nama Pelanggan', en: 'Customer Name' },
-    dash_email: { id: 'Email', en: 'Email' },
     dash_phone_optional: { id: 'No. Telepon (Opsional)', en: 'Phone No. (Optional)' },
-    dash_license_plate: { id: 'Nomor Polisi', en: 'License Plate' },
-    dash_brand: { id: 'Merk', en: 'Brand' },
     dash_car_type: { id: 'Tipe Mobil', en: 'Car Type' },
     dash_color_optional: { id: 'Warna (Opsional)', en: 'Color (Optional)' },
     dash_car: { id: 'Mobil', en: 'Car' },

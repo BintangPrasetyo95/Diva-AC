@@ -81,7 +81,13 @@ interface ServiceItem {
     image: string | null;
 }
 
-export default function ServiceInfo({ service }: { service: ServiceItem }) {
+export default function ServiceInfo({
+    service,
+    settings,
+}: {
+    service: ServiceItem;
+    settings: any;
+}) {
     const { t, language, setLanguage } = useLanguage();
     const { auth } = usePage().props;
     const [isDesktopMenuOpen, setIsDesktopMenuOpen] = useState(false);
@@ -324,7 +330,7 @@ export default function ServiceInfo({ service }: { service: ServiceItem }) {
                     </div>
                 </m.div>
 
-                <Footer />
+                <Footer settings={settings} />
             </div>
         </LazyMotion>
     );

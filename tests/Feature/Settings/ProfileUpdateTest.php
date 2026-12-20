@@ -29,7 +29,9 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
+                'username' => $user->username,
                 'email' => 'test@example.com',
+                'no_telp' => '081234567890',
             ]);
 
         $response
@@ -51,7 +53,9 @@ class ProfileUpdateTest extends TestCase
             ->actingAs($user)
             ->patch(route('profile.update'), [
                 'name' => 'Test User',
+                'username' => $user->username,
                 'email' => $user->email,
+                'no_telp' => '081234567890',
             ]);
 
         $response
@@ -76,7 +80,8 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('home'));
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        // User uses SoftDeletes, so the row is kept with deleted_at set.
+        $this->assertSoftDeleted($user);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

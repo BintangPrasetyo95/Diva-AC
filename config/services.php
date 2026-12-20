@@ -37,7 +37,9 @@ return [
 
     'turnstile' => [
         'key' => env('VITE_TURNSTILE_SITE_KEY', '1x00000000000000000000AA'),
-        'secret' => env('TURNSTILE_SECRET_KEY', '1x0000000000000000000000000000000AA'),
+        // Cloudflare's always-pass test secret is only a fallback for local/testing,
+        // so a missing env var can never silently disable the CAPTCHA in production.
+        'secret' => env('TURNSTILE_SECRET_KEY', in_array(env('APP_ENV'), ['local', 'testing'], true) ? '1x0000000000000000000000000000000AA' : null),
     ],
 
 ];

@@ -1,4 +1,3 @@
-import { useLanguage } from '@/hooks/use-language';
 import { Head, Link } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
 import { m, LazyMotion, domAnimation } from 'framer-motion';
@@ -22,6 +21,7 @@ import {
     Printer,
 } from 'lucide-react';
 import React from 'react';
+import { useLanguage } from '@/hooks/use-language';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Profile {
@@ -162,7 +162,7 @@ export default function MyAccount({
 }: Props) {
     const { t } = useLanguage();
 
-    const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
+    const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
         { id: 'profile', label: t('acct_profile') || 'Profil Saya', icon: User },
         { id: 'cars', label: t('acct_cars') || 'Kendaraan', icon: Car },
         { id: 'services', label: t('acct_history') || 'Riwayat Servis', icon: Wrench },
@@ -665,7 +665,7 @@ function EmptyState({
     icon: Icon,
     label,
 }: {
-    icon: React.ElementType;
+    icon: React.ComponentType<{ className?: string }>;
     label: string;
 }) {
     return (

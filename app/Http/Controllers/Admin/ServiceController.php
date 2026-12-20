@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\CreateCustomerAndCarAction;
+use App\Actions\SyncJasasAction;
+use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
 use App\Models\Mekanik;
 use App\Models\Mobil;
@@ -11,11 +14,8 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Actions\SyncSparepartsAction;
-use App\Actions\CreateCustomerAndCarAction;
 
 class ServiceController extends Controller
 {
@@ -55,10 +55,10 @@ class ServiceController extends Controller
         return DB::transaction(function () use ($validated) {
             $service = Service::create($validated);
 
-            $action = new SyncSparepartsAction();
+            $action = new SyncSparepartsAction;
             $totalSparepart = $action->execute($service, $validated['spareparts'] ?? []);
 
-            $jasaAction = new \App\Actions\SyncJasasAction();
+            $jasaAction = new SyncJasasAction;
             $jasaAction->execute($service, $validated['jasas'] ?? []);
 
             $service->update(['total_service' => $validated['harga_service'] + $totalSparepart]);
@@ -106,7 +106,7 @@ class ServiceController extends Controller
                     'warna' => $validated['warna'] ?? null,
                 ];
 
-                $action = new CreateCustomerAndCarAction();
+                $action = new CreateCustomerAndCarAction;
                 $mobil = $action->execute($mappedData);
             } else {
                 $mobil = Mobil::create([
@@ -117,7 +117,7 @@ class ServiceController extends Controller
                     'warna' => $validated['warna'] ?? null,
                 ]);
             }
-            
+
             $serviceData = [
                 'id_mobil' => $mobil->id,
                 'id_mekanik' => $validated['id_mekanik'],
@@ -130,10 +130,10 @@ class ServiceController extends Controller
 
             $service = Service::create($serviceData);
 
-            $action = new SyncSparepartsAction();
+            $action = new SyncSparepartsAction;
             $totalSparepart = $action->execute($service, $validated['spareparts'] ?? []);
 
-            $jasaAction = new \App\Actions\SyncJasasAction();
+            $jasaAction = new SyncJasasAction;
             $jasaAction->execute($service, $validated['jasas'] ?? []);
 
             $service->update(['total_service' => $validated['harga_service'] + $totalSparepart]);
@@ -145,18 +145,22 @@ class ServiceController extends Controller
     public function show($id, Request $request): Response
     {
         $service = Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas'])->findOrFail($id);
-        
+
         if ($request->user()->role === 'customer' && $service->mobil->id_pelanggan !== $request->user()->id) {
             abort(403, 'Unauthorized');
         }
 
+        // These lists only feed the staff edit form. Customers may view their own
+        // service, so never send them other customers' cars and contact details.
+        $isStaff = in_array($request->user()->role, ['admin', 'mekanik'], true);
+
         return Inertia::render('services/details', [
             'id' => $id,
             'service' => $service,
-            'mobils' => Mobil::with('pelanggan')->get(),
-            'mekaniks' => Mekanik::with('user')->where('aktif', true)->get(),
-            'spareparts' => Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get(),
-            'users' => User::where('role', 'customer')->get(),
+            'mobils' => $isStaff ? Mobil::with('pelanggan')->get() : [],
+            'mekaniks' => $isStaff ? Mekanik::with('user')->where('aktif', true)->get() : [],
+            'spareparts' => $isStaff ? Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get() : [],
+            'users' => $isStaff ? User::where('role', 'customer')->get() : [],
         ]);
     }
 
@@ -192,10 +196,10 @@ class ServiceController extends Controller
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 
-            $action = new SyncSparepartsAction();
+            $action = new SyncSparepartsAction;
             $totalSparepart = $action->execute($service, $validated['spareparts'] ?? []);
 
-            $jasaAction = new \App\Actions\SyncJasasAction();
+            $jasaAction = new SyncJasasAction;
             $jasaAction->execute($service, $validated['jasas'] ?? []);
 
             $service->update(['total_service' => $validated['harga_service'] + $totalSparepart]);

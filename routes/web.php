@@ -17,7 +17,9 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\SparepartOrderController;
 use App\Http\Controllers\WelcomeController;
 use App\Models\ServiceItem;
+use App\Models\StoreSetting;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
@@ -31,18 +33,35 @@ Route::post('spareparts/order', [SparepartOrderController::class, 'store'])->nam
 Route::get('services/info/{slug}', function ($slug) {
     return Inertia::render('services/info', [
         'service' => ServiceItem::query()->where('slug', '=', $slug)->firstOrFail(),
+        'settings' => StoreSetting::first(),
     ]);
 })->name('services.info');
 
 Route::get('drive-image/{path}', function ($path) {
-    $disk = \Illuminate\Support\Facades\Storage::disk('google');
-    
-    if (!$disk->exists($path)) {
+    // Public route: only serve images from the folders UploadImageAction writes to,
+    // never arbitrary files from the Drive folder.
+    $segments = explode('/', $path);
+
+    if (! in_array($segments[0], ['gallery', 'spareparts', 'branding', 'services'], true)
+        || in_array('..', $segments, true)) {
         abort(404);
     }
-    
+
+    $disk = Storage::disk('google');
+
+    if (! $disk->exists($path)) {
+        abort(404);
+    }
+
+    $mimeType = $disk->mimeType($path);
+
+    if (! is_string($mimeType) || ! str_starts_with($mimeType, 'image/') || $mimeType === 'image/svg+xml') {
+        abort(404);
+    }
+
     return response($disk->get($path), 200)
-        ->header('Content-Type', $disk->mimeType($path))
+        ->header('Content-Type', $mimeType)
+        ->header('X-Content-Type-Options', 'nosniff')
         ->header('Cache-Control', 'public, max-age=86400'); // Cache for 1 day
 })->where('path', '.*')->name('drive.image');
 
@@ -79,7 +98,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
         Route::post('customers/{customer}/mobils', [CustomerController::class, 'storeMobil'])->name('customers.mobils.store');
-        
+
         // Cars
         Route::get('cars', [CarController::class, 'index'])->name('cars');
         Route::post('cars', [CarController::class, 'store'])->name('cars.store');
