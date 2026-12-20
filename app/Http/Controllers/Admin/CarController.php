@@ -32,7 +32,7 @@ class CarController extends Controller
             $filters['search'],
             fn ($group, string $like) => $group->orWhereHas(
                 'pelanggan',
-                fn ($owner) => $owner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$like]),
+                fn ($owner) => $owner->whereRaw(ListQuery::lowerLike('name'), [$like]),
             ),
         );
 
@@ -48,7 +48,8 @@ class CarController extends Controller
                 'totalCars' => Mobil::count(),
                 'carsWithService' => Mobil::has('services')->count(),
             ],
-            'customers' => Pelanggan::orderBy('name', 'asc')->get()->map(fn ($c) => [
+            // Closure: only evaluated on full page visits, not on list reloads (search/sort/page).
+            'customers' => fn () => Pelanggan::orderBy('name', 'asc')->get()->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->nama_pelanggan,
                 'telp' => $c->no_telp,

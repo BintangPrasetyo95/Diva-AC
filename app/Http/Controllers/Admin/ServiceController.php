@@ -33,8 +33,8 @@ class ServiceController extends Controller
             ['id'],
             $filters['search'],
             fn ($group, string $like) => $group->orWhereHas('mobil', fn ($car) => $car
-                ->whereRaw("LOWER(no_polisi) LIKE ? ESCAPE '\\'", [$like])
-                ->orWhereHas('pelanggan', fn ($owner) => $owner->whereRaw("LOWER(name) LIKE ? ESCAPE '\\'", [$like]))),
+                ->whereRaw(ListQuery::lowerLike('no_polisi'), [$like])
+                ->orWhereHas('pelanggan', fn ($owner) => $owner->whereRaw(ListQuery::lowerLike('name'), [$like]))),
         );
 
         if ($filters['filter'] !== '') {
@@ -54,10 +54,11 @@ class ServiceController extends Controller
                 'inProgress' => (int) ($byStatus['proses'] ?? 0),
                 'completed' => (int) ($byStatus['selesai'] ?? 0),
             ],
-            'mobils' => Mobil::with('pelanggan')->get(),
-            'mekaniks' => Mekanik::with('user')->where('aktif', true)->get(),
-            'spareparts' => Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get(),
-            'users' => User::where('role', 'customer')->get(),
+            // Closures: only evaluated on full page visits, not on list reloads (search/sort/page).
+            'mobils' => fn () => Mobil::with('pelanggan')->get(),
+            'mekaniks' => fn () => Mekanik::with('user')->where('aktif', true)->get(),
+            'spareparts' => fn () => Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get(),
+            'users' => fn () => User::where('role', 'customer')->get(),
         ]);
     }
 

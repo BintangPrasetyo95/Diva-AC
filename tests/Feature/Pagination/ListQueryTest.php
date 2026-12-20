@@ -70,7 +70,7 @@ class ListQueryTest extends TestCase
             Sparepart::query(),
             ['nama_sparepart'],
             'zebra',
-            fn ($group, string $like) => $group->orWhereRaw("LOWER(tipe_sparepart) LIKE ? ESCAPE '\\'", [$like]),
+            fn ($group, string $like) => $group->orWhereRaw(ListQuery::lowerLike('tipe_sparepart'), [$like]),
         )->pluck('nama_sparepart')->all();
 
         $this->assertSame(['Alpha'], $rows);
@@ -106,5 +106,26 @@ class ListQueryTest extends TestCase
 
         $this->assertStringContainsString('search=x', $p->nextPageUrl());
         $this->assertStringContainsString('sort=name', $p->nextPageUrl());
+    }
+
+    public function test_filters_ignore_array_query_values(): void
+    {
+        $filters = ListQuery::filters(
+            $this->req(['sort' => ['a'], 'dir' => ['x'], 'filter' => ['y'], 'search' => ['b']]),
+            ['name'],
+            'name',
+            'asc',
+            ['Low'],
+        );
+
+        $this->assertSame(['search' => '', 'sort' => 'name', 'dir' => 'asc', 'filter' => ''], $filters);
+    }
+
+    public function test_search_sql_does_not_use_a_backslash_escape(): void
+    {
+        $sql = ListQuery::search(Sparepart::query(), ['nama_sparepart', 'id'], 'x')->toSql();
+
+        $this->assertStringNotContainsString('\\', $sql);
+        $this->assertStringContainsString("ESCAPE '!'", $sql);
     }
 }

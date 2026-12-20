@@ -29,12 +29,12 @@ final class ListQuery
         string $defaultDir = 'asc',
         array $allowedFilters = [],
     ): array {
-        $sort = (string) $request->query('sort', '');
-        $dir = strtolower((string) $request->query('dir', ''));
-        $filter = (string) $request->query('filter', '');
+        $sort = self::text($request, 'sort');
+        $dir = strtolower(self::text($request, 'dir'));
+        $filter = self::text($request, 'filter');
 
         return [
-            'search' => trim((string) $request->query('search', '')),
+            'search' => trim(self::text($request, 'search')),
             'sort' => in_array($sort, $sortable, true) ? $sort : $defaultSort,
             'dir' => in_array($dir, ['asc', 'desc'], true) ? $dir : $defaultDir,
             'filter' => in_array($filter, $allowedFilters, true) ? $filter : '',
@@ -54,18 +54,45 @@ final class ListQuery
             return $query;
         }
 
-        $like = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
+        $like = self::likePattern($term);
 
         return $query->where(function (Builder $group) use ($columns, $like, $extra) {
             foreach ($columns as $column) {
-                $expression = $column === 'id' ? 'CAST(id AS VARCHAR(20))' : "LOWER({$column})";
-                $group->orWhereRaw("{$expression} LIKE ? ESCAPE '\\'", [$like]);
+                $group->orWhereRaw($column === 'id' ? self::castLike('id') : self::lowerLike($column), [$like]);
             }
 
             if ($extra) {
                 $extra($group, $like);
             }
         });
+    }
+
+    /** Escape character for LIKE patterns ('!' rather than a backslash, which some drivers mis-scan inside quotes). */
+    private const LIKE_ESCAPE = '!';
+
+    /** Pattern for `lowerLike()`/`castLike()` clauses: contains-match, lowercased, wildcards escaped. */
+    public static function likePattern(string $term): string
+    {
+        return '%'.preg_replace('/[%_!]/', '!$0', mb_strtolower($term)).'%';
+    }
+
+    /** SQL fragment `LOWER(col) LIKE ? ESCAPE '!'`; bind `likePattern($term)`. */
+    public static function lowerLike(string $column): string
+    {
+        return "LOWER({$column}) LIKE ? ESCAPE '".self::LIKE_ESCAPE."'";
+    }
+
+    private static function castLike(string $column): string
+    {
+        return "CAST({$column} AS VARCHAR(20)) LIKE ? ESCAPE '".self::LIKE_ESCAPE."'";
+    }
+
+    /** A query-string value as a string; arrays (`?sort[]=a`) and missing values become ''. */
+    private static function text(Request $request, string $key): string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? $value : '';
     }
 
     /**
