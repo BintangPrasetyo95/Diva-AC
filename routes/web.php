@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\StoreStatusController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DriveImageController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SparepartOrderController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,8 @@ Route::post('spareparts/order', [SparepartOrderController::class, 'store'])->nam
 
 Route::get('services/info/{slug}', [WelcomeController::class, 'serviceInfo'])->name('services.info');
 Route::get('privacy', [WelcomeController::class, 'privacy'])->name('privacy');
+Route::get('robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
 Route::get('drive-image/{path}', [DriveImageController::class, 'show'])->where('path', '.*')->name('drive.image');
 

@@ -266,7 +266,7 @@ export default function Welcome({
 
     return (
         <LazyMotion features={domAnimation}>
-            <Head title="Diva Ac - Car AC Service" />
+            <Head title="Diva AC" />
             <Preloader onLoadingComplete={() => setIsLoaded(true)} />
 
             <m.div

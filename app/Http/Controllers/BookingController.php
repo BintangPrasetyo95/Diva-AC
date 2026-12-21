@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Rules\Turnstile;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -11,7 +12,11 @@ class BookingController extends Controller
 {
     public function index()
     {
-        return Inertia::render('booking');
+        return Inertia::render('booking')->withViewData(['seo' => Seo::page(
+            'Booking Servis AC Mobil - Diva AC',
+            'Booking jadwal servis AC mobil di Diva AC secara online, tanpa antre lama.',
+            '/booking',
+        )]);
     }
 
     public function store(Request $request)

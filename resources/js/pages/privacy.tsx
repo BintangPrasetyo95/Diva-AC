@@ -210,7 +210,7 @@ export default function Privacy({ settings }: { settings: Settings }) {
 
     return (
         <>
-            <Head title={c.title} />
+            <Head title={`${c.title} - ${name}`} />
             <div className="min-h-screen bg-white text-[#1b1b18] dark:bg-[#0a0a0a] dark:text-white">
                 <div className="mx-auto max-w-3xl px-6 py-10">
                     <div className="mb-10 flex items-center justify-between">
