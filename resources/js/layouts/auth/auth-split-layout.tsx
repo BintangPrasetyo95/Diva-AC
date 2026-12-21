@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     AnimatePresence,
-    motion,
     LazyMotion,
     domAnimation,
     m,
@@ -109,7 +108,7 @@ export default function AuthSplitLayout({
 
                             <AnimatePresence>
                                 {isMenuOpen && (
-                                    <motion.div
+                                    <m.div
                                         initial={{
                                             opacity: 0,
                                             y: -20,
@@ -153,7 +152,7 @@ export default function AuthSplitLayout({
                                             </span>
                                             <AppearanceToggleTab />
                                         </div>
-                                    </motion.div>
+                                    </m.div>
                                 )}
                             </AnimatePresence>
                         </div>
