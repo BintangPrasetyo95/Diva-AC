@@ -348,6 +348,14 @@ export const translations: Translations = {
         id: 'Minggu: Tutup',
         en: 'Sun: Closed',
     },
+    privacy_consent_prefix: {
+        id: 'Dengan melanjutkan, Anda menyetujui',
+        en: 'By continuing, you agree to our',
+    },
+    privacy_link_text: {
+        id: 'Kebijakan Privasi',
+        en: 'Privacy Policy',
+    },
     footer_all_rights: {
         id: 'Hak cipta dilindungi undang-undang. Solusi Iklim Otomotif Premium.',
         en: 'All rights reserved. Premium Automotive Climate Solutions.',

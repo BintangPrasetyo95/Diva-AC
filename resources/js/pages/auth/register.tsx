@@ -3,6 +3,7 @@ import { Turnstile } from '@marsidev/react-turnstile';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import PrivacyNotice from '@/components/privacy-notice';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -135,6 +136,8 @@ export default function Register() {
                                 <input type="hidden" name="cf-turnstile-response" value={turnstileToken} />
                                 <InputError message={errors['cf-turnstile-response'] as string} />
                             </div>
+
+                            <PrivacyNotice />
 
                             <Button
                                 type="submit"

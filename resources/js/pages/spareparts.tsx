@@ -14,6 +14,7 @@ import {
 import React, { useState } from 'react';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
+import PrivacyNotice from '@/components/privacy-notice';
 import {
     Dialog,
     DialogContent,
@@ -564,6 +565,8 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                                 <div className="space-y-2 pt-4">
                                     <Turnstile siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setTurnstileToken} />
                                 </div>
+
+                                <PrivacyNotice className="mt-6" />
 
                                 <m.button
                                     whileHover={{ scale: 1.01 }}

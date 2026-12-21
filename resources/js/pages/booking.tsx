@@ -17,6 +17,7 @@ import React,{ useState } from 'react';
 import { toast } from 'sonner';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
+import PrivacyNotice from '@/components/privacy-notice';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
 import { login,register } from '@/routes';
@@ -408,6 +409,8 @@ export default function Booking() {
                                 <Turnstile siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={(token) => setData('cf-turnstile-response', token)} />
                                 {errors['cf-turnstile-response'] && <p className="text-xs text-red-600">{errors['cf-turnstile-response']}</p>}
                             </div>
+
+                            <PrivacyNotice className="mt-4" />
 
                             <m.button
                                 whileHover={{ scale: 1.01 }}

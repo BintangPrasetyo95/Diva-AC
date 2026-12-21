@@ -28,6 +28,7 @@ Route::get('spareparts', [WelcomeController::class, 'spareparts'])->name('sparep
 Route::post('spareparts/order', [SparepartOrderController::class, 'store'])->name('spareparts.order');
 
 Route::get('services/info/{slug}', [WelcomeController::class, 'serviceInfo'])->name('services.info');
+Route::get('privacy', [WelcomeController::class, 'privacy'])->name('privacy');
 
 Route::get('drive-image/{path}', [DriveImageController::class, 'show'])->where('path', '.*')->name('drive.image');
 

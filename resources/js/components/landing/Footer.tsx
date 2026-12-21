@@ -80,6 +80,14 @@ export default function Footer({ settings }: { settings: any }) {
                         © {new Date().getFullYear()} {workshopName}.{' '}
                         {t('footer_all_rights')}
                     </p>
+                    <p className="mt-2">
+                        <a
+                            href="/privacy"
+                            className="underline underline-offset-4 transition-colors hover:text-red-600"
+                        >
+                            {t('privacy_link_text')}
+                        </a>
+                    </p>
                     <div className="mt-4 flex flex-col items-center gap-1 opacity-50">
                         <p className="mb-2 text-[10px] tracking-[0.2em] uppercase">
                             {t('footer_trademark_disclaimer')}

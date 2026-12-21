@@ -40,6 +40,16 @@ class WelcomeController extends Controller
     }
 
     /**
+     * Display the privacy policy (public contact details only).
+     */
+    public function privacy(): Response
+    {
+        return Inertia::render('privacy', [
+            'settings' => StoreSetting::first()?->only(['name', 'email', 'phone', 'whatsapp', 'address']),
+        ]);
+    }
+
+    /**
      * Display the public detail page of a landing service.
      */
     public function serviceInfo(string $slug): Response
