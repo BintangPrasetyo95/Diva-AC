@@ -6,6 +6,7 @@ use App\Providers\AppServiceProvider;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class GoogleDriveTlsTest extends TestCase
@@ -29,5 +30,25 @@ class GoogleDriveTlsTest extends TestCase
         $this->expectException(ConnectException::class);
 
         AppServiceProvider::googleHttpClient()->get('http://127.0.0.1:1/', ['connect_timeout' => 5, 'proxy' => '']);
+    }
+
+    /**
+     * Storage::fake() replaces the driver, so this is the only test that runs the real one.
+     * The closed proxy keeps it off the network: getting as far as connecting means it was built.
+     */
+    public function test_the_real_drive_disk_can_be_built(): void
+    {
+        config(['filesystems.disks.google' => [
+            'driver' => 'google', 'clientId' => 'x', 'clientSecret' => 'x', 'refreshToken' => 'x', 'folder' => 'x',
+        ]]);
+        $before = getenv('HTTPS_PROXY');
+        putenv('HTTPS_PROXY=http://127.0.0.1:1');
+
+        try {
+            $this->expectException(ConnectException::class);
+            Storage::disk('google');
+        } finally {
+            putenv($before === false ? 'HTTPS_PROXY' : "HTTPS_PROXY={$before}");
+        }
     }
 }

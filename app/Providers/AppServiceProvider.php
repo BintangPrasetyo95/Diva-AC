@@ -81,7 +81,8 @@ class AppServiceProvider extends ServiceProvider
             $options = [];
             $client = new Client;
 
-            $client->setHttpClient(self::googleHttpClient());
+            // Not self::, because Laravel runs this closure as part of another class.
+            $client->setHttpClient(AppServiceProvider::googleHttpClient());
 
             $client->setClientId($config['clientId']);
             $client->setClientSecret($config['clientSecret']);
