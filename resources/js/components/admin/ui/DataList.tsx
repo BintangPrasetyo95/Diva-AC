@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown } from 'lucide-react';
 import React, { useRef } from 'react';
@@ -9,6 +10,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/hooks/use-language';
+import { LIST_ID } from '@/hooks/use-list-query';
 
 export interface Column<T> {
     key: string;
@@ -20,12 +22,18 @@ export interface Column<T> {
     nowrap?: boolean;
     /** The heading of the card. Use it for one column. */
     isTitle?: boolean;
+    /** Long content: in a card it goes below its heading, over the full width. */
+    stack?: boolean;
 }
 
 export interface RowAction {
     label: string;
     icon: LucideIcon;
-    onSelect: () => void;
+    onSelect?: () => void;
+    /** Makes it a link instead of a button. */
+    href?: string;
+    /** Opens `href` in a new tab. */
+    newTab?: boolean;
     /** Always visible. Everything else goes under "Lainnya". */
     primary?: boolean;
     destructive?: boolean;
@@ -35,8 +43,15 @@ export interface RowAction {
 const LAYOUTS = {
     md: { table: 'hidden @3xl:block', cards: '@3xl:hidden' }, // 768px
     lg: { table: 'hidden @4xl:block', cards: '@4xl:hidden' }, // 896px
-    xl: { table: 'hidden @5xl:block', cards: '@5xl:hidden' }, // 1024px
+    // Below 1021px, what is left on a 1366px screen beside the sidebar and a scrollbar.
+    xl: {
+        table: 'hidden @min-[1000px]:block',
+        cards: '@min-[1000px]:hidden',
+    },
 };
+
+/** Space around a cell: tighter where the width is scarce. */
+const CELL = 'px-2 py-3 first:pl-3 last:pr-3 @min-[1200px]:px-3';
 
 interface DataListProps<T> {
     rows: T[];
@@ -72,7 +87,11 @@ export function DataList<T extends { id: number | string }>({
     const title = columns.find((column) => column.isTitle);
 
     return (
-        <div className="@container overflow-hidden rounded-3xl border border-line bg-panel text-base text-ink">
+        <div
+            id={LIST_ID}
+            tabIndex={-1}
+            className="@container scroll-mt-4 overflow-hidden rounded-3xl border border-line bg-panel text-base text-ink outline-none"
+        >
             {rows.length === 0 && (
                 <div className="px-6 py-16 text-center text-ink-soft">
                     {empty}
@@ -80,7 +99,8 @@ export function DataList<T extends { id: number | string }>({
             )}
 
             {rows.length > 0 && (
-                <div className={layout.table}>
+                // Scrolls only when a value is longer than expected: nothing may be cut off.
+                <div className={`overflow-x-auto ${layout.table}`}>
                     <table className="w-full text-left">
                         <thead className="border-b border-line bg-soft">
                             <tr>
@@ -92,7 +112,7 @@ export function DataList<T extends { id: number | string }>({
                                     />
                                 ))}
                                 {actions && (
-                                    <th className="px-3 py-3 font-semibold">
+                                    <th className={`${CELL} font-semibold`}>
                                         {t('dash_col_actions')}
                                     </th>
                                 )}
@@ -104,13 +124,15 @@ export function DataList<T extends { id: number | string }>({
                                     {columns.map((column) => (
                                         <td
                                             key={column.key}
-                                            className={`px-3 py-3 ${column.nowrap ? 'whitespace-nowrap' : column.isTitle ? 'min-w-44 wrap-anywhere' : 'min-w-28 wrap-anywhere'}`}
+                                            className={`${CELL} ${column.nowrap ? 'whitespace-nowrap' : column.isTitle ? 'min-w-44 wrap-anywhere' : 'min-w-28 wrap-anywhere'}`}
                                         >
                                             {column.cell(row)}
                                         </td>
                                     ))}
                                     {actions && (
-                                        <td className="w-px px-3 py-3">
+                                        <td
+                                            className={`w-px *:*:px-3 @min-[1200px]:*:*:px-4 ${CELL}`}
+                                        >
                                             <RowActions
                                                 actions={actions(row)}
                                                 rowName={rowName(row)}
@@ -143,17 +165,21 @@ export function DataList<T extends { id: number | string }>({
                                     .filter((column) => column !== title)
                                     .map((column) => (
                                         <React.Fragment key={column.key}>
-                                            <dt className="max-w-32 text-ink-soft">
+                                            <dt
+                                                className={`text-ink-soft ${column.stack ? 'col-span-2' : 'max-w-32'}`}
+                                            >
                                                 {column.header}
                                             </dt>
-                                            <dd className="wrap-anywhere">
+                                            <dd
+                                                className={`wrap-anywhere ${column.stack ? 'col-span-2' : ''}`}
+                                            >
                                                 {column.cell(row)}
                                             </dd>
                                         </React.Fragment>
                                     ))}
                             </dl>
                             {actions && (
-                                <div className="mt-auto pt-1 *:*:flex-1">
+                                <div className="mt-auto pt-1 *:*:flex-auto *:flex-wrap">
                                     <RowActions
                                         actions={actions(row)}
                                         rowName={rowName(row)}
@@ -180,7 +206,7 @@ function HeaderCell<T>({
     const { sortKey, header } = column;
 
     if (!sort || !sortKey) {
-        return <th className="px-3 py-3 font-semibold">{header}</th>;
+        return <th className={`${CELL} font-semibold`}>{header}</th>;
     }
 
     const isActive = sort.key === sortKey;
@@ -189,7 +215,7 @@ function HeaderCell<T>({
 
     return (
         <th
-            className="p-0 font-semibold"
+            className="group/head p-0 font-semibold"
             aria-sort={
                 isActive ? (isAscending ? 'ascending' : 'descending') : 'none'
             }
@@ -197,7 +223,7 @@ function HeaderCell<T>({
             <button
                 type="button"
                 onClick={() => sort.onToggle(sortKey)}
-                className="flex min-h-12 w-full cursor-pointer items-center gap-2 px-3 py-2 text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-inset"
+                className="flex min-h-12 w-full cursor-pointer items-center gap-2 px-2 py-2 text-left outline-none group-first/head:pl-3 hover:underline focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-inset @min-[1200px]:px-3"
             >
                 {header}
                 <Icon
@@ -226,18 +252,18 @@ function RowActions({
         <div className="flex gap-2">
             {actions
                 .filter((action) => action.primary)
-                .map(({ label, icon: Icon, onSelect }) => (
+                .map((action) => (
                     <Button
-                        key={label}
-                        type="button"
+                        key={action.label}
+                        type={action.href ? undefined : 'button'}
                         variant="quiet"
                         size="touch"
                         className="px-4"
-                        aria-label={`${label} ${rowName}`}
-                        onClick={onSelect}
+                        aria-label={`${action.label} ${rowName}`}
+                        onClick={action.onSelect}
+                        asChild={Boolean(action.href)}
                     >
-                        <Icon aria-hidden="true" />
-                        {label}
+                        <ActionContent action={action} />
                     </Button>
                 ))}
 
@@ -268,26 +294,50 @@ function RowActions({
                             chosen.current = null;
                         }}
                     >
-                        {more.map(
-                            ({ label, icon: Icon, onSelect, destructive }) => (
-                                <DropdownMenuItem
-                                    key={label}
-                                    onSelect={() => {
-                                        chosen.current = onSelect;
-                                    }}
-                                    className={`min-h-12 cursor-pointer gap-3 rounded-lg px-4 text-base focus:bg-soft ${destructive ? 'text-danger focus:text-danger' : 'focus:text-ink'}`}
-                                >
-                                    <Icon
-                                        aria-hidden="true"
-                                        className="size-5 text-current"
-                                    />
-                                    {label}
-                                </DropdownMenuItem>
-                            ),
-                        )}
+                        {more.map((action) => (
+                            <DropdownMenuItem
+                                key={action.label}
+                                asChild={Boolean(action.href)}
+                                onSelect={() => {
+                                    chosen.current = action.onSelect ?? null;
+                                }}
+                                className={`min-h-12 cursor-pointer gap-3 rounded-lg px-4 text-base focus:bg-soft [&_svg]:size-5 [&_svg]:text-current ${action.destructive ? 'text-danger focus:text-danger' : 'focus:text-ink'}`}
+                            >
+                                <ActionContent action={action} />
+                            </DropdownMenuItem>
+                        ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
             )}
         </div>
+    );
+}
+
+/** Icon and word, inside a link when the action goes to another page. */
+function ActionContent({
+    action: { label, icon: Icon, href, newTab },
+    ...props
+}: {
+    action: RowAction;
+}) {
+    const content = (
+        <>
+            <Icon aria-hidden="true" />
+            {label}
+        </>
+    );
+
+    if (!href) {
+        return content;
+    }
+
+    return newTab ? (
+        <a {...props} href={href} target="_blank" rel="noopener">
+            {content}
+        </a>
+    ) : (
+        <Link {...props} href={href}>
+            {content}
+        </Link>
     );
 }

@@ -81,6 +81,20 @@ Works in any handler on a page with the admin layout. The question stays open an
 ### Lists
 
 ```tsx
+<ListPage
+    title={t('inv_title')} // first word black, the rest red
+    description={t('...')}
+    action={{ label: t('dash_add_part'), icon: Plus, onClick: () => openForm(null) }}
+    stats={[[t('dash_total_items'), stats.totalItems]]}
+>
+    <ListTools search={search} onSearch={setSearch} searchLabel={t('inv_search')} filter={...} sort={...} />
+    <DataList ... />
+</ListPage>
+```
+
+`ListPage` is the frame: heading, main button, summary tiles. Put dialogs after it, not inside. `ListTools` has the search, filter and sort fields and works with `useListQuery`.
+
+```tsx
 <DataList
     rows={parts.data}
     columns={[{ key: 'name', header: t('inv_name'), sortKey: 'name', isTitle: true, cell: (part) => part.name }]}
@@ -92,10 +106,14 @@ Works in any handler on a page with the admin layout. The question stays open an
 />
 ```
 
-- The switch looks at the width of the list itself, so the sidebar counts. `tableFrom` is `md` (768px), `lg` (896px, default) or `xl` (1024px). Add up the columns: too small a value makes the table wider than its box.
-- Both views come from the same columns. Cards have no headings to sort by, so also offer a sort `<select>`.
+- The switch looks at the width of the list itself, so the sidebar counts. `tableFrom` is `md` (768px), `lg` (896px, default) or `xl` (1000px, what a 1366px screen has left beside the open sidebar and a scrollbar). A table must fit in that width: measure with long values and a visible scrollbar (test browsers often hide it). If it does not fit, put related values in one column, such as the car above its plate and the work above the mechanic.
+- Both views come from the same columns. Cards have no headings to sort by, so `ListTools` must offer every sort of the table.
 - Long text wraps, also inside a word when it has no spaces. Set `nowrap: true` on columns with short values (number, price, date, plate, status).
-- `StatusBadge` shows a status in words with a supporting colour.
+- `stack: true` on a column with long content (a list of cars or parts): in a card it gets the full width.
+- An action with `href` is a link; add `newTab: true` to open it in a new tab. `invoiceActions(type, data, t)` (`lib/invoice-actions.ts`) gives print, download and share.
+- Give an empty value words (`ui_not_filled`), never a guess or a blank.
+- `StatusBadge` shows a status in words with a supporting colour. Use `ServiceStatusBadge` for the status of a service.
+- Dates: `formatDate(value, language)`; money: `formatRupiah(amount)`.
 
 ## Why, and what we do not know
 

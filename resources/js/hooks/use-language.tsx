@@ -106,12 +106,6 @@ export const translations: Translations = {
         en: 'Are you sure you want to cancel this booking? This action cannot be undone.',
     },
     dash_no_bookings: { id: 'Tidak Ada Booking', en: 'No Bookings' },
-    dash_paid: { id: 'LUNAS', en: 'PAID' },
-    dash_unpaid: { id: 'BELUM LUNAS', en: 'UNPAID' },
-    dash_serviced_vehicles: {
-        id: 'Kendaraan Diservis',
-        en: 'Serviced Vehicles',
-    },
     dash_my_account: { id: 'Akun Saya', en: 'My Account' },
     msg_sparepart_updated: {
         id: 'Suku cadang berhasil diperbarui',
@@ -634,7 +628,6 @@ export const translations: Translations = {
         en: 'Settings Saved',
     },
     dash_user_details: { id: 'Detail Pengguna', en: 'User Details' },
-    dash_account_info: { id: 'Info Akun', en: 'Account Info' },
     dash_add_user: { id: 'Tambah Pengguna Baru', en: 'Add New User' },
     dash_edit_user: { id: 'Edit Pengguna', en: 'Edit User' },
     dash_system_role: { id: 'Role Sistem', en: 'System Role' },
@@ -894,7 +887,7 @@ export const translations: Translations = {
         en: 'Search...',
     },
     dash_new_service: {
-        id: 'Service Baru',
+        id: 'Servis Baru',
         en: 'New Service',
     },
     dash_stat_revenue: {
@@ -1081,25 +1074,9 @@ export const translations: Translations = {
         id: 'Kelola stok suku cadang dan peringatan.',
         en: 'Manage spare parts stock and alerts.',
     },
-    dash_total_services: {
-        id: 'Total Layanan',
-        en: 'Total Services',
-    },
     dash_filter_all: {
         id: 'Semua',
         en: 'All',
-    },
-    dash_sort_date: {
-        id: 'Tanggal',
-        en: 'Date',
-    },
-    dash_sort_name: {
-        id: 'Nama',
-        en: 'Name',
-    },
-    dash_sort_id: {
-        id: 'ID',
-        en: 'ID',
     },
     dash_ascending: {
         id: 'Menaik',
@@ -1108,18 +1085,6 @@ export const translations: Translations = {
     dash_descending: {
         id: 'Menurun',
         en: 'Descending',
-    },
-    dash_newest: {
-        id: 'Terbaru',
-        en: 'Newest',
-    },
-    dash_oldest: {
-        id: 'Terlama',
-        en: 'Oldest',
-    },
-    dash_management: {
-        id: 'Manajemen',
-        en: 'Management',
     },
     dash_services_desc: {
         id: 'Kelola antrian service dan riwayat pelanggan.',
@@ -1137,21 +1102,9 @@ export const translations: Translations = {
         id: 'Total',
         en: 'Total',
     },
-    dash_no_services: {
-        id: 'Tidak ada layanan ditemukan',
-        en: 'No services found',
-    },
-    dash_view_details: {
-        id: 'Lihat Detail',
-        en: 'View Details',
-    },
     dash_edit_order: {
         id: 'Edit Pesanan',
         en: 'Edit Order',
-    },
-    dash_cancel_service: {
-        id: 'Batalkan Layanan',
-        en: 'Cancel Service',
     },
     dash_service_queue: {
         id: 'Antrian Layanan',
@@ -1168,10 +1121,6 @@ export const translations: Translations = {
     dash_service_cancel: {
         id: 'Dibatalkan',
         en: 'Cancelled',
-    },
-    dash_filter: {
-        id: 'Filter',
-        en: 'Filter',
     },
     dash_sort: {
         id: 'Urutkan',
@@ -1217,37 +1166,9 @@ export const translations: Translations = {
         id: 'Tersedia',
         en: 'In Stock',
     },
-    dash_inventory: {
-        id: 'Inventaris',
-        en: 'Inventory',
-    },
-    dash_database: {
-        id: 'Database',
-        en: 'Database',
-    },
-    dash_customers_desc: {
-        id: 'Kelola data pelanggan dan riwayat kendaraan.',
-        en: 'Manage customer data and vehicle history.',
-    },
     dash_add_customer: {
         id: 'Tambah Pelanggan',
         en: 'Add Customer',
-    },
-    dash_total_vehicles: {
-        id: 'Total Kendaraan',
-        en: 'Total Vehicles',
-    },
-    dash_new_this_month: {
-        id: 'Baru Bulan Ini',
-        en: 'New This Month',
-    },
-    dash_col_joined_date: {
-        id: 'Tanggal Bergabung',
-        en: 'Joined Date',
-    },
-    dash_registration: {
-        id: 'Registrasi',
-        en: 'Registration',
     },
     dash_public_visibility: {
         id: 'Visibilitas Publik',
@@ -1273,21 +1194,9 @@ export const translations: Translations = {
         id: 'Deskripsi',
         en: 'Description',
     },
-    dash_edit_profile: {
-        id: 'Edit Profil',
-        en: 'Edit Profile',
-    },
     dash_manage_cars: {
         id: 'Kelola Mobil',
         en: 'Manage Cars',
-    },
-    dash_delete_customer: {
-        id: 'Hapus Pelanggan',
-        en: 'Delete Customer',
-    },
-    dash_no_customers: {
-        id: 'Tidak ada pelanggan ditemukan',
-        en: 'No customers found',
     },
     dash_confirm_q: {
         id: 'Yakin?',
@@ -1393,26 +1302,13 @@ export const translations: Translations = {
         en: 'A booking cannot be moved to a past date.',
     },
     // Sparepart Sell Admin page
-    sell_page_title: { id: 'Pesanan Sparepart', en: 'Sparepart Orders' },
-    sell_page_subtitle: {
-        id: 'Kelola transaksi dan penjualan sparepart.',
-        en: 'Manage sparepart sales and transactions.',
-    },
-    sell_col_id_date: { id: 'ID / Tanggal', en: 'ID / Date' },
     sell_col_customer: { id: 'Pelanggan', en: 'Customer' },
     sell_col_items: { id: 'Barang', en: 'Items' },
     sell_col_total: { id: 'Total', en: 'Total' },
     sell_col_status: { id: 'Status', en: 'Status' },
-    sell_col_actions: { id: 'Aksi', en: 'Actions' },
     sell_status_selesai: { id: 'Selesai', en: 'Done' },
-    sell_status_batal: { id: 'Batal', en: 'Cancelled' },
     sell_status_pending: { id: 'Menunggu', en: 'Pending' },
     sell_verify: { id: 'Verifikasi', en: 'Verify' },
-    sell_cancel: { id: 'Batalkan', en: 'Cancel' },
-    sell_no_orders: {
-        id: 'Tidak ada pesanan sparepart.',
-        en: 'No sparepart orders found.',
-    },
     sell_view_title: { id: 'Detail Pesanan', en: 'Order Details' },
     sell_view_desc: {
         id: 'Lihat detail lengkap pesanan sparepart ini.',
@@ -1430,10 +1326,6 @@ export const translations: Translations = {
     },
     sell_name_label: { id: 'Nama', en: 'Name' },
     sell_save_changes: { id: 'Simpan Perubahan', en: 'Save Changes' },
-    sell_verify_confirm: {
-        id: 'Yakin ingin memverifikasi pesanan ini? Stok sparepart akan dikurangi.',
-        en: 'Are you sure you want to verify this order? This will deduct the sparepart stock.',
-    },
     err_part_two_prices: {
         id: 'Sparepart yang sama tercantum dua kali dengan harga berbeda. Gunakan satu baris per sparepart.',
         en: 'The same part is listed twice with different prices. Keep one line per part.',
@@ -1457,10 +1349,6 @@ export const translations: Translations = {
     sell_err_part_deleted: {
         id: '{name} sudah dihapus dari inventaris. Edit lalu simpan pesanan untuk mengeluarkannya (total dihitung ulang), atau batalkan pesanan.',
         en: '{name} has been deleted from inventory. Edit and save the order to drop it (the total is recalculated), or cancel the order.',
-    },
-    sell_cancel_confirm: {
-        id: 'Yakin ingin membatalkan pesanan ini?',
-        en: 'Are you sure you want to cancel this order?',
     },
     quantity: { id: 'Jumlah', en: 'Quantity' },
     dash_select_existing: {
@@ -1736,9 +1624,7 @@ export const translations: Translations = {
         id: 'Mobil berhasil diperbarui',
         en: 'Car successfully updated',
     },
-    dash_col_vehicle_info: { id: 'Info Kendaraan', en: 'Vehicle Info' },
     dash_col_owner: { id: 'Pemilik', en: 'Owner' },
-    dash_col_service_history: { id: 'Riwayat Service', en: 'Service History' },
     dash_col_actions: { id: 'Aksi', en: 'Actions' },
     dash_image_requirements: {
         id: 'PNG, JPG maksimal 5MB',
@@ -1906,7 +1792,6 @@ export const translations: Translations = {
         id: 'Cari nama atau kategori',
         en: 'Search by name or category',
     },
-    inv_filter: { id: 'Tampilkan', en: 'Show' },
     inv_filter_normal: { id: 'Stok cukup', en: 'Enough stock' },
     inv_sort_name_asc: { id: 'Nama, A ke Z', en: 'Name, A to Z' },
     inv_sort_name_desc: { id: 'Nama, Z ke A', en: 'Name, Z to A' },
@@ -1930,6 +1815,273 @@ export const translations: Translations = {
         id: 'Suku cadang ini hilang dari daftar stok dan katalog, dan tidak bisa dikembalikan dari halaman ini. Pesanan yang belum diverifikasi dan berisi barang ini harus diubah dulu.',
         en: 'This part disappears from the stock list and the catalogue, and cannot be restored from this page. Unverified orders that contain it must be edited first.',
     },
+    // Admin lists
+    ui_show: { id: 'Tampilkan', en: 'Show' },
+    ui_detail: { id: 'Detail', en: 'Details' },
+    ui_not_filled: { id: 'Belum diisi', en: 'Not filled in' },
+    invoice_print: { id: 'Cetak invoice', en: 'Print invoice' },
+    invoice_download: { id: 'Unduh invoice', en: 'Download invoice' },
+    invoice_share: { id: 'Bagikan invoice', en: 'Share invoice' },
+    invoice_preparing: {
+        id: 'Menyiapkan invoice...',
+        en: 'Preparing the invoice...',
+    },
+    invoice_downloaded: {
+        id: 'Invoice sudah diunduh',
+        en: 'Invoice downloaded',
+    },
+    invoice_failed: {
+        id: 'Invoice gagal dibuat. Silakan coba lagi.',
+        en: 'The invoice could not be made. Please try again.',
+    },
+    invoice_share_unsupported: {
+        id: 'Browser ini tidak bisa membagikan file. Pakai "Unduh invoice", lalu kirim filenya.',
+        en: 'This browser cannot share files. Use "Download invoice" and send the file.',
+    },
+    sort_date_desc: { id: 'Tanggal terbaru', en: 'Newest date' },
+    sort_date_asc: { id: 'Tanggal terlama', en: 'Oldest date' },
+    sort_added_desc: { id: 'Terbaru', en: 'Newest first' },
+    sort_added_asc: { id: 'Terlama', en: 'Oldest first' },
+    sort_customer_asc: {
+        id: 'Pelanggan, A ke Z',
+        en: 'Customer, A to Z',
+    },
+    sort_customer_desc: {
+        id: 'Pelanggan, Z ke A',
+        en: 'Customer, Z to A',
+    },
+    sort_owner_asc: { id: 'Pemilik, A ke Z', en: 'Owner, A to Z' },
+    sort_owner_desc: { id: 'Pemilik, Z ke A', en: 'Owner, Z to A' },
+    sort_mechanic_asc: {
+        id: 'Mekanik, A ke Z',
+        en: 'Mechanic, A to Z',
+    },
+    sort_mechanic_desc: {
+        id: 'Mekanik, Z ke A',
+        en: 'Mechanic, Z to A',
+    },
+    sort_plate_asc: { id: 'Nomor polisi, A ke Z', en: 'License plate, A to Z' },
+    sort_plate_desc: {
+        id: 'Nomor polisi, Z ke A',
+        en: 'License plate, Z to A',
+    },
+    sort_brand_asc: { id: 'Merek, A ke Z', en: 'Brand, A to Z' },
+    sort_brand_desc: { id: 'Merek, Z ke A', en: 'Brand, Z to A' },
+    sort_status_asc: { id: 'Status, antre dulu', en: 'Status, waiting first' },
+    sort_status_desc: { id: 'Status, selesai dulu', en: 'Status, done first' },
+    sort_total_desc: { id: 'Total terbesar', en: 'Highest total' },
+    sort_total_asc: { id: 'Total terkecil', en: 'Lowest total' },
+    sort_id_desc: { id: 'Nomor terbesar', en: 'Highest number' },
+    sort_id_asc: { id: 'Nomor terkecil', en: 'Lowest number' },
+    sort_cars_desc: { id: 'Mobil paling banyak', en: 'Most cars' },
+    sort_cars_asc: { id: 'Mobil paling sedikit', en: 'Fewest cars' },
+    svc_title: { id: 'Daftar Servis', en: 'Service List' },
+    svc_desc: {
+        id: 'Catat servis, pantau pengerjaannya, dan terima pembayaran.',
+        en: 'Record services, follow the work and take payments.',
+    },
+    svc_total: { id: 'Total', en: 'Total' },
+    svc_number: { id: 'Nomor', en: 'Number' },
+    svc_job: { id: 'Pekerjaan', en: 'Work' },
+    svc_bill: { id: 'Tagihan', en: 'Bill' },
+    svc_status_antri: { id: 'Antre', en: 'Waiting' },
+    svc_status_proses: { id: 'Dikerjakan', en: 'In progress' },
+    svc_status_selesai: { id: 'Selesai', en: 'Done' },
+    svc_status_batal: { id: 'Dibatalkan', en: 'Cancelled' },
+    svc_paid: { id: 'Lunas', en: 'Paid' },
+    svc_unpaid: { id: 'Belum lunas', en: 'Not paid' },
+    svc_no_bill: { id: 'Belum ada biaya', en: 'No charge yet' },
+    svc_customer_gone: {
+        id: 'Pelanggan sudah dihapus',
+        en: 'Customer deleted',
+    },
+    svc_car_gone: { id: 'Mobil sudah dihapus', en: 'Car deleted' },
+    svc_mechanic_gone: {
+        id: 'Akun mekanik sudah dihapus',
+        en: 'Mechanic account deleted',
+    },
+    svc_search: {
+        id: 'Cari nama atau nomor polisi',
+        en: 'Search by name or license plate',
+    },
+    svc_empty: {
+        id: 'Belum ada servis. Tekan "Servis Baru" untuk mulai.',
+        en: 'No services yet. Press "New Service" to start.',
+    },
+    svc_not_found: {
+        id: 'Tidak ada servis yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching services. Change the search or the filter.',
+    },
+    svc_pay: { id: 'Bayar', en: 'Pay' },
+    svc_unpay: { id: 'Tandai belum lunas', en: 'Mark as not paid' },
+    svc_pay_title: { id: 'Tandai {name} lunas?', en: 'Mark {name} as paid?' },
+    svc_pay_desc: {
+        id: 'Seluruh tagihan {total} dicatat sudah dibayar dan masuk ke pendapatan.',
+        en: 'The full bill of {total} is recorded as paid and counted as income.',
+    },
+    svc_pay_partial_desc: {
+        id: 'Baru dibayar {paid} dari {total}. Seluruh tagihan akan dicatat sudah dibayar dan masuk ke pendapatan.',
+        en: '{paid} of {total} has been paid so far. The full bill will be recorded as paid and counted as income.',
+    },
+    svc_pay_confirm: { id: 'Tandai lunas', en: 'Mark as paid' },
+    svc_pay_done: { id: '{name} sudah lunas', en: '{name} is paid' },
+    svc_unpay_title: {
+        id: 'Tandai {name} belum lunas?',
+        en: 'Mark {name} as not paid?',
+    },
+    svc_unpay_desc: {
+        id: 'Pembayaran {paid} dihapus dari catatan dan dari pendapatan. Tagihannya tetap ada.',
+        en: 'The payment of {paid} is removed from the records and from the income. The bill stays.',
+    },
+    svc_unpay_done: {
+        id: '{name} ditandai belum lunas',
+        en: '{name} is marked as not paid',
+    },
+    svc_pay_failed: {
+        id: 'Status pembayaran gagal diubah. Silakan coba lagi.',
+        en: 'The payment status could not be changed. Please try again.',
+    },
+    svc_delete_desc: {
+        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
+        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. If it was only cancelled, press "Edit" and change the status.',
+    },
+    cus_title: { id: 'Daftar Pelanggan', en: 'Customer List' },
+    cus_desc: {
+        id: 'Data pelanggan dan mobil mereka.',
+        en: 'Customers and their cars.',
+    },
+    cus_total: { id: 'Pelanggan', en: 'Customers' },
+    cus_cars: { id: 'Mobil', en: 'Cars' },
+    cus_new: { id: 'Baru bulan ini', en: 'New this month' },
+    cus_name: { id: 'Nama pelanggan', en: 'Customer name' },
+    cus_contact: { id: 'Kontak', en: 'Contact' },
+    cus_car_list: { id: 'Mobil', en: 'Cars' },
+    cus_joined: { id: 'Terdaftar', en: 'Registered' },
+    cus_no_cars: { id: 'Belum ada mobil', en: 'No cars yet' },
+    cus_gender_empty: {
+        id: 'Jenis kelamin belum diisi',
+        en: 'Gender not filled in',
+    },
+    cus_phone_empty: { id: 'Telepon belum diisi', en: 'No phone number' },
+    cus_email_empty: { id: 'Email belum diisi', en: 'No email' },
+    cus_search: {
+        id: 'Cari nama, telepon, atau email',
+        en: 'Search by name, phone or email',
+    },
+    cus_empty: {
+        id: 'Belum ada pelanggan. Tekan "Tambah Pelanggan" untuk mulai.',
+        en: 'No customers yet. Press "Add Customer" to start.',
+    },
+    cus_not_found: {
+        id: 'Tidak ada pelanggan yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching customers. Change the search or the filter.',
+    },
+    cus_delete_desc: {
+        id: 'Data pelanggan ini hilang dari daftar dan orangnya tidak bisa masuk ke akunnya lagi. Data ini tidak bisa dikembalikan dari halaman ini.',
+        en: 'This customer disappears from the list and can no longer log in. This cannot be undone from this page.',
+    },
+    cus_delete_cars_desc: {
+        id: 'Data pelanggan ini dan {count} mobilnya hilang dari daftar, dan orangnya tidak bisa masuk ke akunnya lagi. Servis lama tetap ada, tetapi tanpa nama pelanggan dan mobil. Data ini tidak bisa dikembalikan dari halaman ini.',
+        en: 'This customer and their cars ({count}) disappear from the lists, and the person can no longer log in. Old services stay, but without the customer and car. This cannot be undone from this page.',
+    },
+    car_title: { id: 'Daftar Mobil', en: 'Car List' },
+    car_desc: {
+        id: 'Mobil pelanggan dan riwayat servisnya.',
+        en: "Customers' cars and their service history.",
+    },
+    car_total: { id: 'Semua mobil', en: 'All cars' },
+    car_serviced: { id: 'Pernah diservis', en: 'Serviced before' },
+    car_name: { id: 'Mobil', en: 'Car' },
+    car_plate: { id: 'Nomor polisi', en: 'License plate' },
+    car_history: { id: 'Riwayat servis', en: 'Service history' },
+    car_no_history: { id: 'Belum pernah diservis', en: 'Not serviced yet' },
+    car_more_history: {
+        id: 'Servis sebelumnya: {count}',
+        en: 'Earlier services: {count}',
+    },
+    car_search: {
+        id: 'Cari nomor polisi, merek, model, atau pemilik',
+        en: 'Search by license plate, brand, model or owner',
+    },
+    car_empty: {
+        id: 'Belum ada mobil. Tekan "Tambah Mobil" untuk mulai.',
+        en: 'No cars yet. Press "Add Car" to start.',
+    },
+    car_not_found: {
+        id: 'Tidak ada mobil yang cocok. Ubah kata pencariannya.',
+        en: 'No matching cars. Change the search.',
+    },
+    usr_title: { id: 'Daftar Pengguna', en: 'User List' },
+    usr_desc: {
+        id: 'Akun admin dan mekanik yang bisa masuk ke halaman ini.',
+        en: 'Admin and mechanic accounts that can use these pages.',
+    },
+    usr_role: { id: 'Peran', en: 'Role' },
+    usr_role_admin: { id: 'Admin', en: 'Admin' },
+    usr_role_mekanik: { id: 'Mekanik', en: 'Mechanic' },
+    usr_you: { id: 'Anda', en: 'You' },
+    usr_created: { id: 'Dibuat', en: 'Created' },
+    usr_empty: { id: 'Belum ada pengguna.', en: 'No users yet.' },
+    usr_delete_desc: {
+        id: 'Orang ini tidak bisa masuk lagi, dan akunnya tidak bisa dikembalikan dari halaman ini.',
+        en: 'This person can no longer log in, and the account cannot be brought back from this page.',
+    },
+    usr_delete_mechanic_desc: {
+        id: 'Orang ini tidak bisa masuk lagi, dan namanya tidak tampil lagi pada servis yang pernah dikerjakan. Akunnya tidak bisa dikembalikan dari halaman ini.',
+        en: 'This person can no longer log in, and their name no longer shows on the services they worked on. The account cannot be brought back from this page.',
+    },
+    sell_title: { id: 'Penjualan Suku Cadang', en: 'Parts Sales' },
+    sell_desc: {
+        id: 'Periksa pesanan suku cadang, lalu verifikasi atau batalkan.',
+        en: 'Check part orders, then verify or cancel them.',
+    },
+    sell_order_name: {
+        id: 'Pesanan #{id} ({name})',
+        en: 'Order #{id} ({name})',
+    },
+    sell_no_items: {
+        id: 'Barangnya sudah dihapus dari stok',
+        en: 'The parts have been deleted from the stock',
+    },
+    sell_empty: {
+        id: 'Belum ada pesanan suku cadang.',
+        en: 'No part orders yet.',
+    },
+    sell_verify_title: {
+        id: 'Verifikasi pesanan #{id} ({name})?',
+        en: 'Verify order #{id} ({name})?',
+    },
+    sell_verify_desc: {
+        id: 'Stok barang dikurangi sesuai pesanan dan {total} dicatat lunas. Setelah itu pesanan tidak bisa diubah atau dibatalkan.',
+        en: 'The stock goes down by the ordered amounts and {total} is recorded as paid. After that the order cannot be edited or cancelled.',
+    },
+    sell_verify_done: {
+        id: 'Pesanan #{id} sudah diverifikasi',
+        en: 'Order #{id} has been verified',
+    },
+    sell_verify_failed: {
+        id: 'Pesanan #{id} gagal diverifikasi. Silakan coba lagi.',
+        en: 'Order #{id} could not be verified. Please try again.',
+    },
+    sell_cancel_order: { id: 'Batalkan pesanan', en: 'Cancel order' },
+    sell_cancel_title: {
+        id: 'Batalkan pesanan #{id} ({name})?',
+        en: 'Cancel order #{id} ({name})?',
+    },
+    sell_cancel_desc: {
+        id: 'Pesanan ini tidak bisa diproses lagi. Stok barang tidak berubah.',
+        en: 'This order can no longer be processed. The stock does not change.',
+    },
+    sell_cancel_keep: { id: 'Kembali', en: 'Go back' },
+    sell_cancel_done: {
+        id: 'Pesanan #{id} sudah dibatalkan',
+        en: 'Order #{id} has been cancelled',
+    },
+    sell_cancel_failed: {
+        id: 'Pesanan #{id} gagal dibatalkan. Silakan coba lagi.',
+        en: 'Order #{id} could not be cancelled. Please try again.',
+    },
+    inv_title: { id: 'Stok Suku Cadang', en: 'Parts Stock' },
 };
 
 interface LanguageContextType {

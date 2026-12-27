@@ -23,6 +23,24 @@ export function fill(
     );
 }
 
+/** "27 Des 2026", with the time when asked; empty when there is no date. */
+export function formatDate(
+    value: string | null | undefined,
+    language: 'id' | 'en',
+    withTime = false,
+): string {
+    if (!value) {
+        return '';
+    }
+
+    return new Intl.DateTimeFormat(language === 'id' ? 'id-ID' : 'en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        ...(withTime && { hour: '2-digit', minute: '2-digit' }),
+    }).format(new Date(value));
+}
+
 export function formatRupiah(amount: number | string): string {
     return new Intl.NumberFormat('id-ID', {
         style: 'currency',

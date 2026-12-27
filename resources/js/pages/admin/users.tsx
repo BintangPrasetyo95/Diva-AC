@@ -1,11 +1,10 @@
-import { Head, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
 import {
     UserPlus,
-    Shield,
     Mail,
+    Pencil,
     Trash2,
-    Edit2,
     X,
     CheckCircle2,
     Loader2,
@@ -14,7 +13,13 @@ import {
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { confirmAction } from '@/components/admin/ui/confirm-action';
+import { DataList } from '@/components/admin/ui/DataList';
+import type { Column, RowAction } from '@/components/admin/ui/DataList';
+import { ListPage } from '@/components/admin/ui/ListPage';
+import { StatusBadge } from '@/components/admin/ui/StatusBadge';
 import { useLanguage } from '@/hooks/use-language';
+import { fill, formatDate } from '@/lib/utils';
 
 interface User {
     id: number;
@@ -29,46 +34,21 @@ interface Props {
     users: User[];
 }
 
-const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.1 },
-    },
-};
-
-const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-        y: 0,
-        opacity: 1,
-        transition: { type: 'spring' as const, stiffness: 100, damping: 12 },
-    },
-};
-
 export default function UserManagement({ users }: Props) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const { auth } = usePage<{ auth: { user: { id: number } } }>().props;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
 
-    const {
-        data,
-        setData,
-        post,
-        put,
-        delete: destroy,
-        processing,
-        errors,
-        reset,
-        clearErrors,
-    } = useForm({
-        name: '',
-        email: '',
-        username: '',
-        password: '',
-        password_confirmation: '',
-        role: 'admin' as 'admin' | 'mekanik',
-    });
+    const { data, setData, post, put, processing, errors, reset, clearErrors } =
+        useForm({
+            name: '',
+            email: '',
+            username: '',
+            password: '',
+            password_confirmation: '',
+            role: 'admin' as 'admin' | 'mekanik',
+        });
 
     const openCreateModal = () => {
         reset();
@@ -116,150 +96,111 @@ export default function UserManagement({ users }: Props) {
         }
     };
 
-    const handleDelete = (id: number) => {
-        if (confirm('Are you sure you want to delete this user?')) {
-            destroy(`/admin/users/${id}`, {
-                onSuccess: () => toast.success('User deleted successfully'),
-                onError: (err) =>
-                    toast.error(err.error || 'Failed to delete user'),
-            });
-        }
+    const deleteUser = (user: User) => {
+        const { name } = user;
+
+        confirmAction({
+            title: fill(t('ui_delete_title'), { name }),
+            description: t(
+                user.role === 'mekanik'
+                    ? 'usr_delete_mechanic_desc'
+                    : 'usr_delete_desc',
+            ),
+            confirmLabel: t('ui_delete'),
+            run: (finish) =>
+                router.delete(`/admin/users/${user.id}`, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        toast.success(fill(t('ui_deleted'), { name }));
+                    },
+                    onError: () => {
+                        toast.error(fill(t('ui_delete_failed'), { name }));
+                    },
+                    onFinish: finish,
+                }),
+        });
     };
+
+    const columns: Column<User>[] = [
+        {
+            key: 'name',
+            header: t('auth_name'),
+            isTitle: true,
+            cell: (user) => (
+                <span className="font-bold">
+                    {user.name}
+                    {user.id === auth.user.id && ` (${t('usr_you')})`}
+                </span>
+            ),
+        },
+        {
+            key: 'role',
+            header: t('usr_role'),
+            nowrap: true,
+            cell: (user) => (
+                <StatusBadge tone={user.role === 'admin' ? 'neutral' : 'info'}>
+                    {t(`usr_role_${user.role}`)}
+                </StatusBadge>
+            ),
+        },
+        {
+            key: 'username',
+            header: t('auth_username'),
+            cell: (user) => user.username || t('ui_not_filled'),
+        },
+        {
+            key: 'email',
+            header: t('dash_email'),
+            cell: (user) => user.email || t('ui_not_filled'),
+        },
+        {
+            key: 'created',
+            header: t('usr_created'),
+            nowrap: true,
+            cell: (user) => formatDate(user.created_at, language),
+        },
+    ];
+
+    const actions = (user: User): RowAction[] => [
+        {
+            label: t('ui_edit'),
+            icon: Pencil,
+            primary: true,
+            onSelect: () => openEditModal(user),
+        },
+        // The server refuses to delete your own account.
+        ...(user.id === auth.user.id
+            ? []
+            : [
+                  {
+                      label: t('ui_delete'),
+                      icon: Trash2,
+                      destructive: true,
+                      onSelect: () => deleteUser(user),
+                  },
+              ]),
+    ];
 
     return (
         <LazyMotion features={domAnimation}>
-            <Head title={t('dash_user_management')} />
-
-            <m.div
-                initial="hidden"
-                animate="visible"
-                variants={containerVariants}
-                className="mx-auto flex max-w-7xl flex-col gap-8 p-6 lg:p-8"
+            <ListPage
+                title={t('usr_title')}
+                description={t('usr_desc')}
+                action={{
+                    label: t('dash_add_user'),
+                    icon: UserPlus,
+                    onClick: openCreateModal,
+                }}
             >
-                <m.div
-                    variants={itemVariants}
-                    className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-                >
-                    <div>
-                        <h1 className="text-3xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                            User{' '}
-                            <span className="text-red-600">Management</span>
-                        </h1>
-                        <p className="text-sm text-[#1b1b18]/50 dark:text-white/50">
-                            {t('dash_user_management')} - Manage admin and staff
-                            permissions
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={openCreateModal}
-                        className="flex h-12 items-center gap-2 rounded-full bg-red-600 px-8 text-sm font-black tracking-widest text-white uppercase shadow-lg shadow-red-600/20 transition-all hover:bg-red-700 active:scale-95"
-                    >
-                        <UserPlus className="size-4" />
-                        {t('dash_add_user')}
-                    </button>
-                </m.div>
-
-                <m.div
-                    variants={itemVariants}
-                    className="overflow-hidden rounded-[2.5rem] border border-[#1b1b18]/5 bg-white shadow-sm dark:border-white/5 dark:bg-[#121212]"
-                >
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-[#1b1b18]/2 dark:bg-white/2">
-                                <tr>
-                                    <th className="px-8 py-6 text-xs font-black tracking-[0.2em] text-[#1b1b18]/30 uppercase dark:text-white/30">
-                                        {t('dash_user_details')}
-                                    </th>
-                                    <th className="px-8 py-6 text-xs font-black tracking-[0.2em] text-[#1b1b18]/30 uppercase dark:text-white/30">
-                                        {t('dash_account_info')}
-                                    </th>
-                                    <th className="px-8 py-6 text-xs font-black tracking-[0.2em] text-[#1b1b18]/30 uppercase dark:text-white/30">
-                                        Role
-                                    </th>
-                                    <th className="px-8 py-6 text-right text-xs font-black tracking-[0.2em] text-[#1b1b18]/30 uppercase dark:text-white/30">
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#1b1b18]/5 dark:divide-white/5">
-                                {users.map((user) => (
-                                    <tr
-                                        key={user.id}
-                                        className="group transition-colors hover:bg-[#1b1b18]/1 dark:hover:bg-white/1"
-                                    >
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-4">
-                                                <div className="flex size-12 items-center justify-center rounded-2xl bg-red-600/10 font-black text-red-600">
-                                                    {user.name
-                                                        .charAt(0)
-                                                        .toUpperCase()}
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="text-base font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                                                        {user.name}
-                                                    </span>
-                                                    <span className="flex items-center gap-1.5 text-xs font-bold text-[#1b1b18]/40 dark:text-white/40">
-                                                        <Mail className="size-3.5" />{' '}
-                                                        {user.email}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex flex-col">
-                                                <span className="text-xs font-black tracking-widest text-[#1b1b18]/60 uppercase dark:text-white/60">
-                                                    @{user.username}
-                                                </span>
-                                                <span className="mt-1 text-[10px] font-bold text-[#1b1b18]/20 uppercase dark:text-white/20">
-                                                    Joined{' '}
-                                                    {new Date(
-                                                        user.created_at,
-                                                    ).toLocaleDateString()}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-2">
-                                                <div
-                                                    className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-[10px] font-black tracking-widest uppercase ${
-                                                        user.role === 'admin'
-                                                            ? 'bg-red-600/10 text-red-600'
-                                                            : 'bg-blue-600/10 text-blue-600'
-                                                    }`}
-                                                >
-                                                    <Shield className="size-3" />
-                                                    {user.role}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <div className="flex items-center justify-end gap-2 opacity-0 transition-opacity group-hover:opacity-100">
-                                                <button
-                                                    onClick={() =>
-                                                        openEditModal(user)
-                                                    }
-                                                    className="flex size-10 items-center justify-center rounded-xl bg-[#1b1b18]/5 text-[#1b1b18]/40 transition-all hover:bg-[#1b1b18] hover:text-white"
-                                                >
-                                                    <Edit2 className="size-4" />
-                                                </button>
-                                                <button
-                                                    onClick={() =>
-                                                        handleDelete(user.id)
-                                                    }
-                                                    className="flex size-10 items-center justify-center rounded-xl bg-red-600/5 text-red-600 transition-all hover:bg-red-600 hover:text-white"
-                                                >
-                                                    <Trash2 className="size-4" />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </m.div>
-            </m.div>
+                <DataList
+                    rows={users}
+                    columns={columns}
+                    actions={actions}
+                    tableFrom="xl"
+                    rowName={(user) => user.name}
+                    empty={t('usr_empty')}
+                />
+            </ListPage>
 
             {/* Modal Overlay */}
             <AnimatePresence>

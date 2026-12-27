@@ -1,6 +1,4 @@
-import { Head, router } from '@inertiajs/react';
-import type { Variants } from 'framer-motion';
-import { m, LazyMotion, domAnimation } from 'framer-motion';
+import { router } from '@inertiajs/react';
 import { Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 import { toast } from 'sonner';
@@ -8,40 +6,15 @@ import { InventoryFormModal } from '@/components/admin/inventory/InventoryFormMo
 import { confirmAction } from '@/components/admin/ui/confirm-action';
 import { DataList } from '@/components/admin/ui/DataList';
 import type { Column, RowAction } from '@/components/admin/ui/DataList';
-import { Field } from '@/components/admin/ui/Field';
+import { ListPage, ListTools } from '@/components/admin/ui/ListPage';
 import { StatusBadge } from '@/components/admin/ui/StatusBadge';
-import { Button } from '@/components/ui/button';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
-import { Input } from '@/components/ui/input';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
 import { useListQuery } from '@/hooks/use-list-query';
 import { fill, formatRupiah } from '@/lib/utils';
 import type { Sparepart } from '@/types/admin';
 import type { ListFilters, Paginated } from '@/types/pagination';
-
-const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.1,
-        },
-    },
-};
-
-const itemVariants: Variants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-        y: 0,
-        opacity: 1,
-        transition: {
-            type: 'spring',
-            stiffness: 100,
-            damping: 12,
-        },
-    },
-};
 
 /** Values of the sort menu, "column:direction"; the labels are inv_sort_*. */
 const SORTS = [
@@ -214,161 +187,75 @@ export default function InventoryPage({
         },
     ];
 
-    const statCards = [
-        [t('dash_total_items'), stats.totalItems],
-        [
-            t('dash_low_stock'),
-            fill(t('inv_items'), { count: stats.lowStockItems }),
-        ],
-        [t('dash_total_value'), formatRupiah(stats.totalValue)],
-    ];
-
     return (
-        <LazyMotion features={domAnimation}>
-            <Head title={t('dash_stat_stock')} />
-
-            <m.div
-                initial="hidden"
-                animate="visible"
-                variants={containerVariants}
-                className="@container flex flex-col gap-6 p-4 text-base text-ink sm:p-6 lg:p-8"
+        <>
+            <ListPage
+                title={t('inv_title')}
+                description={t('dash_inventory_desc')}
+                action={{
+                    label: t('dash_add_part'),
+                    icon: Plus,
+                    onClick: () => openForm(null),
+                }}
+                stats={[
+                    [t('dash_total_items'), stats.totalItems],
+                    [
+                        t('dash_low_stock'),
+                        fill(t('inv_items'), { count: stats.lowStockItems }),
+                    ],
+                    [t('dash_total_value'), formatRupiah(stats.totalValue)],
+                ]}
             >
-                <m.div
-                    variants={itemVariants}
-                    className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between"
-                >
-                    <div>
-                        <h1 className="text-2xl font-black tracking-tight uppercase sm:text-3xl">
-                            {t('dash_stat_stock')}{' '}
-                            <span className="text-red-600">
-                                {t('dash_inventory')}
-                            </span>
-                        </h1>
-                        <p className="text-ink-soft">
-                            {t('dash_inventory_desc')}
-                        </p>
-                    </div>
-                    <Button
-                        type="button"
-                        variant="brand"
-                        size="touch"
-                        onClick={() => openForm(null)}
-                    >
-                        <Plus aria-hidden="true" />
-                        {t('dash_add_part')}
-                    </Button>
-                </m.div>
-
-                <m.dl
-                    variants={itemVariants}
-                    className="grid gap-2 @2xl:grid-cols-3 @2xl:gap-4"
-                >
-                    {statCards.map(([label, value]) => (
-                        <div
-                            key={label}
-                            className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-2xl border border-line bg-panel px-5 py-2.5 @2xl:flex-col @2xl:py-4"
-                        >
-                            <dt className="text-ink-soft">{label}</dt>
-                            <dd className="text-xl font-bold">{value}</dd>
-                        </div>
-                    ))}
-                </m.dl>
-
-                <m.div
-                    variants={itemVariants}
-                    className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-[1fr_16rem_18rem]"
-                >
-                    <Field
-                        label={t('inv_search')}
-                        className="@2xl:col-span-2 @5xl:col-span-1"
-                    >
-                        {(control) => (
-                            <Input
-                                {...control}
-                                type="search"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                autoComplete="off"
-                            />
-                        )}
-                    </Field>
-                    <Field label={t('inv_filter')}>
-                        {(control) => (
-                            <select
-                                {...control}
-                                value={filter || 'All'}
-                                onChange={(e) => setFilter(e.target.value)}
-                            >
-                                <option value="All">
-                                    {t('dash_filter_all')}
-                                </option>
-                                <option value="Normal">
-                                    {t('inv_filter_normal')}
-                                </option>
-                                <option value="Low">
-                                    {t('dash_low_stock')}
-                                </option>
-                                <option value="Out of Stock">
-                                    {t('dash_out_of_stock')}
-                                </option>
-                            </select>
-                        )}
-                    </Field>
-                    <Field label={t('dash_sort')}>
-                        {(control) => (
-                            <select
-                                {...control}
-                                value={`${sortConfig.key}:${sortConfig.direction}`}
-                                onChange={(e) => {
-                                    const [key, direction] =
-                                        e.target.value.split(':');
-                                    setSortConfig({
-                                        key,
-                                        direction: direction as 'asc' | 'desc',
-                                    });
-                                }}
-                            >
-                                {SORTS.map((value) => (
-                                    <option key={value} value={value}>
-                                        {t(
-                                            `inv_sort_${value.replace(':', '_')}`,
-                                        )}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    </Field>
-                </m.div>
-
-                <m.div variants={itemVariants}>
-                    <DataList
-                        rows={spareparts.data}
-                        columns={columns}
-                        actions={actions}
-                        tableFrom="xl"
-                        rowName={(part) => part.nama_sparepart}
-                        sort={{ ...sortConfig, onToggle: toggleSort }}
-                        empty={
-                            filters.search || filters.filter
-                                ? t('inv_not_found')
-                                : t('inv_empty')
-                        }
-                        footer={
-                            <PaginationBar
-                                paginator={spareparts}
-                                onPageChange={goToPage}
-                            />
-                        }
-                    />
-                </m.div>
-            </m.div>
+                <ListTools
+                    search={search}
+                    onSearch={setSearch}
+                    searchLabel={t('inv_search')}
+                    filter={{
+                        value: filter || 'All',
+                        onChange: setFilter,
+                        options: [
+                            ['All', t('dash_filter_all')],
+                            ['Normal', t('inv_filter_normal')],
+                            ['Low', t('dash_low_stock')],
+                            ['Out of Stock', t('dash_out_of_stock')],
+                        ],
+                    }}
+                    sort={{
+                        config: sortConfig,
+                        onChange: setSortConfig,
+                        options: SORTS.map((value) => [
+                            value,
+                            t(`inv_sort_${value.replace(':', '_')}`),
+                        ]),
+                    }}
+                />
+                <DataList
+                    rows={spareparts.data}
+                    columns={columns}
+                    actions={actions}
+                    tableFrom="xl"
+                    rowName={(part) => part.nama_sparepart}
+                    sort={{ ...sortConfig, onToggle: toggleSort }}
+                    empty={
+                        filters.search || filters.filter
+                            ? t('inv_not_found')
+                            : t('inv_empty')
+                    }
+                    footer={
+                        <PaginationBar
+                            paginator={spareparts}
+                            onPageChange={goToPage}
+                        />
+                    }
+                />
+            </ListPage>
 
             <InventoryFormModal
                 isOpen={isFormOpen}
                 onClose={() => setIsFormOpen(false)}
                 editingPart={editingPart}
             />
-        </LazyMotion>
+        </>
     );
 }
 

@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
 import type { ListFilters } from '@/types/pagination';
 
+/** The list on the page (DataList). */
+export const LIST_ID = 'list';
+
 interface Options {
     /** URL of the list page, e.g. '/admin/inventory'. */
     path: string;
@@ -32,12 +35,13 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
     const [sort, setSort] = useState(filters.sort);
     const [dir, setDir] = useState<'asc' | 'desc'>(filters.dir);
     const [filter, setFilterState] = useState(filters.filter);
+    const [pagesLoaded, setPagesLoaded] = useState(0);
     const debouncedSearch = useDebounce(search, 300);
     // Search term the server is currently showing (what page links must keep).
     const appliedSearch = useRef(filters.search);
 
     const visit = useCallback(
-        (next: Query) => {
+        (next: Query, onSuccess?: () => void) => {
             const params: Record<string, string | number> = {};
 
             if (next.page > 1) {
@@ -62,6 +66,7 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
                 preserveScroll: true,
                 replace: true,
                 only,
+                onSuccess,
             });
         },
         [path, only, defaults.sort, defaults.dir],
@@ -75,6 +80,15 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         appliedSearch.current = debouncedSearch;
         visit({ search: debouncedSearch, sort, dir, filter, page: 1 });
     }, [debouncedSearch, sort, dir, filter, visit]);
+
+    // Start reading at the top of a new page: as cards the list is long.
+    useEffect(() => {
+        if (pagesLoaded > 0) {
+            const list = document.getElementById(LIST_ID);
+            list?.scrollIntoView({ block: 'start', behavior: 'instant' });
+            list?.focus({ preventScroll: true });
+        }
+    }, [pagesLoaded]);
 
     const setSortConfig = (config: {
         key: string;
@@ -112,7 +126,9 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
     };
 
     const goToPage = (page: number) => {
-        visit({ search: appliedSearch.current, sort, dir, filter, page });
+        visit({ search: appliedSearch.current, sort, dir, filter, page }, () =>
+            setPagesLoaded((count) => count + 1),
+        );
     };
 
     return {
