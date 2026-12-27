@@ -4,6 +4,8 @@ For everyone who changes an admin page. The admin pages must work on every scree
 
 Public pages (home, booking, spare parts, login, register) have their own look. Do not use these parts there.
 
+The admin layout, with the dialogs and the save guard, is loaded together with the first admin page (`resolve` in `resources/js/app.tsx`), so public pages stay small. A new public page must be in `PUBLIC_PAGES` there. Do not import admin parts in `app.tsx`, `components/ui/sonner.tsx` or a public page.
+
 ## Rules
 
 1. **Text**: 16px for main text and fields, never below 14px. No long all-caps or wide-spaced labels.
@@ -61,6 +63,7 @@ The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses most o
 - `Field` passes `id`, `className` and the `aria-*` props. Spread them on `Input`, `textarea`, `select`, `SearchableSelect`, `MoneyInput` or `FileInput`. Leave `required` out for search and filter fields.
 - `ErrorSummary` moves the focus whenever `errors` is a new object, so do not call `clearErrors()` while someone types. `labels` maps field names to labels.
 - `translateError` (`lib/form-error.ts`) turns Laravel's English messages into plain sentences. `Field` and `ErrorSummary` call it. Only whole, known sentences are translated; every other message is shown as it is. Add a rule there when you use a new kind of validation.
+- A check in the browser, only for what the server lets through, uses the same English sentences: `clearErrors()`, then one `setError({ field: 'The time field is required.' })` for all fields. See the opening hours in `workshop-settings.tsx`.
 - Fill the form with `useFillForm` (`hooks/use-fill-form.ts`) when the dialog opens. It sets the values and the defaults together, so an untouched form does not ask about unsaved changes, and it does not fill the form again after a failed save.
 - The form and its defaults share the arrays and objects inside the values: change a line by replacing it (`{ ...line, qty }`), never in place, or the form does not notice the change.
 - Send another shape than the form has (numbers, capitals, no hidden fields) with `transform`, not with effects.
@@ -132,7 +135,7 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 ### Panels
 
-`Panel.tsx` has `<Panel title description aside plain>`, a part of a page with its own heading (`plain` leaves out the box, for a `DataList`), and `<Facts items={[[label, value]]} />` for labels with values. `CopyButton` copies a text and says whether that worked.
+`Panel.tsx` has `<Panel title description aside plain>`, a part of a page with its own heading (`plain` leaves out the box, for a `DataList`), and `<Facts items={[[label, value]]} />` for labels with values. `CopyButton` copies a text and says whether that worked. `<ImageLightbox src name />` (`components/ui`) is a small photo that opens large.
 
 ### Lists
 
@@ -148,7 +151,7 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 </ListPage>
 ```
 
-`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside. `ListTools` has the search, filter and sort fields and works with `useListQuery`.
+`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`.
 
 ```tsx
 <DataList

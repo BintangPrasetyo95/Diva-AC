@@ -98,14 +98,8 @@ export default function InventoryPage({
                     {part.image_url ? (
                         <ImageLightbox
                             src={part.image_url}
-                            alt={part.nama_sparepart}
-                        >
-                            <img
-                                src={part.image_url}
-                                alt={part.nama_sparepart}
-                                className="size-12 rounded-lg object-cover"
-                            />
-                        </ImageLightbox>
+                            name={part.nama_sparepart}
+                        />
                     ) : (
                         <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-soft">
                             <Package

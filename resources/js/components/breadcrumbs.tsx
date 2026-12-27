@@ -41,7 +41,7 @@ export function Breadcrumbs({ breadcrumbs = [] }: Props) {
                                 ) : (
                                     <BreadcrumbLink
                                         asChild
-                                        className="inline-flex min-h-12 items-center rounded-lg underline underline-offset-4 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ink"
+                                        className="inline-flex min-h-12 min-w-12 items-center rounded-lg underline underline-offset-4 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ink"
                                     >
                                         <Link href={item.href}>
                                             {t(item.title)}

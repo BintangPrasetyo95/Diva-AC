@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 /** Look of every admin field: 48px high, 16px text, visible border and focus. */
 export const controlClassName =
-    'h-12 w-full rounded-xl border border-control bg-panel px-4 py-2 text-base text-ink shadow-none outline-none placeholder:text-ink-soft focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger md:text-base dark:border-control dark:text-ink dark:scheme-dark dark:placeholder:text-ink-soft dark:aria-invalid:border-danger [&:is(textarea)]:h-auto [&:is(textarea)]:min-h-24';
+    'h-12 w-full rounded-xl border border-control bg-panel px-4 py-2 text-base text-ink shadow-none outline-none placeholder:text-ink-soft focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink disabled:opacity-60 aria-invalid:border-2 aria-invalid:border-danger md:text-base dark:border-control dark:text-ink dark:scheme-dark dark:placeholder:text-ink-soft dark:aria-invalid:border-danger aria-invalid:ring-ink dark:aria-invalid:ring-ink [&:is(textarea)]:h-auto [&:is(textarea)]:min-h-24 [&:is(select)]:pr-2 [&:is(select)]:pl-3';
 
 export interface FieldControl {
     id: string;

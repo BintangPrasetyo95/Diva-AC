@@ -31,8 +31,6 @@ export const translations: Translations = {
         id: 'Belum ada pembelian sparepart',
         en: 'No sparepart purchases yet',
     },
-    acct_plate: { id: 'No. Polisi', en: 'License Plate' },
-    acct_times_service: { id: 'x servis', en: 'x service' },
     acct_mechanic: { id: 'Mekanik', en: 'Mechanic' },
     acct_type: { id: 'Tipe', en: 'Type' },
     acct_date: { id: 'Tanggal', en: 'Date' },
@@ -50,11 +48,6 @@ export const translations: Translations = {
     },
     placeholder_name: { id: 'Contoh: Budi Santoso', en: 'e.g. John Doe' },
     placeholder_email: { id: 'budi@example.com', en: 'john@example.com' },
-    placeholder_map: {
-        id: 'https://goo.gl/maps/...',
-        en: 'https://goo.gl/maps/...',
-    },
-    placeholder_phone: { id: '08123456789', en: '628123456789' },
     placeholder_password: { id: 'Kata Sandi', en: 'Password' },
     placeholder_confirm_password: {
         id: 'Konfirmasi kata sandi',
@@ -64,38 +57,22 @@ export const translations: Translations = {
         id: 'Masukkan kode pemulihan',
         en: 'Enter recovery code',
     },
-    placeholder_full_name: { id: 'Nama lengkap', en: 'Full name' },
-    placeholder_current_password: {
-        id: 'Kata sandi saat ini',
-        en: 'Current password',
-    },
-    placeholder_new_password: { id: 'Kata sandi baru', en: 'New password' },
     label_password: { id: 'Kata Sandi', en: 'Password' },
     label_email: { id: 'Alamat Email', en: 'Email address' },
     label_confirm_password: {
         id: 'Konfirmasi kata sandi',
         en: 'Confirm password',
     },
-    label_name: { id: 'Nama', en: 'Name' },
     label_current_password: {
         id: 'Kata sandi saat ini',
         en: 'Current password',
     },
     label_new_password: { id: 'Kata sandi baru', en: 'New password' },
-    label_preview: { id: 'Pratinjau', en: 'Preview' },
-    label_instagram: { id: 'Instagram', en: 'Instagram' },
-    label_facebook: { id: 'Facebook', en: 'Facebook' },
-    label_tiktok: { id: 'TikTok', en: 'TikTok' },
     btn_email_reset_link: {
         id: 'Kirim tautan reset kata sandi',
         en: 'Email password reset link',
     },
     text_or_return_to: { id: 'Atau, kembali ke', en: 'Or, return to' },
-    dash_booking_desc: {
-        id: 'Monitor antrean booking dan atur jadwal pelanggan secara visual.',
-        en: 'Monitor booking queue and manage customer schedules visually.',
-    },
-    dash_no_bookings: { id: 'Tidak Ada Booking', en: 'No Bookings' },
     dash_my_account: { id: 'Akun Saya', en: 'My Account' },
     msg_sparepart_updated: {
         id: 'Suku cadang berhasil diperbarui',
@@ -574,47 +551,18 @@ export const translations: Translations = {
         id: 'Identitas Bengkel',
         en: 'Workshop Identity',
     },
-    dash_user_management: {
-        id: 'Manajemen Pengguna',
-        en: 'User Management',
-    },
     dash_general_info: {
         id: 'Info Umum',
         en: 'General Info',
-    },
-    dash_operational_hours: {
-        id: 'Jam Operasional',
-        en: 'Operational Hours',
-    },
-    dash_contact_social: {
-        id: 'Kontak & Sosial',
-        en: 'Contact & Social',
     },
     dash_workshop_name: {
         id: 'Nama Bengkel',
         en: 'Workshop Name',
     },
-    dash_workshop_email: {
-        id: 'Email Bisnis',
-        en: 'Business Email',
-    },
-    dash_workshop_address: {
-        id: 'Alamat Fisik',
-        en: 'Physical Address',
-    },
-    dash_maps_link: {
-        id: 'Lokasi Maps (URL)',
-        en: 'Maps Location (URL)',
-    },
     dash_whatsapp: {
         id: 'Nomor WhatsApp',
         en: 'WhatsApp Number',
     },
-    dash_save_changes: {
-        id: 'Simpan Semua Perubahan',
-        en: 'Save All Changes',
-    },
-    dash_user_details: { id: 'Detail Pengguna', en: 'User Details' },
     dash_add_user: { id: 'Tambah Pengguna Baru', en: 'Add New User' },
     dash_full_name: { id: 'Nama Lengkap', en: 'Full Name' },
     dash_password: { id: 'Kata Sandi', en: 'Password' },
@@ -623,10 +571,7 @@ export const translations: Translations = {
         en: 'Confirm Password',
     },
     dash_cancel: { id: 'Batal', en: 'Cancel' },
-    dash_gallery_manager: { id: 'Manajer Galeri', en: 'Gallery Manager' },
-    dash_no_images: { id: 'Tidak ada gambar ditemukan', en: 'No images found' },
     dash_income: { id: 'Pendapatan', en: 'Income' },
-    dash_sparepart_sell: { id: 'Penjualan Suku Cadang', en: 'Sparepart Sell' },
     dash_cars: { id: 'Mobil', en: 'Cars' },
     day_monday: { id: 'Senin', en: 'Monday' },
     day_tuesday: { id: 'Selasa', en: 'Tuesday' },
@@ -853,49 +798,21 @@ export const translations: Translations = {
         id: 'Antrean Booking',
         en: 'Booking Queue',
     },
-    dash_overview: {
-        id: 'Ringkasan',
-        en: 'Overview',
-    },
     dash_welcome: {
         id: 'Selamat datang kembali, berikut perkembangan hari ini.',
         en: "Welcome back, here's what's happening today.",
-    },
-    dash_search: {
-        id: 'Cari...',
-        en: 'Search...',
     },
     dash_new_service: {
         id: 'Servis Baru',
         en: 'New Service',
     },
-    dash_stat_revenue: {
-        id: 'Pendapatan Bulanan',
-        en: 'Monthly Revenue',
-    },
-    dash_stat_active: {
-        id: 'Servis Aktif',
-        en: 'Active Services',
-    },
     dash_stat_total_services: {
         id: 'Total Servis',
         en: 'Total Services',
     },
-    dash_stat_stock: {
-        id: 'Spare part',
-        en: 'Spare Parts',
-    },
     dash_stat_customers: {
         id: 'Pelanggan',
         en: 'Customers',
-    },
-    dash_active_orders: {
-        id: 'Daftar Service Aktif',
-        en: 'Active Work Orders',
-    },
-    dash_view_all: {
-        id: 'Lihat Semua',
-        en: 'View All',
     },
     dash_col_customer: {
         id: 'Pelanggan',
@@ -913,29 +830,9 @@ export const translations: Translations = {
         id: 'Tanggal',
         en: 'Date',
     },
-    dash_status_in_progress: {
-        id: 'Proses',
-        en: 'In Progress',
-    },
-    dash_status_pending: {
-        id: 'Menunggu',
-        en: 'Pending',
-    },
-    dash_status_completed: {
-        id: 'Selesai',
-        en: 'Completed',
-    },
     dash_stock_alerts: {
         id: 'Peringatan Stok',
         en: 'Stock Alerts',
-    },
-    dash_order: {
-        id: 'Pesan',
-        en: 'Order',
-    },
-    dash_manage_inventory: {
-        id: 'Kelola Inventaris',
-        en: 'Manage Inventory',
     },
     dash_pos: {
         id: 'Kasir (POS)',
@@ -945,73 +842,13 @@ export const translations: Translations = {
         id: 'Sistem',
         en: 'System',
     },
-    dash_website_content: {
-        id: 'Manajemen Website',
-        en: 'Website Content',
-    },
-    dash_gallery: {
-        id: 'Galeri',
-        en: 'Gallery',
-    },
-    dash_gallery_desc: {
-        id: 'Kelola foto showcase bengkel Anda.',
-        en: 'Manage your workshop showcase photos.',
-    },
-    dash_add_new: {
-        id: 'Tambah Baru',
-        en: 'Add New',
-    },
-    dash_display_icon: {
-        id: 'Ikon Tampilan',
-        en: 'Display Icon',
-    },
-    dash_sort_order: {
-        id: 'Urutan',
-        en: 'Sort Order',
-    },
-    dash_visible_on_landing: {
-        id: 'Tampilkan di Beranda',
-        en: 'Visible on Landing',
-    },
-    dash_upload_photo: {
-        id: 'Unggah Foto Baru',
-        en: 'Upload New Photo',
-    },
-    dash_edit_info: {
-        id: 'Edit Info',
-        en: 'Edit Info',
-    },
-    dash_add_info: {
-        id: 'Tambah Info',
-        en: 'Add Info',
-    },
     dash_delete_info: {
         id: 'Hapus Info',
         en: 'Delete Info',
     },
-    dash_general_config: {
-        id: 'Konfigurasi Umum',
-        en: 'General Configuration',
-    },
-    dash_multilingual_content: {
-        id: 'Konten Multibahasa',
-        en: 'Multilingual Content',
-    },
-    dash_visual_assets: {
-        id: 'Aset Visual',
-        en: 'Visual Assets',
-    },
     dash_service_image: {
         id: 'Gambar Layanan',
         en: 'Service Image',
-    },
-    dash_card_summary_id: {
-        id: 'Ringkasan Kartu (ID)',
-        en: 'Card Summary (ID)',
-    },
-    dash_card_summary_en: {
-        id: 'Ringkasan Kartu (EN)',
-        en: 'Card Summary (EN)',
     },
     dash_page_content_id: {
         id: 'Konten Halaman (ID)',
@@ -1024,18 +861,6 @@ export const translations: Translations = {
     dash_update_all: {
         id: 'Perbarui Semua Layanan',
         en: 'Update All Services',
-    },
-    dash_saved_success: {
-        id: 'Berhasil disimpan',
-        en: 'All Changes Saved',
-    },
-    dash_settings: {
-        id: 'Pengaturan',
-        en: 'Settings',
-    },
-    dash_services_settings: {
-        id: 'Pengaturan Layanan',
-        en: 'Service Settings',
     },
     dash_help: {
         id: 'Bantuan & Dukungan',
@@ -1057,10 +882,6 @@ export const translations: Translations = {
         id: 'Menurun',
         en: 'Descending',
     },
-    dash_services_desc: {
-        id: 'Kelola antrian service dan riwayat pelanggan.',
-        en: 'Manage service queue and customer history.',
-    },
     dash_col_id: {
         id: 'ID',
         en: 'ID',
@@ -1068,14 +889,6 @@ export const translations: Translations = {
     dash_col_mechanic: {
         id: 'Mekanik',
         en: 'Mechanic',
-    },
-    dash_col_total: {
-        id: 'Total',
-        en: 'Total',
-    },
-    dash_edit_order: {
-        id: 'Edit Pesanan',
-        en: 'Edit Order',
     },
     dash_sort: {
         id: 'Urutkan',
@@ -1085,17 +898,9 @@ export const translations: Translations = {
         id: 'Kategori',
         en: 'Category',
     },
-    dash_edit_details: {
-        id: 'Edit Detail',
-        en: 'Edit Details',
-    },
     dash_update_stock: {
         id: 'Update Stok',
         en: 'Update Stock',
-    },
-    dash_delete_item: {
-        id: 'Hapus Barang',
-        en: 'Delete Item',
     },
     dash_add_part: {
         id: 'Tambah Suku Cadang',
@@ -1125,18 +930,6 @@ export const translations: Translations = {
         id: 'Tambah Pelanggan',
         en: 'Add Customer',
     },
-    dash_public_visibility: {
-        id: 'Visibilitas Publik',
-        en: 'Public Visibility',
-    },
-    dash_show_in_public: {
-        id: 'Tampilkan di Publik',
-        en: 'Show in Public',
-    },
-    dash_hide_from_public: {
-        id: 'Sembunyikan dari Publik',
-        en: 'Hide from Public',
-    },
     dash_stock_amount: {
         id: 'Jumlah Stok',
         en: 'Stock Amount',
@@ -1153,53 +946,9 @@ export const translations: Translations = {
         id: 'Kelola Mobil',
         en: 'Manage Cars',
     },
-    dash_service_details: {
-        id: 'Detail Layanan',
-        en: 'Service Details',
-    },
-    dash_customer_info: {
-        id: 'Informasi Pelanggan',
-        en: 'Customer Information',
-    },
-    dash_vehicle_info: {
-        id: 'Informasi Kendaraan',
-        en: 'Vehicle Information',
-    },
-    dash_service_info: {
-        id: 'Informasi Layanan',
-        en: 'Service Information',
-    },
-    dash_items_summary: {
-        id: 'Ringkasan Barang',
-        en: 'Items Summary',
-    },
-    dash_subtotal: {
-        id: 'Subtotal',
-        en: 'Subtotal',
-    },
-    dash_tax: {
-        id: 'Pajak',
-        en: 'Tax',
-    },
-    dash_grand_total: {
-        id: 'Total Keseluruhan',
-        en: 'Grand Total',
-    },
-    dash_print_invoice: {
-        id: 'Cetak Invoice',
-        en: 'Print Invoice',
-    },
     dash_complete_service: {
         id: 'Selesaikan Layanan',
         en: 'Complete Service',
-    },
-    dash_back_to_services: {
-        id: 'Kembali ke Layanan',
-        en: 'Back to Services',
-    },
-    dash_col_qty: {
-        id: 'Jumlah',
-        en: 'Qty',
     },
     // Sparepart Order - Public success modal
     order_confirmed_title: {
@@ -1307,21 +1056,9 @@ export const translations: Translations = {
         id: 'Jumlah Transaksi',
         en: 'Number of Transactions',
     },
-    income_monthly_chart: {
-        id: 'Grafik Bulanan',
-        en: 'Monthly Chart',
-    },
-    income_chart_click_hint: {
-        id: 'Klik bulan untuk melihat detailnya',
-        en: 'Click month to see details',
-    },
     income_transactions_title: {
         id: 'Transaksi',
         en: 'Transactions',
-    },
-    income_transactions_suffix: {
-        id: 'transaksi',
-        en: 'transactions',
     },
     income_empty: {
         id: 'Belum ada transaksi di bulan ini.',
@@ -1359,18 +1096,6 @@ export const translations: Translations = {
         id: 'Suku Cadang',
         en: 'Sparepart',
     },
-    month_1: { id: 'Jan', en: 'Jan' },
-    month_2: { id: 'Feb', en: 'Feb' },
-    month_3: { id: 'Mar', en: 'Mar' },
-    month_4: { id: 'Apr', en: 'Apr' },
-    month_5: { id: 'Mei', en: 'May' },
-    month_6: { id: 'Jun', en: 'Jun' },
-    month_7: { id: 'Jul', en: 'Jul' },
-    month_8: { id: 'Agt', en: 'Aug' },
-    month_9: { id: 'Sep', en: 'Sep' },
-    month_10: { id: 'Okt', en: 'Oct' },
-    month_11: { id: 'Nov', en: 'Nov' },
-    month_12: { id: 'Des', en: 'Dec' },
     dash_create_booking: {
         id: 'Buat Booking Baru',
         en: 'Create New Booking',
@@ -1433,27 +1158,8 @@ export const translations: Translations = {
     dash_next: { id: 'Berikutnya', en: 'Next' },
 
     // Inventory Form Modal Translations
-    dash_edit_item: { id: 'Edit Item', en: 'Edit Item' },
-    dash_add_new_item: { id: 'Tambah Item Baru', en: 'Add New Item' },
-    dash_col_item_name: { id: 'Nama Item', en: 'Item Name' },
-    dash_part_type: { id: 'Kategori / Tipe', en: 'Category / Type' },
     dash_col_price: { id: 'Harga', en: 'Price' },
-    dash_col_stock_status: { id: 'Stok', en: 'Stock' },
     dash_notes: { id: 'Catatan', en: 'Notes' },
-    dash_form_item_image: {
-        id: 'Gambar Item (Opsional)',
-        en: 'Item Image (Optional)',
-    },
-    dash_click_to_change: { id: 'Klik untuk mengubah', en: 'Click to change' },
-    dash_click_to_upload: {
-        id: 'Klik untuk mengunggah gambar',
-        en: 'Click to upload image',
-    },
-    dash_make_public: { id: 'Jadikan Publik', en: 'Make Public' },
-    dash_make_public_desc: {
-        id: 'Izinkan pelanggan untuk melihat item ini di katalog publik.',
-        en: 'Allow customers to view this item on the public catalog.',
-    },
 
     // Car Form Modals Translations
     dash_create_new_car_sub: {
@@ -1480,16 +1186,6 @@ export const translations: Translations = {
     },
     dash_col_owner: { id: 'Pemilik', en: 'Owner' },
     dash_col_actions: { id: 'Aksi', en: 'Actions' },
-    dash_image_requirements: {
-        id: 'PNG, JPG maksimal 5MB',
-        en: 'PNG, JPG up to 5MB',
-    },
-    dash_no_image_selected: {
-        id: 'Tidak ada gambar dipilih',
-        en: 'No image selected',
-    },
-    dash_upload_new_image: { id: 'Unggah Gambar Baru', en: 'Upload New Image' },
-    dash_current_preview: { id: 'Pratinjau Saat Ini', en: 'Current Preview' },
 
     // Shared admin parts, see docs/admin-ux.md
     ui_save: { id: 'Simpan', en: 'Save' },
@@ -1510,6 +1206,7 @@ export const translations: Translations = {
         id: 'Pilih salah satu...',
         en: 'Select an option...',
     },
+    ui_select_open: { id: 'Buka daftar pilihan', en: 'Open the list' },
     ui_select_empty: { id: 'Tidak ditemukan.', en: 'Nothing found.' },
     ui_file_choose: { id: 'Pilih file', en: 'Choose a file' },
     ui_file_change: { id: 'ketuk untuk mengganti', en: 'tap to change' },
@@ -1531,8 +1228,6 @@ export const translations: Translations = {
         en: 'Not saved yet. Please fix the following:',
     },
     ui_delete_title: { id: 'Hapus {name}?', en: 'Delete {name}?' },
-    ui_delete_name: { id: 'Hapus {name}', en: 'Delete {name}' },
-    ui_edit_name: { id: 'Ubah {name}', en: 'Edit {name}' },
     ui_deleted: { id: '{name} sudah dihapus', en: '{name} has been deleted' },
     ui_delete_failed: {
         id: '{name} gagal dihapus. Silakan coba lagi.',
@@ -1644,6 +1339,10 @@ export const translations: Translations = {
         en: 'Search by name or category',
     },
     inv_filter_normal: { id: 'Stok cukup', en: 'Enough stock' },
+    inv_photo_open: {
+        id: 'Perbesar foto {name}',
+        en: 'Enlarge the photo of {name}',
+    },
     inv_sort_name_asc: { id: 'Nama, A ke Z', en: 'Name, A to Z' },
     inv_sort_name_desc: { id: 'Nama, Z ke A', en: 'Name, Z to A' },
     inv_sort_category_asc: { id: 'Kategori, A ke Z', en: 'Category, A to Z' },

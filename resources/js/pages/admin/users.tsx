@@ -145,3 +145,10 @@ export default function UserManagement({ users }: Props) {
         </>
     );
 }
+
+UserManagement.layout = {
+    breadcrumbs: [
+        { title: 'Dashboard', href: '/admin/dashboard' },
+        { title: 'usr_title', href: '/admin/users' },
+    ],
+};

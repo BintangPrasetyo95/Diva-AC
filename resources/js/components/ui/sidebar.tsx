@@ -272,7 +272,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      {isMobile ? <MenuIcon className="size-6" /> : isClosed ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+      {isMobile ? <MenuIcon aria-hidden="true" className="size-6" /> : isClosed ? <PanelLeftOpenIcon aria-hidden="true" /> : <PanelLeftCloseIcon aria-hidden="true" />}
     </Button>
   )
 }

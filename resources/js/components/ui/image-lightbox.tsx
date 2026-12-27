@@ -1,31 +1,39 @@
-import React from 'react';
-import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogClose } from './dialog';
+import React, { useState } from 'react';
+import { Modal } from '@/components/Modal';
+import { useLanguage } from '@/hooks/use-language';
+import { fill } from '@/lib/utils';
 
-export function ImageLightbox({ 
-    src, 
-    alt = "", 
-    children 
-}: { 
-    src: string; 
-    alt?: string; 
-    children: React.ReactNode; 
-}) {
+/** A small photo that opens large in a dialog. For the admin pages. */
+export function ImageLightbox({ src, name }: { src: string; name: string }) {
+    const { t } = useLanguage();
+    const [isOpen, setIsOpen] = useState(false);
+
     return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <button type="button" className="inline-block shrink-0 cursor-pointer rounded-lg transition-opacity outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ink">
-                    {children}
-                </button>
-            </DialogTrigger>
-            <DialogContent 
-                aria-describedby={undefined}
-                className="max-w-[90vw] md:max-w-5xl p-0 overflow-hidden border-none bg-transparent shadow-none [&>button]:text-white [&>button]:bg-black/50 [&>button]:rounded-full [&>button]:p-2 [&>button]:hover:bg-black/80 [&>button]:right-2 [&>button]:top-2"
+        <>
+            <button
+                type="button"
+                aria-label={fill(t('inv_photo_open'), { name })}
+                onClick={() => setIsOpen(true)}
+                className="shrink-0 cursor-pointer rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
-                <DialogTitle className="sr-only">{alt}</DialogTitle>
-                <DialogClose className="cursor-zoom-out flex justify-center items-center h-full w-full outline-none">
-                    <img src={src} alt={alt} className="w-full h-auto max-h-[90vh] object-contain rounded-xl" />
-                </DialogClose>
-            </DialogContent>
-        </Dialog>
+                <img
+                    src={src}
+                    alt=""
+                    className="size-12 rounded-lg object-cover"
+                />
+            </button>
+            <Modal
+                isOpen={isOpen}
+                onClose={() => setIsOpen(false)}
+                title={name}
+                maxWidthClassName="max-w-3xl"
+            >
+                <img
+                    src={src}
+                    alt={name}
+                    className="mx-auto max-h-[75dvh] rounded-xl object-contain"
+                />
+            </Modal>
+        </>
     );
 }

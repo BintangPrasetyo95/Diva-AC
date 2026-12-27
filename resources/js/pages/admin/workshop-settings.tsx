@@ -32,16 +32,28 @@ interface StoreSettings {
     logo_path: string | null;
 }
 
+const DAY_ENDS = ['open', 'close'] as const;
+
 export default function WorkshopSettings({
     settings,
 }: {
     settings: StoreSettings;
 }) {
     const { t } = useLanguage();
-    const { data, setData, patch, processing, errors, isDirty } = useForm({
+    const {
+        data,
+        setData,
+        patch,
+        processing,
+        errors,
+        setError,
+        clearErrors,
+        isDirty,
+    } = useForm({
         ...settings,
         logo: null as File | null,
     });
+    const days = Object.entries(data.opening_hours);
 
     const labels = {
         name: t('dash_workshop_name'),
@@ -54,6 +66,14 @@ export default function WorkshopSettings({
         facebook_link: 'Facebook',
         tiktok_link: 'TikTok',
         opening_hours: t('shop_hours'),
+        ...Object.fromEntries(
+            days.flatMap(([day]) =>
+                DAY_ENDS.map((end) => [
+                    `opening_hours.${day}.${end}`,
+                    `${t(`day_${day.toLowerCase()}`)}, ${t(`shop_time_${end}`)}`,
+                ]),
+            ),
+        ),
     };
 
     const changeDay = (day: string, values: Partial<DayHours>) =>
@@ -62,13 +82,31 @@ export default function WorkshopSettings({
             [day]: { ...data.opening_hours[day], ...values },
         });
 
-    const save = () =>
+    const save = () => {
+        // The server accepts an open day without a time, and the home page would show "null".
+        const missing = days.flatMap(([day, hours]) =>
+            DAY_ENDS.filter((end) => !hours.is_closed && !hours[end]).map(
+                (end) => [
+                    `opening_hours.${day}.${end}`,
+                    'The time field is required.', // translated like Laravel's own
+                ],
+            ),
+        );
+
+        if (missing.length > 0) {
+            clearErrors();
+            setError(Object.fromEntries(missing));
+
+            return;
+        }
+
         patch('/admin/workshop-settings', {
             preserveScroll: true,
             onSuccess: () => {
                 toast.success(t('dash_saved'));
             },
         });
+    };
 
     return (
         <ListPage
@@ -226,18 +264,24 @@ export default function WorkshopSettings({
                         description={t('shop_hours_hint')}
                     >
                         <ul className="divide-y divide-line">
-                            {Object.entries(data.opening_hours).map(
-                                ([day, hours]) => (
-                                    <Day
-                                        key={day}
-                                        name={t(`day_${day.toLowerCase()}`)}
-                                        hours={hours}
-                                        onChange={(values) =>
-                                            changeDay(day, values)
-                                        }
-                                    />
-                                ),
-                            )}
+                            {days.map(([day, hours]) => (
+                                <Day
+                                    key={day}
+                                    name={t(`day_${day.toLowerCase()}`)}
+                                    hours={hours}
+                                    errors={{
+                                        open: errors[
+                                            `opening_hours.${day}.open`
+                                        ],
+                                        close: errors[
+                                            `opening_hours.${day}.close`
+                                        ],
+                                    }}
+                                    onChange={(values) =>
+                                        changeDay(day, values)
+                                    }
+                                />
+                            ))}
                         </ul>
                     </Panel>
                 </div>
@@ -249,10 +293,12 @@ export default function WorkshopSettings({
 function Day({
     name,
     hours,
+    errors,
     onChange,
 }: {
     name: string;
     hours: DayHours;
+    errors: { open?: string; close?: string };
     onChange: (values: Partial<DayHours>) => void;
 }) {
     const { t } = useLanguage();
@@ -277,8 +323,13 @@ function Day({
                 <p>{t('day_closed')}</p>
             ) : (
                 <div className="grid grid-cols-2 gap-3">
-                    {(['open', 'close'] as const).map((end) => (
-                        <Field key={end} label={t(`shop_time_${end}`)}>
+                    {DAY_ENDS.map((end) => (
+                        <Field
+                            key={end}
+                            label={t(`shop_time_${end}`)}
+                            required
+                            error={errors[end]}
+                        >
                             {(control) => (
                                 <Input
                                     {...control}

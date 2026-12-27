@@ -91,7 +91,8 @@ export function DataList<T extends { id: number | string }>({
         <div
             id={LIST_ID}
             tabIndex={-1}
-            className="@container scroll-mt-4 overflow-hidden rounded-3xl border border-line bg-panel text-base text-ink outline-none"
+            // On phones the cards have the full width, without a box around them.
+            className={`@container scroll-mt-4 overflow-hidden rounded-3xl border border-line bg-panel text-base text-ink outline-none ${rows.length > 0 ? 'max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent' : ''}`}
         >
             {rows.length === 0 && (
                 <div className="px-6 py-16 text-center text-ink-soft">
@@ -149,12 +150,12 @@ export function DataList<T extends { id: number | string }>({
 
             {rows.length > 0 && (
                 <ul
-                    className={`grid gap-4 p-3 @2xl:grid-cols-2 @2xl:p-4 ${layout.cards}`}
+                    className={`grid gap-4 p-3 max-sm:px-0 max-sm:pt-0 @2xl:grid-cols-2 @2xl:p-4 ${layout.cards}`}
                 >
                     {rows.map((row) => (
                         <li
                             key={row.id}
-                            className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line p-4"
+                            className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-panel p-4"
                         >
                             {title && (
                                 <div className="text-lg font-bold wrap-anywhere">

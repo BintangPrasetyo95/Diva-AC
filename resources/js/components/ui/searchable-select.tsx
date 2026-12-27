@@ -88,7 +88,7 @@ export function SearchableSelect({
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder={placeholder ?? t('ui_select_placeholder')}
                     />
-                    <ComboboxButton ref={buttonRef} className="absolute inset-y-0 right-0 flex items-center pr-2 admin:w-12 admin:justify-center admin:pr-0">
+                    <ComboboxButton ref={buttonRef} aria-label={t('ui_select_open')} className="absolute inset-y-0 right-0 flex items-center pr-2 admin:w-12 admin:justify-center admin:pr-0">
                         <ChevronDown
                             className="size-4 text-[#1b1b18]/50 dark:text-white/50"
                             aria-hidden="true"
