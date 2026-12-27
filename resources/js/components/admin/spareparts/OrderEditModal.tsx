@@ -52,6 +52,7 @@ export function OrderEditModal({
         put,
         reset,
         processing,
+        errors,
         clearErrors, isDirty
     } = useForm({
         customer_name: '',
@@ -262,6 +263,7 @@ export function OrderEditModal({
                             </div>
                         )}
                     </div>
+                    {errors.items && <div className="text-xs text-red-600">{t('err_part_two_prices', errors.items)}</div>}
                     <div className="flex justify-between border-t border-[#1b1b18]/10 pt-2 text-sm font-bold dark:border-white/10">
                         <span>Total:</span>
                         <span>

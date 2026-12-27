@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PenjualanSparepart;
 use App\Models\Sparepart;
 use App\Support\ListQuery;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -50,19 +51,51 @@ class PenjualanSparepartController extends Controller
     public function verify(Request $request, $id)
     {
         return DB::transaction(function () use ($id) {
-            $order = PenjualanSparepart::with('spareparts')->findOrFail($id);
+            // Lock before checking the status, so two requests cannot both pass it.
+            $order = PenjualanSparepart::lockForUpdate()->findOrFail($id);
 
             if ($order->status !== 'pending') {
-                return back()->with('error', 'Only pending orders can be verified.');
+                return $this->refuse('sell_err_verify_pending', 'Only pending orders can be verified.');
             }
 
-            // Deduct stock
-            foreach ($order->spareparts as $sparepart) {
-                $qty = $sparepart->pivot->jumlah;
-                $sparepart->decrement('stock_sparepart', $qty, []);
+            // Lock parts by id so concurrent orders cannot deadlock. Include deleted
+            // parts: the relation hides them, which would sell them without a deduction.
+            $spareparts = $order->spareparts()->withTrashed()
+                ->orderBy('sparepart.id')->lockForUpdate()->get();
+
+            // Check every part before deducting any.
+            foreach ($spareparts as $sparepart) {
+                if ($sparepart->trashed()) {
+                    return $this->refuse(
+                        'sell_err_part_deleted',
+                        '{name} has been deleted from inventory. Edit and save the order to drop it (the total is recalculated), or cancel the order.',
+                        ['name' => $sparepart->nama_sparepart],
+                    );
+                }
+
+                if ($sparepart->stock_sparepart < $sparepart->pivot->jumlah) {
+                    return $this->refuse(
+                        'sell_err_short_stock',
+                        'Not enough stock for {name}: {available} available, {requested} requested.',
+                        [
+                            'name' => $sparepart->nama_sparepart,
+                            'available' => $sparepart->stock_sparepart,
+                            'requested' => $sparepart->pivot->jumlah,
+                        ],
+                    );
+                }
             }
 
-            $order->update(['status' => 'selesai']);
+            foreach ($spareparts as $sparepart) {
+                $sparepart->decrement('stock_sparepart', $sparepart->pivot->jumlah);
+            }
+
+            // A verified order counts as fully paid.
+            $order->update([
+                'status' => 'selesai',
+                'bayar' => $order->total_harga,
+                'kembali' => 0,
+            ]);
 
             return back()->with('status', 'order-verified');
         });
@@ -70,15 +103,17 @@ class PenjualanSparepartController extends Controller
 
     public function cancel(Request $request, $id)
     {
-        $order = PenjualanSparepart::findOrFail($id);
+        return DB::transaction(function () use ($id) {
+            $order = PenjualanSparepart::lockForUpdate()->findOrFail($id);
 
-        if ($order->status !== 'pending') {
-            return back()->with('error', 'Only pending orders can be cancelled.');
-        }
+            if ($order->status !== 'pending') {
+                return $this->refuse('sell_err_cancel_pending', 'Only pending orders can be cancelled.');
+            }
 
-        $order->update(['status' => 'batal']);
+            $order->update(['status' => 'batal']);
 
-        return back()->with('status', 'order-cancelled');
+            return back()->with('status', 'order-cancelled');
+        });
     }
 
     public function update(Request $request, $id)
@@ -94,10 +129,10 @@ class PenjualanSparepartController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $id) {
-            $order = PenjualanSparepart::findOrFail($id);
+            $order = PenjualanSparepart::lockForUpdate()->findOrFail($id);
 
             if ($order->status !== 'pending') {
-                return back()->with('error', 'Only pending orders can be updated.');
+                return $this->refuse('sell_err_update_pending', 'Only pending orders can be updated.');
             }
 
             $order->update([
@@ -113,5 +148,22 @@ class PenjualanSparepartController extends Controller
 
             return back()->with('status', 'order-updated');
         });
+    }
+
+    /**
+     * Go back with an error toast. The UI language is only known in the browser,
+     * so send a translation key; $message is the English fallback.
+     *
+     * @param  array<string, string|int>  $params  Values for the {placeholders}.
+     */
+    private function refuse(string $key, string $message, array $params = []): RedirectResponse
+    {
+        foreach ($params as $name => $value) {
+            $message = str_replace('{'.$name.'}', (string) $value, $message);
+        }
+
+        Inertia::flash('toast', ['type' => 'error', 'message' => $message, 'key' => $key, 'params' => $params]);
+
+        return back();
     }
 }

@@ -648,7 +648,7 @@ export default function ServicesPage({
                                                                 service.total_service || 0,
                                                             )}
                                                         </span>
-                                                        {Number(service.bayar_service) > 0 ? (
+                                                        {Number(service.bayar_service) > 0 && Number(service.bayar_service) >= Number(service.total_service) ? (
                                                             <span className="text-[10px] font-bold tracking-widest uppercase text-green-600 bg-green-500/10 px-2 py-0.5 rounded-full w-fit">
                                                                 {t('dash_paid') || 'PAID'}
                                                             </span>

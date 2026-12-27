@@ -75,11 +75,13 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
 
     if (service.jasas && service.jasas.length > 0) {
         service.jasas.forEach((jasa: any) => {
+            const qty = jasa.jumlah ?? 1;
+
             invoiceItems.push({
                 name: `Jasa: ${jasa.nama_jasa}`,
-                qty: 1,
+                qty,
                 price: formatCurrency(jasa.harga_jasa),
-                total: formatCurrency(jasa.harga_jasa),
+                total: formatCurrency(qty * jasa.harga_jasa),
             });
         });
     } else {

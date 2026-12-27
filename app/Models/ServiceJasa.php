@@ -17,6 +17,7 @@ class ServiceJasa extends Model
         'id_service',
         'nama_jasa',
         'harga_jasa',
+        'jumlah',
     ];
 
     public function service()

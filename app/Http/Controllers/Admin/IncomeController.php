@@ -30,6 +30,7 @@ class IncomeController extends Controller
             ->where('bayar_service', '>', 0)
             ->orderByDesc('tanggal_service')
             ->get()
+            ->toBase() // an empty Eloquent collection cannot merge() the sale arrays below
             ->map(fn ($s) => [
                 'id' => $s->id,
                 'date' => $s->tanggal_service,

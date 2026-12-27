@@ -60,7 +60,9 @@ export interface Sparepart {
 export interface ServiceJasa {
     id?: number;
     nama_jasa: string;
+    /** Unit price; the line total is harga_jasa * jumlah. */
     harga_jasa: string | number;
+    jumlah?: number;
 }
 
 export interface ServiceSparepart extends Sparepart {

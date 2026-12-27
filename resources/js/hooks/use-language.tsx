@@ -1350,6 +1350,30 @@ export const translations: Translations = {
         id: 'Yakin ingin memverifikasi pesanan ini? Stok sparepart akan dikurangi.',
         en: 'Are you sure you want to verify this order? This will deduct the sparepart stock.',
     },
+    err_part_two_prices: {
+        id: 'Sparepart yang sama tercantum dua kali dengan harga berbeda. Gunakan satu baris per sparepart.',
+        en: 'The same part is listed twice with different prices. Keep one line per part.',
+    },
+    sell_err_verify_pending: {
+        id: 'Hanya pesanan yang menunggu yang bisa diverifikasi.',
+        en: 'Only pending orders can be verified.',
+    },
+    sell_err_cancel_pending: {
+        id: 'Hanya pesanan yang menunggu yang bisa dibatalkan.',
+        en: 'Only pending orders can be cancelled.',
+    },
+    sell_err_update_pending: {
+        id: 'Hanya pesanan yang menunggu yang bisa diubah.',
+        en: 'Only pending orders can be updated.',
+    },
+    sell_err_short_stock: {
+        id: 'Stok {name} tidak cukup: tersedia {available}, diminta {requested}.',
+        en: 'Not enough stock for {name}: {available} available, {requested} requested.',
+    },
+    sell_err_part_deleted: {
+        id: '{name} sudah dihapus dari inventaris. Edit lalu simpan pesanan untuk mengeluarkannya (total dihitung ulang), atau batalkan pesanan.',
+        en: '{name} has been deleted from inventory. Edit and save the order to drop it (the total is recalculated), or cancel the order.',
+    },
     sell_cancel_confirm: {
         id: 'Yakin ingin membatalkan pesanan ini?',
         en: 'Are you sure you want to cancel this order?',

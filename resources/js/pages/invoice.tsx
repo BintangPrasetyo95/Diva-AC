@@ -59,7 +59,7 @@ return '-';
             data.jasas.forEach((jasa: any) => {
                 items.push({
                     name: jasa.nama_jasa,
-                    qty: 1,
+                    qty: jasa.jumlah ?? 1,
                     price: Number(jasa.harga_jasa),
                 });
             });

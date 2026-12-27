@@ -74,7 +74,7 @@ export function ServiceFormModal({
                         initialLines.push({
                             type: 'jasa',
                             name: j.nama_jasa,
-                            qty: 1,
+                            qty: j.jumlah ?? 1,
                             price: Number(j.harga_jasa)
                         });
                     });
@@ -174,7 +174,8 @@ export function ServiceFormModal({
 
         const mappedJasas = jasas.map(j => ({
             nama_jasa: j.name,
-            harga_jasa: Number(j.price)
+            harga_jasa: Number(j.price),
+            jumlah: Number(j.qty)
         }));
 
         setData(prev => ({
@@ -534,7 +535,20 @@ export function ServiceFormModal({
                                                                 autoComplete="off"
                                                                 className="h-9 text-sm rounded-xl border-transparent bg-white dark:bg-[#121212] shadow-sm"
                                                             />
-                                                            <div className="text-[10px] font-bold text-blue-500 uppercase tracking-widest ml-1">{t('dash_jasa', 'Jasa')}</div>
+                                                            <div className="flex items-center gap-2 ml-1 mt-1">
+                                                                <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest">{t('dash_jasa', 'Jasa')}</span>
+                                                                <div className="flex items-center gap-1">
+                                                                    <span className="text-xs text-[#1b1b18]/50 dark:text-white/50">{t('dash_qty', 'Qty:')}</span>
+                                                                    <Input
+                                                                        type="number"
+                                                                        min="1"
+                                                                        required
+                                                                        value={item.qty}
+                                                                        onChange={(e) => updateLineItem(idx, 'qty', e.target.value)}
+                                                                        className="h-7 w-16 text-xs px-2 py-0 rounded-lg border-transparent bg-white dark:bg-[#121212] shadow-sm"
+                                                                    />
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     ) : (
                                                         <div className="flex flex-col gap-1">
@@ -613,6 +627,7 @@ export function ServiceFormModal({
                             </div>
                             
                             {errors.tipe_service && <div className="mt-2 text-xs text-red-600">{errors.tipe_service}</div>}
+                            {errors.spareparts && <div className="mt-2 text-xs text-red-600">{t('err_part_two_prices', errors.spareparts)}</div>}
 
                             <div className="mt-8">
                                 <button
