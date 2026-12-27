@@ -21,7 +21,7 @@ interface CarRow extends Mobil {
 interface CustomerOption {
     id: number;
     name: string;
-    telp: string;
+    telp: string | null;
 }
 
 /** Values of the sort menu, "column:direction", and their labels. */

@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { format, addDays, startOfDay } from 'date-fns';
 import { id, enUS } from 'date-fns/locale';
 import { LazyMotion, domAnimation, m } from 'framer-motion';
@@ -12,10 +12,10 @@ import {
     XCircle,
     Wrench,
     Plus,
-    Loader2,
 } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { toast } from 'sonner';
+import { BookingFormModal } from '@/components/admin/bookings/BookingFormModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,8 +26,6 @@ import {
     DialogDescription,
     DialogFooter,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
 import AppLayout from '@/layouts/app-layout';
 
@@ -111,28 +109,6 @@ export default function BookingQueue({ bookings }: Props) {
                 onError: () => toast.error(t('booking_err_reschedule')),
             },
         );
-    };
-
-    const { data, setData, post, processing, errors, reset } = useForm({
-        customer_name: '',
-        customer_phone: '',
-        car_model: '',
-        booking_date: format(new Date(), 'yyyy-MM-dd'),
-        booking_time: '09:00',
-        service_type: 'inspection',
-        notes: '',
-    });
-
-    const handleCreateBooking = (e: React.FormEvent) => {
-        e.preventDefault();
-        post('/admin/booking-queue', {
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                setIsCreateOpen(false);
-                toast.success('Booking created successfully');
-            },
-        });
     };
 
     return (
@@ -388,224 +364,10 @@ export default function BookingQueue({ bookings }: Props) {
                 </div>
             </div>
 
-            {/* Create Booking Dialog */}
-            <Dialog
-                open={isCreateOpen}
-                onOpenChange={(open) => {
-                    setIsCreateOpen(open);
-
-                    if (!open) {
-                        reset();
-                    }
-                }}
-            >
-                <DialogContent className="max-w-md rounded-4xl border-none bg-white p-8 dark:bg-[#121212]">
-                    <DialogHeader>
-                        <DialogTitle className="text-xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                            {t('dash_create_booking')}
-                        </DialogTitle>
-                        <DialogDescription className="text-xs text-[#1b1b18]/50 dark:text-white/50">
-                            {t('dash_create_booking_desc') ||
-                                'Isi formulir di bawah untuk menambahkan pesanan booking ke antrean.'}
-                        </DialogDescription>
-                    </DialogHeader>
-                    <form
-                        onSubmit={handleCreateBooking}
-                        className="mt-4 space-y-4"
-                    >
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('booking_form_customer_name')}
-                            </label>
-                            <Input
-                                value={data.customer_name}
-                                onChange={(e) =>
-                                    setData('customer_name', e.target.value)
-                                }
-                                className="h-11 rounded-xl bg-[#1b1b18]/5 dark:bg-white/5"
-                                required
-                            />
-                            {errors.customer_name && (
-                                <span className="text-xs text-red-600">
-                                    {errors.customer_name}
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('booking_form_customer_phone')}
-                            </label>
-                            <Input
-                                value={data.customer_phone}
-                                onChange={(e) =>
-                                    setData('customer_phone', e.target.value)
-                                }
-                                className="h-11 rounded-xl bg-[#1b1b18]/5 dark:bg-white/5"
-                                required
-                            />
-                            {errors.customer_phone && (
-                                <span className="text-xs text-red-600">
-                                    {errors.customer_phone}
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('booking_form_car_model')}
-                            </label>
-                            <Input
-                                value={data.car_model}
-                                onChange={(e) =>
-                                    setData('car_model', e.target.value)
-                                }
-                                className="h-11 rounded-xl bg-[#1b1b18]/5 dark:bg-white/5"
-                                placeholder={
-                                    t('booking_placeholder_car_model') ||
-                                    'Contoh: Daihatsu Ayla 2022'
-                                }
-                                required
-                            />
-                            {errors.car_model && (
-                                <span className="text-xs text-red-600">
-                                    {errors.car_model}
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                    {t('booking_form_date')}
-                                </label>
-                                <Input
-                                    type="date"
-                                    value={data.booking_date}
-                                    onChange={(e) =>
-                                        setData('booking_date', e.target.value)
-                                    }
-                                    className="h-11 rounded-xl bg-[#1b1b18]/5 dark:bg-white/5"
-                                    required
-                                />
-                                {errors.booking_date && (
-                                    <span className="text-xs text-red-600">
-                                        {errors.booking_date}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                    {t('booking_form_time')}
-                                </label>
-                                <Input
-                                    type="time"
-                                    value={data.booking_time}
-                                    onChange={(e) =>
-                                        setData('booking_time', e.target.value)
-                                    }
-                                    className="h-11 rounded-xl bg-[#1b1b18]/5 dark:bg-white/5"
-                                    required
-                                />
-                                {errors.booking_time && (
-                                    <span className="text-xs text-red-600">
-                                        {errors.booking_time}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('booking_form_service_type')}
-                            </label>
-                            <SearchableSelect
-                                value={data.service_type}
-                                onChange={(val) => setData('service_type', val)}
-                                options={[
-                                    {
-                                        value: 'inspection',
-                                        label:
-                                            t('service_opt_inspection') ||
-                                            'Inspection',
-                                    },
-                                    {
-                                        value: 'cleaning',
-                                        label:
-                                            t('service_opt_cleaning') ||
-                                            'AC Cleaning',
-                                    },
-                                    {
-                                        value: 'freon',
-                                        label:
-                                            t('service_opt_freon') ||
-                                            'Freon Refill',
-                                    },
-                                    {
-                                        value: 'repair',
-                                        label:
-                                            t('service_opt_repair') ||
-                                            'Major Repair',
-                                    },
-                                    {
-                                        value: 'other',
-                                        label:
-                                            t('service_opt_other') || 'Other',
-                                    },
-                                ]}
-                            />
-                            {errors.service_type && (
-                                <span className="text-xs text-red-600">
-                                    {errors.service_type}
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('booking_form_notes')}
-                            </label>
-                            <textarea
-                                value={data.notes}
-                                onChange={(e) =>
-                                    setData('notes', e.target.value)
-                                }
-                                className="flex min-h-[60px] w-full rounded-xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:outline-none dark:bg-white/5 dark:text-white"
-                                placeholder={
-                                    t('booking_placeholder_notes') || 'Opsional'
-                                }
-                            />
-                            {errors.notes && (
-                                <span className="text-xs text-red-600">
-                                    {errors.notes}
-                                </span>
-                            )}
-                        </div>
-
-                        <DialogFooter className="flex gap-2 pt-4">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() => setIsCreateOpen(false)}
-                                className="h-12 flex-1 rounded-xl font-bold tracking-widest uppercase"
-                            >
-                                {t('dash_cancel')}
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={processing}
-                                className="h-12 flex-1 rounded-xl bg-red-600 font-black tracking-widest text-white uppercase hover:bg-red-700 disabled:opacity-50"
-                            >
-                                {processing ? (
-                                    <Loader2 className="size-4 animate-spin" />
-                                ) : (
-                                    t('booking_form_submit')
-                                )}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <BookingFormModal
+                isOpen={isCreateOpen}
+                onClose={() => setIsCreateOpen(false)}
+            />
 
             <Dialog
                 open={confirmCancelId !== null}

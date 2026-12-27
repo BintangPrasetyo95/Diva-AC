@@ -22,6 +22,18 @@ const RULES: [RegExp, string][] = [
     [/^The .+ must not be greater than (?<value>\d+(\.\d+)?)\.$/, 'err_max'],
     [/^The .+ must be at least (?<value>\d+(\.\d+)?)\.$/, 'err_min'],
     [/^The .+ confirmation does not match\.$/, 'err_confirmed'],
+    [/^The .+ must contain at least one .+\.$/, 'err_password'],
+    [
+        /^The given password has appeared in a data leak\./,
+        'err_password_leaked',
+    ],
+    [
+        /^The .+ must not have more than (?<value>\d+) items\.$/,
+        'err_line_count',
+    ],
+    [/^The same part is listed twice/, 'err_part_two_prices'],
+    [/^The total amount is too large\.$/, 'err_total'],
+    [/^You cannot change your own role\.$/, 'err_own_role'],
     [/^The .+ must (be a valid date|match the format .+)\.$/, 'err_date'],
     [/^The .+ must be a date after or equal to today\.$/, 'err_date_after'],
 ];

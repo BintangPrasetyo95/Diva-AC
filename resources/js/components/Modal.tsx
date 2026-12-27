@@ -48,6 +48,8 @@ interface ModalProps {
     processing?: boolean;
     /** Replaces the Cancel and Save buttons. */
     footer?: React.ReactNode;
+    /** Stays visible in the bar with the buttons, such as the total of a bill. */
+    summary?: React.ReactNode;
 }
 
 /** The dialog for admin forms and details. See docs/admin-ux.md. */
@@ -62,6 +64,7 @@ export function Modal({
     onSubmit,
     processing = false,
     footer,
+    summary,
 }: ModalProps) {
     const { t } = useLanguage();
     const [isAsking, setIsAsking] = useState(false);
@@ -123,8 +126,13 @@ export function Modal({
                 {children}
             </div>
             {actions && (
-                <div className="flex shrink-0 gap-3 border-t border-line px-4 py-3 *:flex-1 sm:justify-end sm:px-6 sm:*:flex-none">
-                    {actions}
+                <div className="flex shrink-0 flex-col gap-x-6 gap-y-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+                    {summary && (
+                        <div className="min-w-0 sm:mr-auto">{summary}</div>
+                    )}
+                    <div className="flex gap-3 *:flex-1 sm:shrink-0 sm:*:flex-none">
+                        {actions}
+                    </div>
                 </div>
             )}
         </>

@@ -41,7 +41,6 @@ export function Field({
     className,
     children,
 }: FieldProps) {
-    const { t } = useLanguage();
     const id = useId();
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
@@ -50,32 +49,14 @@ export function Field({
         <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
             <label htmlFor={id} className="text-base font-semibold text-ink">
                 {label}
-                {required !== undefined && (
-                    <span className="font-normal text-ink-soft">
-                        {' '}
-                        ({t(required ? 'ui_required' : 'ui_optional')})
-                    </span>
-                )}
+                <RequiredMark required={required} />
             </label>
             {hint && (
                 <p id={hintId} className="text-sm text-ink-soft">
                     {hint}
                 </p>
             )}
-            {error && (
-                <p
-                    id={errorId}
-                    className="flex items-start gap-1.5 text-base font-medium text-danger"
-                >
-                    <AlertCircle
-                        aria-hidden="true"
-                        className="mt-0.5 size-5 shrink-0"
-                    />
-                    <span className="min-w-0 wrap-anywhere">
-                        {translateError(error, t)}
-                    </span>
-                </p>
-            )}
+            {error && <FieldError id={errorId}>{error}</FieldError>}
             {/* Keeps controls level when only one field of a row has a hint or error. */}
             <div className="mt-auto">
                 {children({
@@ -90,5 +71,43 @@ export function Field({
                 })}
             </div>
         </div>
+    );
+}
+
+/** "(wajib)" or "(opsional)" behind a label. */
+export function RequiredMark({ required }: { required?: boolean }) {
+    const { t } = useLanguage();
+
+    return required === undefined ? null : (
+        <span className="font-normal text-ink-soft">
+            {' '}
+            ({t(required ? 'ui_required' : 'ui_optional')})
+        </span>
+    );
+}
+
+/** Message of the server about one field, translated here. */
+export function FieldError({
+    id,
+    children,
+}: {
+    id?: string;
+    children: string;
+}) {
+    const { t } = useLanguage();
+
+    return (
+        <p
+            id={id}
+            className="flex items-start gap-1.5 text-base font-medium text-danger"
+        >
+            <AlertCircle
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0"
+            />
+            <span className="min-w-0 wrap-anywhere">
+                {translateError(children, t)}
+            </span>
+        </p>
     );
 }

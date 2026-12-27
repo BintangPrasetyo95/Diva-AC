@@ -36,7 +36,7 @@ Buttons: `<Button variant="brand" size="touch">` for the main action, `variant="
 
 ## Parts
 
-The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses all of them except `SearchableSelect`.
+The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses most of them. `ServiceFormModal.tsx` shows the rest: choices, lines and a total.
 
 ### Form in a dialog
 
@@ -58,12 +58,31 @@ The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses all of
 </Modal>
 ```
 
-- `Field` passes `id`, `className` and the `aria-*` props. Spread them on `Input`, `textarea`, `select`, `SearchableSelect` or `FileInput`. Leave `required` out for search and filter fields.
+- `Field` passes `id`, `className` and the `aria-*` props. Spread them on `Input`, `textarea`, `select`, `SearchableSelect`, `MoneyInput` or `FileInput`. Leave `required` out for search and filter fields.
 - `ErrorSummary` moves the focus whenever `errors` is a new object, so do not call `clearErrors()` while someone types. `labels` maps field names to labels.
 - `translateError` (`lib/form-error.ts`) turns Laravel's English messages into plain sentences. `Field` and `ErrorSummary` call it. Only whole, known sentences are translated; every other message is shown as it is. Add a rule there when you use a new kind of validation.
-- Filling a form with `setData` alone makes an untouched form count as changed. Call `setDefaults(values)` and `setData(values)` together, also with the empty values for a new record. Both then share the arrays and objects inside `values`: change a line by replacing it (`{ ...line, qty }`), never in place, or the form does not notice the change.
+- Fill the form with `useFillForm` (`hooks/use-fill-form.ts`) when the dialog opens. It sets the values and the defaults together, so an untouched form does not ask about unsaved changes, and it does not fill the form again after a failed save.
+- The form and its defaults share the arrays and objects inside the values: change a line by replacing it (`{ ...line, qty }`), never in place, or the form does not notice the change.
+- Send another shape than the form has (numbers, capitals, no hidden fields) with `transform`, not with effects.
+- `summary` is text that stays visible beside Save, such as the total of a service.
 - Own buttons: pass `footer`. A Cancel button there is `<CloseButton>` from Headless UI, which also asks about unsaved changes.
 - `Modal` is built on Headless UI because `SearchableSelect` is too. The list of a Radix `Select` or menu opens outside the dialog; do not put one inside it.
+
+### Money
+
+```tsx
+<MoneyInput {...control} value={data.price} onChange={(price) => setData('price', price)} />
+```
+
+Use it for every price. It shows `125.000` and gives the plain number as text, `125000`. A dot stands between thousands and a comma starts the decimals, both typed and pasted: `Rp 125.000,00` is 125000. Anything else, such as `125,000` or `125.5`, stays on screen with a message and gives `''`, so the server refuses to save it. Use it for required prices only: an optional one would be saved as empty. Prepare a price of the server with `plainAmount()` (`lib/money.ts`): PostgreSQL sends `"125000.00"`. Old prices with decimals keep them (`125.000,50`) until someone edits them.
+
+### Choices
+
+`<ChoiceGroup label required value onChange options={[['L', t('acct_male')], ...]} error />` shows two or three choices as big radio buttons. Pass `''` when nothing is known: never choose for the user.
+
+### Lines with a price
+
+`LineItems.tsx` has `LineList` (heading and add button), `Line` (name, quantity, price, subtotal) and `PartLines` (the parts of a service or an order). Every line is a small card, so nothing scrolls sideways on a phone. Remove the errors when a line is removed: the server counts the lines (`jasas.0.harga_jasa`). `lineLabels` and `partLabels` give the names for `ErrorSummary`.
 
 ### Asking first
 

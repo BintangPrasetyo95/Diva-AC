@@ -66,7 +66,8 @@ export function SearchableSelect({
                 setQuery('');
             }}
             onClose={() => setQuery('')}
-            immediate
+            // Not when a failed save moves the focus here: the list would cover the message.
+            immediate={!control['aria-invalid']}
         >
             <div className="relative w-full">
                 <div className="relative w-full">
@@ -149,6 +150,19 @@ export function SearchableSelect({
                         ))
                     )}
                 </ComboboxOptions>
+
+                {/* A field cannot wrap its text, so a long choice is cut off on a phone. */}
+                {selectedOption && selectedOption.label.length > 20 && (
+                    <p
+                        aria-hidden="true"
+                        className={cn(
+                            'mt-1.5 hidden text-base wrap-anywhere text-ink-soft',
+                            selectedOption.label.length > 28 ? 'admin:max-sm:block' : 'admin:max-[374px]:block',
+                        )}
+                    >
+                        {selectedOption.label}
+                    </p>
+                )}
             </div>
         </Combobox>
     );

@@ -23,6 +23,16 @@ export function fill(
     );
 }
 
+/** "Budi - 0812...": tells people with the same name apart. '-' is stored for no phone. */
+export function contactLabel(
+    name: string,
+    ...contacts: (string | null | undefined)[]
+): string {
+    const contact = contacts.find((value) => value && value !== '-');
+
+    return contact ? `${name} - ${contact}` : name;
+}
+
 /** "27 Des 2026", with the time when asked; empty when there is no date. */
 export function formatDate(
     value: string | null | undefined,

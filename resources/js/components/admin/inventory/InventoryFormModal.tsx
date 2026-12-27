@@ -1,14 +1,16 @@
 import { useForm } from '@inertiajs/react';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { toast } from 'sonner';
 import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
 import { Field } from '@/components/admin/ui/Field';
 import { FileInput } from '@/components/admin/ui/FileInput';
+import { MoneyInput } from '@/components/admin/ui/MoneyInput';
 import { Modal } from '@/components/Modal';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { useFillForm } from '@/hooks/use-fill-form';
 import { useLanguage } from '@/hooks/use-language';
-import { fill, formatRupiah } from '@/lib/utils';
+import { plainAmount } from '@/lib/money';
 import type { Sparepart } from '@/types/admin';
 
 interface InventoryFormModalProps {
@@ -46,27 +48,24 @@ export function InventoryFormModal({
         isDirty,
     } = useForm(EMPTY);
 
-    useEffect(() => {
-        if (isOpen) {
-            const values = editingPart
+    useFillForm(
+        { clearErrors, setDefaults, setData },
+        isOpen,
+        editingPart?.id,
+        () =>
+            editingPart
                 ? {
                       nama_sparepart: editingPart.nama_sparepart,
                       tipe_sparepart: editingPart.tipe_sparepart ?? '',
-                      harga_sparepart: editingPart.harga_sparepart.toString(),
+                      harga_sparepart: plainAmount(editingPart.harga_sparepart),
                       stock_sparepart: editingPart.stock_sparepart.toString(),
                       is_public: editingPart.is_public ?? true,
                       keterangan: editingPart.keterangan || '',
                       image_file: null,
                       _method: 'put',
                   }
-                : EMPTY;
-
-            clearErrors();
-            // Also the defaults: an untouched form must not ask about unsaved changes.
-            setDefaults(values);
-            setData(values);
-        }
-    }, [isOpen, editingPart]);
+                : EMPTY,
+    );
 
     const handleSubmit = () => {
         post(
@@ -156,33 +155,16 @@ export function InventoryFormModal({
                     <Field
                         label={labels.harga_sparepart}
                         required
-                        hint={
-                            <>
-                                {t('inv_price_hint')}
-                                {/* "125.000" is read as 125: show what will be saved. */}
-                                {data.harga_sparepart && (
-                                    <span className="block font-semibold text-ink">
-                                        {fill(t('inv_price_read'), {
-                                            price: formatRupiah(
-                                                data.harga_sparepart,
-                                            ),
-                                        })}
-                                    </span>
-                                )}
-                            </>
-                        }
+                        hint={t('inv_price_hint')}
                         error={errors.harga_sparepart}
                     >
                         {(control) => (
-                            <Input
+                            <MoneyInput
                                 {...control}
-                                type="number"
-                                inputMode="numeric"
                                 value={data.harga_sparepart}
-                                onChange={(e) =>
-                                    setData('harga_sparepart', e.target.value)
+                                onChange={(price) =>
+                                    setData('harga_sparepart', price)
                                 }
-                                autoComplete="off"
                             />
                         )}
                     </Field>

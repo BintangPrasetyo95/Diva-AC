@@ -50,7 +50,6 @@ export const translations: Translations = {
     },
     placeholder_name: { id: 'Contoh: Budi Santoso', en: 'e.g. John Doe' },
     placeholder_email: { id: 'budi@example.com', en: 'john@example.com' },
-    placeholder_username: { id: 'budisantoso', en: 'johndoe' },
     placeholder_map: {
         id: 'https://goo.gl/maps/...',
         en: 'https://goo.gl/maps/...',
@@ -95,10 +94,6 @@ export const translations: Translations = {
     dash_booking_desc: {
         id: 'Monitor antrean booking dan atur jadwal pelanggan secara visual.',
         en: 'Monitor booking queue and manage customer schedules visually.',
-    },
-    dash_create_booking_desc: {
-        id: 'Isi formulir di bawah untuk menambahkan pesanan booking ke antrean.',
-        en: 'Fill out the form below to add a booking order to the queue.',
     },
     dash_cancel_booking: { id: 'Batalkan Booking?', en: 'Cancel Booking?' },
     dash_cancel_booking_desc: {
@@ -629,8 +624,6 @@ export const translations: Translations = {
     },
     dash_user_details: { id: 'Detail Pengguna', en: 'User Details' },
     dash_add_user: { id: 'Tambah Pengguna Baru', en: 'Add New User' },
-    dash_edit_user: { id: 'Edit Pengguna', en: 'Edit User' },
-    dash_system_role: { id: 'Role Sistem', en: 'System Role' },
     dash_full_name: { id: 'Nama Lengkap', en: 'Full Name' },
     dash_password: { id: 'Kata Sandi', en: 'Password' },
     dash_confirm_password: {
@@ -638,8 +631,6 @@ export const translations: Translations = {
         en: 'Confirm Password',
     },
     dash_cancel: { id: 'Batal', en: 'Cancel' },
-    dash_update_user: { id: 'Update Pengguna', en: 'Update User' },
-    dash_create_user: { id: 'Buat Pengguna', en: 'Create User' },
     dash_gallery_manager: { id: 'Manajer Galeri', en: 'Gallery Manager' },
     dash_no_images: { id: 'Tidak ada gambar ditemukan', en: 'No images found' },
     dash_confirm_delete: {
@@ -1106,22 +1097,6 @@ export const translations: Translations = {
         id: 'Edit Pesanan',
         en: 'Edit Order',
     },
-    dash_service_queue: {
-        id: 'Antrian Layanan',
-        en: 'Service Queue',
-    },
-    dash_service_process: {
-        id: 'Sedang Proses',
-        en: 'Processing',
-    },
-    dash_service_done: {
-        id: 'Selesai',
-        en: 'Completed',
-    },
-    dash_service_cancel: {
-        id: 'Dibatalkan',
-        en: 'Cancelled',
-    },
     dash_sort: {
         id: 'Urutkan',
         en: 'Sort',
@@ -1293,10 +1268,6 @@ export const translations: Translations = {
         id: 'Pesanan gagal dikirim. Silakan coba lagi.',
         en: 'Failed to submit order. Please try again.',
     },
-    err_line_limits: {
-        id: 'Periksa setiap baris: nama terisi, jumlah 1 sampai 1000, maksimal 50 baris, dan harga atau total tidak terlalu besar.',
-        en: 'Check every line: a name, a quantity from 1 to 1000, at most 50 lines, and no price or total that is too large.',
-    },
     booking_err_reschedule: {
         id: 'Booking tidak dapat dipindahkan ke tanggal yang sudah lewat.',
         en: 'A booking cannot be moved to a past date.',
@@ -1319,15 +1290,8 @@ export const translations: Translations = {
     sell_address: { id: 'Alamat', en: 'Address' },
     sell_order_items: { id: 'Barang Dipesan', en: 'Order Items' },
     sell_total_price: { id: 'Total Harga', en: 'Total Price' },
-    sell_edit_title: { id: 'Edit Info Pelanggan', en: 'Edit Customer Info' },
-    sell_edit_desc: {
-        id: 'Perbarui detail pengiriman untuk pesanan ini.',
-        en: 'Update the delivery details for this order.',
-    },
-    sell_name_label: { id: 'Nama', en: 'Name' },
-    sell_save_changes: { id: 'Simpan Perubahan', en: 'Save Changes' },
     err_part_two_prices: {
-        id: 'Sparepart yang sama tercantum dua kali dengan harga berbeda. Gunakan satu baris per sparepart.',
+        id: 'Suku cadang yang sama tercantum dua kali dengan harga berbeda. Gunakan satu baris saja untuk tiap suku cadang.',
         en: 'The same part is listed twice with different prices. Keep one line per part.',
     },
     sell_err_verify_pending: {
@@ -1447,10 +1411,6 @@ export const translations: Translations = {
         id: 'Buat Booking Baru',
         en: 'Create New Booking',
     },
-    booking_form_customer_name: {
-        id: 'Nama Pelanggan',
-        en: 'Customer Name',
-    },
     booking_form_customer_phone: {
         id: 'Nomor WhatsApp / Telepon',
         en: 'WhatsApp / Phone Number',
@@ -1471,14 +1431,6 @@ export const translations: Translations = {
         id: 'Jenis Layanan',
         en: 'Service Type',
     },
-    booking_form_notes: {
-        id: 'Catatan (Opsional)',
-        en: 'Notes (Optional)',
-    },
-    booking_form_submit: {
-        id: 'Buat Booking',
-        en: 'Create Booking',
-    },
     booking_form_saving: {
         id: 'Menyimpan...',
         en: 'Saving...',
@@ -1497,59 +1449,18 @@ export const translations: Translations = {
     'Sparepart Orders': { id: 'Pesanan Sparepart', en: 'Sparepart Orders' },
 
     // Service Form Modal Translations
-    msg_service_req: {
-        id: 'Tipe Service wajib diisi (Minimal 1 Jasa)',
-        en: 'Service Type is required (Min. 1 Service)',
-    },
     dash_service_updated: {
-        id: 'Service updated successfully',
-        en: 'Service updated successfully',
+        id: 'Perubahan servis sudah disimpan',
+        en: 'The changes to the service are saved',
     },
     dash_service_created: {
-        id: 'Service created successfully',
-        en: 'Service created successfully',
+        id: 'Servis baru sudah disimpan',
+        en: 'The new service is saved',
     },
-    dash_select_car: { id: 'Pilih Mobil', en: 'Select Car' },
-    dash_new_car: { id: 'Mobil Baru', en: 'New Car' },
     dash_customer: { id: 'Pelanggan', en: 'Customer' },
-    dash_phone_optional: {
-        id: 'No. Telepon (Opsional)',
-        en: 'Phone No. (Optional)',
-    },
-    dash_car_type: { id: 'Tipe Mobil', en: 'Car Type' },
-    dash_color_optional: { id: 'Warna (Opsional)', en: 'Color (Optional)' },
-    dash_car: { id: 'Mobil', en: 'Car' },
     dash_mechanic: { id: 'Mekanik', en: 'Mechanic' },
-    dash_select_mechanic: { id: 'Pilih Mekanik', en: 'Select Mechanic' },
-    dash_service_date: { id: 'Tanggal Service', en: 'Service Date' },
     dash_status: { id: 'Status', en: 'Status' },
-    dash_additional_notes: { id: 'Catatan Tambahan', en: 'Additional Notes' },
-    dash_optional: { id: 'Opsional', en: 'Optional' },
-    dash_invoice_items: {
-        id: 'Invoice & Item Service',
-        en: 'Invoice & Service Items',
-    },
-    dash_jasa: { id: 'Jasa', en: 'Service' },
-    dash_sparepart: { id: 'Sparepart', en: 'Sparepart' },
-    dash_item: { id: 'Item', en: 'Item' },
-    dash_unit_price: { id: 'Harga Satuan', en: 'Unit Price' },
     dash_total: { id: 'Total', en: 'Total' },
-    dash_jasa_name: { id: 'Nama Jasa...', en: 'Service Name...' },
-    dash_choose_sparepart: {
-        id: '- Pilih Sparepart -',
-        en: '- Choose Sparepart -',
-    },
-    dash_part: { id: 'Part', en: 'Part' },
-    dash_qty: { id: 'Qty:', en: 'Qty:' },
-    dash_no_items: {
-        id: 'Belum ada item yang ditambahkan.',
-        en: 'No items added yet.',
-    },
-    dash_click: { id: 'Klik', en: 'Click' },
-    dash_add_jasa: { id: '+ Jasa', en: '+ Service' },
-    dash_or: { id: 'atau', en: 'or' },
-    dash_add_sparepart: { id: '+ Sparepart', en: '+ Sparepart' },
-    dash_to_start: { id: 'untuk memulai.', en: 'to start.' },
 
     // Pagination
     dash_showing: { id: 'Menampilkan', en: 'Showing' },
@@ -1581,41 +1492,20 @@ export const translations: Translations = {
     },
 
     // Car Form Modals Translations
-    dash_create_new_car: { id: 'Tambah Mobil Baru', en: 'Create New Car' },
     dash_create_new_car_sub: {
         id: 'Tambahkan mobil baru ke database. Anda dapat menghubungkannya dengan pelanggan lama atau membuat pelanggan baru.',
         en: 'Add a new car to the database. You can assign it to an existing customer or create a new one.',
     },
-    dash_existing_customer: { id: 'Pelanggan Lama', en: 'Existing Customer' },
-    dash_new_customer: { id: 'Pelanggan Baru', en: 'New Customer' },
-    dash_select_customer: { id: 'Pilih Pelanggan', en: 'Select Customer' },
-    dash_select_existing_customer: {
-        id: 'Pilih pelanggan yang sudah ada',
-        en: 'Select an existing customer',
-    },
-    dash_customer_name: { id: 'Nama Pelanggan', en: 'Customer Name' },
     dash_phone_number: { id: 'Nomor Telepon', en: 'Phone Number' },
     dash_email: { id: 'Email', en: 'Email' },
     dash_gender: { id: 'Jenis Kelamin', en: 'Gender' },
-    dash_male: { id: 'Laki-laki (Male)', en: 'Male (Laki-laki)' },
-    dash_female: { id: 'Perempuan (Female)', en: 'Female (Perempuan)' },
     dash_address: { id: 'Alamat', en: 'Address' },
-    dash_car_details: { id: 'Detail Mobil', en: 'Car Details' },
-    dash_brand: { id: 'Merk', en: 'Brand (Merk)' },
-    dash_model: { id: 'Model', en: 'Model' },
-    dash_license_plate: { id: 'No Polisi', en: 'License Plate (No Polisi)' },
-    dash_year: { id: 'Tahun', en: 'Year (Tahun)' },
-    dash_color: { id: 'Warna', en: 'Color (Warna)' },
     dash_saving: { id: 'Menyimpan...', en: 'Saving...' },
-    dash_save_car: { id: 'Simpan Mobil', en: 'Save Car' },
     dash_add_car: { id: 'Tambah Mobil', en: 'Add Car' },
-    dash_edit_car: { id: 'Edit Mobil', en: 'Edit Car' },
     dash_edit_car_sub: {
         id: 'Perbarui detail mobil atau ubah pemiliknya.',
         en: 'Update car details or change the owner.',
     },
-    dash_update_car: { id: 'Perbarui Mobil', en: 'Update Car' },
-    dash_select_owner: { id: 'Pilih Pemilik', en: 'Select Owner' },
     dash_car_created: {
         id: 'Mobil berhasil ditambahkan',
         en: 'Car successfully created',
@@ -1762,10 +1652,9 @@ export const translations: Translations = {
     inv_type_example: { id: 'Contoh: Filter', en: 'e.g. Filter' },
     inv_price: { id: 'Harga jual (Rp)', en: 'Selling price (Rp)' },
     inv_price_hint: {
-        id: 'Angka saja, tanpa titik. Contoh: 125000',
-        en: 'Numbers only, no dots. e.g. 125000',
+        id: 'Titik muncul sendiri. Contoh: 125.000',
+        en: 'The dots appear by themselves. e.g. 125.000',
     },
-    inv_price_read: { id: 'Terbaca: {price}', en: 'Read as: {price}' },
     inv_stock: { id: 'Jumlah stok', en: 'Stock' },
     inv_stock_hint: {
         id: 'Jumlah barang yang ada sekarang. Contoh: 10',
@@ -2082,6 +1971,160 @@ export const translations: Translations = {
         en: 'Order #{id} could not be cancelled. Please try again.',
     },
     inv_title: { id: 'Stok Suku Cadang', en: 'Parts Stock' },
+    // Admin forms
+    err_line_count: {
+        id: 'Terlalu banyak baris, maksimal {value}.',
+        en: 'Too many lines, the limit is {value}.',
+    },
+    err_total: {
+        id: 'Totalnya terlalu besar. Periksa jumlah dan harganya.',
+        en: 'The total is too large. Check the quantities and prices.',
+    },
+    err_own_role: {
+        id: 'Peran akun Anda sendiri tidak bisa diubah.',
+        en: 'You cannot change the role of your own account.',
+    },
+    err_password: {
+        id: 'Kata sandi harus berisi huruf besar, huruf kecil, angka, dan simbol.',
+        en: 'The password needs an upper case letter, a lower case letter, a number and a symbol.',
+    },
+    err_password_leaked: {
+        id: 'Kata sandi ini pernah bocor di internet. Pilih yang lain.',
+        en: 'This password has appeared in a data leak. Please choose another one.',
+    },
+    ui_price_unclear: {
+        id: 'Harga ini tidak jelas. Tulis seperti 125.000, paling banyak 10 angka.',
+        en: 'This price is not clear. Write it like 125.000, with at most 10 digits.',
+    },
+    ui_line_total: { id: 'Subtotal', en: 'Subtotal' },
+    ui_line_qty: { id: 'Jumlah', en: 'Quantity' },
+    ui_line_price: { id: 'Harga satuan', en: 'Unit price' },
+    ui_line_field: { id: '{line}, {field}', en: '{line}, {field}' },
+    ui_phone_dash: {
+        id: 'Tanda "-" berarti belum diisi.',
+        en: 'A "-" means not filled in.',
+    },
+    ui_example_phone: { id: 'Contoh: 081234567890', en: 'e.g. 081234567890' },
+    ui_password_hint: {
+        id: 'Minimal 12 karakter, dengan huruf besar, huruf kecil, angka, dan simbol.',
+        en: 'At least 12 characters, with upper and lower case letters, a number and a symbol.',
+    },
+    ui_password_keep: {
+        id: 'Kosongkan kalau kata sandinya tidak diganti.',
+        en: 'Leave empty to keep the current password.',
+    },
+    svc_edit: { id: 'Ubah Servis', en: 'Edit Service' },
+    svc_section_car: { id: 'Mobil dan pelanggan', en: 'Car and customer' },
+    svc_section_work: { id: 'Pekerjaan', en: 'Work' },
+    svc_car_mode: { id: 'Mobil yang diservis', en: 'Car to service' },
+    svc_car_known: { id: 'Mobil terdaftar', en: 'Registered car' },
+    svc_car_new: { id: 'Mobil baru', en: 'New car' },
+    svc_owner_mode: { id: 'Pemilik mobil', en: 'Car owner' },
+    svc_car_pick: { id: 'Pilih mobil', en: 'Choose a car' },
+    svc_car_pick_hint: {
+        id: 'Ketik nomor polisi, merek, atau nama pemilik untuk mencari.',
+        en: 'Type a license plate, brand or owner to search.',
+    },
+    svc_customer_later: {
+        id: 'Jenis kelamin dan alamat bisa dilengkapi nanti di halaman Pelanggan.',
+        en: 'Gender and address can be added later on the Customers page.',
+    },
+    svc_date: { id: 'Tanggal servis', en: 'Service date' },
+    svc_labour: { id: 'Jasa', en: 'Labour' },
+    svc_labour_hint: {
+        id: 'Tulis nama, jumlah, dan harga setiap jasa. Kalau gratis, isi harga 0.',
+        en: 'Enter a name, quantity and price for each job. If it is free, enter 0.',
+    },
+    svc_labour_line: { id: 'Jasa {number}', en: 'Job {number}' },
+    svc_labour_name: { id: 'Nama jasa', en: 'Job' },
+    svc_labour_example: { id: 'Contoh: Isi freon', en: 'e.g. Freon refill' },
+    svc_labour_add: { id: 'Tambah jasa', en: 'Add labour' },
+    svc_labour_needed: {
+        id: 'Tambahkan minimal satu jasa.',
+        en: 'Add at least one job.',
+    },
+    svc_labour_decimals: {
+        id: 'Harga jasa harus rupiah bulat, tanpa angka di belakang koma.',
+        en: 'The labour price must be in whole rupiah, without decimals.',
+    },
+    svc_parts: { id: 'Suku cadang', en: 'Parts' },
+    svc_parts_hint: {
+        id: 'Boleh kosong kalau tidak ada barang yang dipakai. Kalau gratis, isi harga 0.',
+        en: 'May stay empty if no parts were used. If a part is free, enter 0 as its price.',
+    },
+    svc_part_line: { id: 'Suku cadang {number}', en: 'Part {number}' },
+    svc_part_pick: { id: 'Nama barang', en: 'Part' },
+    svc_part_add: { id: 'Tambah suku cadang', en: 'Add a part' },
+    svc_total_changed: {
+        id: 'Total yang tersimpan {saved}, tetapi baris di bawah berjumlah {lines}. Setelah disimpan, totalnya mengikuti baris di bawah.',
+        en: 'The saved total is {saved}, but the lines below add up to {lines}. After saving, the total follows the lines below.',
+    },
+    cus_edit: { id: 'Ubah Pelanggan', en: 'Edit Customer' },
+    cus_created: {
+        id: '{name} sudah ditambahkan',
+        en: '{name} has been added',
+    },
+    cus_updated: {
+        id: 'Data {name} sudah disimpan',
+        en: 'The details of {name} are saved',
+    },
+    cus_missing: {
+        id: 'Data pelanggan ini belum lengkap. Isi dulu sebelum menyimpan: {fields}.',
+        en: 'This customer is not complete. Fill in before saving: {fields}.',
+    },
+    cus_account: { id: 'Akun untuk masuk', en: 'Login account' },
+    cus_password_hint: {
+        id: 'Boleh dikosongkan. Pelanggan bisa membuat sendiri lewat "Lupa kata sandi".',
+        en: 'May stay empty. The customer can set one through "Forgot password".',
+    },
+    car_edit: { id: 'Ubah Mobil', en: 'Edit Car' },
+    car_brand: { id: 'Merek', en: 'Brand' },
+    car_model_name: { id: 'Model', en: 'Model' },
+    car_year: { id: 'Tahun', en: 'Year' },
+    car_color: { id: 'Warna', en: 'Colour' },
+    car_owner_known: { id: 'Pelanggan terdaftar', en: 'Registered customer' },
+    car_owner_new: { id: 'Pelanggan baru', en: 'New customer' },
+    car_owner: { id: 'Pemilik', en: 'Owner' },
+    car_owner_hint: {
+        id: 'Ketik nama atau nomor telepon untuk mencari.',
+        en: 'Type a name or phone number to search.',
+    },
+    car_section: { id: 'Data mobil', en: 'Car details' },
+    car_brand_example: { id: 'Contoh: Toyota', en: 'e.g. Toyota' },
+    car_model_example: { id: 'Contoh: Avanza', en: 'e.g. Avanza' },
+    car_plate_example: { id: 'Contoh: B 1234 CD', en: 'e.g. B 1234 CD' },
+    car_year_example: { id: 'Contoh: 2020', en: 'e.g. 2020' },
+    car_color_example: { id: 'Contoh: Hitam', en: 'e.g. Black' },
+    usr_edit: { id: 'Ubah Pengguna', en: 'Edit User' },
+    usr_added: {
+        id: 'Akun {name} sudah dibuat',
+        en: 'The account of {name} has been created',
+    },
+    usr_updated: {
+        id: 'Akun {name} sudah disimpan',
+        en: 'The account of {name} is saved',
+    },
+    usr_username_hint: {
+        id: 'Dipakai untuk masuk. Contoh: budisantoso',
+        en: 'Used to log in. e.g. budisantoso',
+    },
+    sell_edit: { id: 'Ubah Pesanan', en: 'Edit Order' },
+    sell_updated: {
+        id: 'Pesanan #{id} sudah disimpan',
+        en: 'Order #{id} is saved',
+    },
+    sell_items_needed: {
+        id: 'Pesanan harus berisi minimal satu barang.',
+        en: 'An order needs at least one part.',
+    },
+    bkg_car_hint: {
+        id: 'Contoh: Daihatsu Ayla 2022',
+        en: 'e.g. Daihatsu Ayla 2022',
+    },
+    bkg_created: {
+        id: 'Booking {name} sudah dibuat',
+        en: 'The booking for {name} has been created',
+    },
 };
 
 interface LanguageContextType {
