@@ -9,10 +9,10 @@ Follow these instructions to get a copy of the project up and running on your lo
 ### Prerequisites
 
 Ensure you have the following installed on your local machine:
-- [PHP](https://www.php.net/) (v8.1 or higher)
+- [PHP](https://www.php.net/) (8.4.1 or higher)
 - [Composer](https://getcomposer.org/) (PHP package manager)
-- [Node.js & npm](https://nodejs.org/) (JavaScript runtime and package manager)
-- [MySQL/SQLite](https://www.mysql.com/) or any supported database
+- [Node.js & npm](https://nodejs.org/) (22.12 or higher; JavaScript runtime and package manager)
+- PostgreSQL, MySQL or SQLite
 
 ### Installation
 
@@ -69,6 +69,102 @@ php artisan serve
 ```
 
 Your application should now be accessible at [http://localhost:8000](http://localhost:8000).
+
+## 🚢 Deployment
+
+### 1. Server
+
+- PHP 8.4.1+ with the `zip` and `curl` extensions and the PDO driver of your database, plus Composer.
+- Node.js 22.12+ to build the frontend.
+- The dump tool of your database, for the backups: `pg_dump` (PostgreSQL; the same major version as the server or newer), `mysqldump` (MySQL) or `sqlite3`. If `pg_dump` is not on the PATH, set `DB_DUMP_BINARY_PATH`. On Windows, leaving it out means Laragon's folder; set it to your own, or to nothing (`DB_DUMP_BINARY_PATH=`) to use the PATH.
+- A CA certificate bundle that PHP can find (`curl.cainfo` in `php.ini`), otherwise Google Drive and Turnstile calls fail. Most Linux systems have one already; Windows usually does not.
+- The web root must be the `public/` folder, never the project folder: that would expose `.env`.
+- The web server user needs write access to `storage/` and `bootstrap/cache/`.
+
+### 2. Production `.env`
+
+Start from `.env.example`, which explains each setting, and change at least these:
+
+| Setting | Value |
+| --- | --- |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_KEY` | Created in step 3 on a new install. Never change it later: two-factor secrets are encrypted with it. |
+| `APP_URL` | The exact `https://` address. If the host is wrong, every request returns a 400 error. |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `DB_*` | Your database |
+| `MAIL_*` | A real mail server. The default `log` sends nothing, so password resets and backup alerts would never arrive. |
+| `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Your own keys. Set the site key **before** building the frontend. |
+| `GOOGLE_DRIVE_*` | Drive credentials. Read the note about `GOOGLE_DRIVE_FOLDER_ID` before touching it. |
+| `BACKUP_ARCHIVE_PASSWORD` | A long random password |
+| `BACKUP_NOTIFICATION_EMAIL` | Who receives backup alerts |
+| `LOG_STACK`, `LOG_LEVEL` | `daily` and `warning` |
+
+### 3. Install or update
+
+Keep this order. The frontend build runs `php artisan`, so it needs the Composer packages, and it reads the routes, so an old route cache must be cleared first.
+
+```bash
+composer install --no-dev
+php artisan key:generate   # new install ONLY
+php artisan config:clear
+php artisan route:clear
+npm ci
+npm run build
+php artisan migrate --force
+php artisan storage:link
+php artisan config:cache
+php artisan route:cache
+```
+
+- `npm ci` must include the dev packages, because the build uses them. Do not set `NODE_ENV=production` for it.
+- Back up the database before migrating an existing install.
+- After any change to `.env`, run `php artisan config:cache` again. After changing a `VITE_` setting, also run `npm run build`.
+
+### 4. Accounts
+
+- **New install:** `php artisan admin:create` asks for the details of the first admin.
+- **Existing install:** `php artisan accounts:reset-default-passwords` lists accounts that still have a default password and changes nothing. Run it again with `--apply` to reset the customers on the list. Staff accounts are only listed; change those yourself.
+
+### 5. Scheduler and queue
+
+Add this cron job for the web server user. Without it there are no backups and no backup alerts:
+
+```
+* * * * * cd /path/to/diva-ac && php artisan schedule:run >> /dev/null 2>&1
+```
+
+On Windows, use Task Scheduler to run `php artisan schedule:run` every minute in the project folder.
+
+A queue worker is not needed: nothing in the app is queued.
+
+### 6. Health check
+
+Point the uptime monitor at `https://your-domain/up`. Use the domain, not the IP address: requests by IP get a 400 error.
+
+## 💾 Backups
+
+Every night (`APP_TIMEZONE`) the scheduler makes a backup at 02:00, removes old ones at 03:00 and checks the result at 04:00. Backups are kept for about 28 days in the `diva-ac-backups` folder on Google Drive, inside the `GOOGLE_DRIVE_FOLDER_ID` folder. Removed backups go to Drive's trash, where they still use storage until Google empties it after 30 days. Failed, missing or unencrypted backups are emailed to `BACKUP_NOTIFICATION_EMAIL` and written to the log. There is no mail when all is well, and none if the cron job itself stops, so look in the folder now and then.
+
+- **Included:** the database and `storage/app/public` (images from before Google Drive was used).
+- **Not included:** images on Google Drive (there is no second copy), `.env` and the code.
+
+Keep `BACKUP_ARCHIVE_PASSWORD` and `APP_KEY` in a password manager, not only on the server. Without the first, the backups cannot be opened; without the second, users with two-factor login cannot log in after a restore.
+
+After deploying, run `php artisan backup:run` and `php artisan backup:monitor` once by hand, as the web server user (files created by root can block the nightly run), to see that they work.
+
+**Test a restore** after the first backup and every few months, on another computer and never on the live database:
+
+1. Download the newest zip from Drive.
+2. Extract it with [7-Zip](https://www.7-zip.org/) and the archive password from your password manager. Many built-in zip tools cannot open encrypted archives.
+3. Load the file in `db-dumps/` into a new, empty database:
+   ```bash
+   createdb diva_restore_test
+   psql -d diva_restore_test -f db-dumps/postgresql-YOUR_DATABASE.sql
+   # MySQL: mysql diva_restore_test < db-dumps/mysql-YOUR_DATABASE.sql
+   ```
+   PostgreSQL errors about a missing role are harmless here; other errors are not.
+4. Check that recent services and customers are there, then delete the test database and the extracted files.
 
 ## 🛠️ Tech Stack
 

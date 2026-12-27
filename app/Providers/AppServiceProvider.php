@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\ArchiveIsEncrypted;
 use Carbon\CarbonImmutable;
 use Google\Client;
 use Google\Service\Drive;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
@@ -20,6 +23,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use League\Flysystem\Filesystem;
 use Masbug\Flysystem\GoogleDriveAdapter;
+use Spatie\Backup\Events\BackupZipWasCreated;
+use Spatie\Backup\Events\UnhealthyBackupWasFound;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,7 +34,39 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Here rather than in boot(), so these run before the package's own listener, which sends the mail.
+        $this->configureBackups();
+    }
+
+    /**
+     * Fill the gaps in laravel-backup: a missing Drive folder, and problems that would go unnoticed.
+     */
+    protected function configureBackups(): void
+    {
+        Event::listen(function (BackupZipWasCreated $event): void {
+            if (! ArchiveIsEncrypted::isConfigured()) {
+                backupLogger()->warn(ArchiveIsEncrypted::MESSAGE);
+            }
+
+            if (! config('backup.notifications.mail.to')) {
+                backupLogger()->warn('BACKUP_NOTIFICATION_EMAIL is empty or invalid, so nobody is emailed when a backup fails.');
+            }
+
+            // The package lists this folder before it writes, and Google Drive reports an error for a
+            // folder that does not exist, so without this the first backup could never succeed.
+            foreach (config('backup.backup.destination.disks') as $disk) {
+                try {
+                    Storage::disk($disk)->makeDirectory(config('backup.backup.name'));
+                } catch (Throwable $e) {
+                    report($e); // the backup itself then fails and sends the alert
+                }
+            }
+        });
+
+        // backup:monitor only prints the reasons; log them in case the mail does not arrive.
+        Event::listen(function (UnhealthyBackupWasFound $event): void {
+            Log::error("[backup] The {$event->backupName} backups on the {$event->diskName} disk are unhealthy.", $event->failureMessages->all());
+        });
     }
 
     /**
