@@ -6,12 +6,19 @@ use App\Models\Mekanik;
 use App\Models\Mobil;
 use App\Models\Service;
 use App\Models\Sparepart;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class ServiceSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->skipDemoData()) {
+            return;
+        }
+
         $mobil = Mobil::first();
         $mekanik = Mekanik::first();
         $sparepart = Sparepart::first();

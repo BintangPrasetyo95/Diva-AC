@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Outside local and tests, reject any Host other than APP_URL's (and its subdomains).
+        // Laravel reads app.url when the request arrives, so config is available by then.
+        $middleware->trustHosts();
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

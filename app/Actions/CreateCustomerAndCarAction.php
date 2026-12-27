@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Models\Mobil;
 use App\Models\Pelanggan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class CreateCustomerAndCarAction
 {
@@ -26,17 +26,19 @@ class CreateCustomerAndCarAction
                 'alamat' => $data['alamat'] ?? null,
                 'jenis_kelamin' => $data['jenis_kelamin'] ?? null,
                 'role' => 'customer',
-                'password' => Hash::make('password123'),
+                // Nobody knows this password; the customer sets their own through "forgot password".
+                'password' => Str::random(40),
                 'tanggal_daftar' => now(),
             ]);
 
             return Mobil::create([
                 'id_pelanggan' => $user->id,
                 'merk' => $data['merk'],
-                'model' => $data['model'],
+                'model' => $data['model'] ?? null,
                 'no_polisi' => $data['no_polisi'],
                 'tahun' => $data['tahun'] ?? null,
                 'warna' => $data['warna'] ?? null,
+                'keterangan' => $data['keterangan'] ?? null,
             ]);
         });
     }

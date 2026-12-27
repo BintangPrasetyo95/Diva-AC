@@ -3,12 +3,19 @@
 namespace Database\Seeders;
 
 use App\Models\Sparepart;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class SparepartSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->skipDemoData()) {
+            return;
+        }
+
         Sparepart::create([
             'nama_sparepart' => 'Kompresor AC Sanden 508',
             'tipe_sparepart' => 'Kompresor',

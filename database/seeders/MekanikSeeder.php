@@ -3,13 +3,20 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class MekanikSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->skipDemoData()) {
+            return;
+        }
+
         $user1 = User::create([
             'name' => 'Agus Mekanik',
             'jenis_kelamin' => 'L',

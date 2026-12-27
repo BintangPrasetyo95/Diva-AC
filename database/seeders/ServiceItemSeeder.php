@@ -3,15 +3,22 @@
 namespace Database\Seeders;
 
 use App\Models\ServiceItem;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class ServiceItemSeeder extends Seeder
 {
+    use GuardsProduction;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        if ($this->skipExistingContent(ServiceItem::class)) {
+            return;
+        }
+
         $services = [
             [
                 'slug' => 'ac-service',
