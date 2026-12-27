@@ -113,10 +113,6 @@ export const translations: Translations = {
         en: 'Serviced Vehicles',
     },
     dash_my_account: { id: 'Akun Saya', en: 'My Account' },
-    confirm_unsaved_changes: {
-        id: 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
-        en: 'You have unsaved changes. Are you sure you want to close?',
-    },
     msg_sparepart_updated: {
         id: 'Suku cadang berhasil diperbarui',
         en: 'Sparepart updated successfully',
@@ -1105,14 +1101,6 @@ export const translations: Translations = {
         id: 'ID',
         en: 'ID',
     },
-    dash_sort_stock: {
-        id: 'Stok',
-        en: 'Stock',
-    },
-    dash_sort_price: {
-        id: 'Harga',
-        en: 'Price',
-    },
     dash_ascending: {
         id: 'Menaik',
         en: 'Ascending',
@@ -1205,10 +1193,6 @@ export const translations: Translations = {
         id: 'Hapus Barang',
         en: 'Delete Item',
     },
-    dash_logs: {
-        id: 'Log',
-        en: 'Logs',
-    },
     dash_add_part: {
         id: 'Tambah Suku Cadang',
         en: 'Add Part',
@@ -1228,10 +1212,6 @@ export const translations: Translations = {
     dash_out_of_stock: {
         id: 'Stok Habis',
         en: 'Out of Stock',
-    },
-    dash_low_stock_alert: {
-        id: 'Stok Rendah',
-        en: 'Low Stock',
     },
     dash_in_stock: {
         id: 'Tersedia',
@@ -1740,6 +1720,7 @@ export const translations: Translations = {
     dash_color: { id: 'Warna', en: 'Color (Warna)' },
     dash_saving: { id: 'Menyimpan...', en: 'Saving...' },
     dash_save_car: { id: 'Simpan Mobil', en: 'Save Car' },
+    dash_add_car: { id: 'Tambah Mobil', en: 'Add Car' },
     dash_edit_car: { id: 'Edit Mobil', en: 'Edit Car' },
     dash_edit_car_sub: {
         id: 'Perbarui detail mobil atau ubah pemiliknya.',
@@ -1773,6 +1754,182 @@ export const translations: Translations = {
     },
     dash_upload_new_image: { id: 'Unggah Gambar Baru', en: 'Upload New Image' },
     dash_current_preview: { id: 'Pratinjau Saat Ini', en: 'Current Preview' },
+
+    // Shared admin parts, see docs/admin-ux.md
+    ui_save: { id: 'Simpan', en: 'Save' },
+    ui_close: { id: 'Tutup', en: 'Close' },
+    ui_more: { id: 'Lainnya', en: 'More' },
+    ui_working: { id: 'Sedang diproses...', en: 'Working...' },
+    ui_edit: { id: 'Ubah', en: 'Edit' },
+    ui_delete: { id: 'Hapus', en: 'Delete' },
+    ui_required: { id: 'wajib', en: 'required' },
+    ui_optional: { id: 'opsional', en: 'optional' },
+    ui_notifications: { id: 'Pemberitahuan', en: 'Notifications' },
+    ui_pages: { id: 'Halaman daftar', en: 'List pages' },
+    ui_page_of: {
+        id: 'Halaman {page} dari {last}',
+        en: 'Page {page} of {last}',
+    },
+    ui_select_placeholder: {
+        id: 'Pilih salah satu...',
+        en: 'Select an option...',
+    },
+    ui_select_empty: { id: 'Tidak ditemukan.', en: 'Nothing found.' },
+    ui_file_choose: { id: 'Pilih file', en: 'Choose a file' },
+    ui_file_change: { id: 'ketuk untuk mengganti', en: 'tap to change' },
+    ui_unsaved_title: {
+        id: 'Tutup tanpa menyimpan?',
+        en: 'Close without saving?',
+    },
+    ui_unsaved_desc: {
+        id: 'Perubahan yang Anda ketik belum disimpan dan akan hilang.',
+        en: 'The changes you typed are not saved and will be lost.',
+    },
+    ui_unsaved_discard: {
+        id: 'Tutup tanpa menyimpan',
+        en: 'Close without saving',
+    },
+    ui_unsaved_keep: { id: 'Lanjut mengisi', en: 'Keep editing' },
+    ui_error_summary: {
+        id: 'Belum tersimpan. Perbaiki isian berikut:',
+        en: 'Not saved yet. Please fix the following:',
+    },
+    ui_delete_title: { id: 'Hapus {name}?', en: 'Delete {name}?' },
+    ui_deleted: { id: '{name} sudah dihapus', en: '{name} has been deleted' },
+    ui_delete_failed: {
+        id: '{name} gagal dihapus. Silakan coba lagi.',
+        en: '{name} could not be deleted. Please try again.',
+    },
+    err_required: { id: 'Harus diisi.', en: 'Please fill this in.' },
+    err_taken: {
+        id: 'Sudah dipakai. Isi dengan yang lain.',
+        en: 'Already in use. Please enter another one.',
+    },
+    err_choice: {
+        id: 'Pilihan ini tidak tersedia. Pilih yang lain.',
+        en: 'This choice is not available. Please pick another one.',
+    },
+    err_email: {
+        id: 'Tulis alamat email yang benar, contoh: budi@example.com.',
+        en: 'Enter a valid email address, e.g. john@example.com.',
+    },
+    err_url: {
+        id: 'Tulis alamat web lengkap, diawali https://',
+        en: 'Enter a full web address, starting with https://',
+    },
+    err_integer: {
+        id: 'Isi dengan angka bulat, tanpa koma.',
+        en: 'Enter a whole number.',
+    },
+    err_number: { id: 'Isi dengan angka saja.', en: 'Enter numbers only.' },
+    err_image: {
+        id: 'File harus berupa gambar, misalnya JPG atau PNG.',
+        en: 'The file must be an image, such as JPG or PNG.',
+    },
+    err_max_kilobytes: {
+        id: 'Ukuran file terlalu besar, maksimal {value} KB.',
+        en: 'The file is too large, the limit is {value} KB.',
+    },
+    err_upload: {
+        id: 'File gagal diunggah. Coba lagi atau pilih file yang lebih kecil.',
+        en: 'The file could not be uploaded. Try again or choose a smaller file.',
+    },
+    err_image_store: {
+        id: 'Foto belum bisa disimpan. Coba lagi nanti.',
+        en: 'The photo could not be stored. Please try again later.',
+    },
+    err_max_chars: {
+        id: 'Terlalu panjang, maksimal {value} huruf.',
+        en: 'Too long, the limit is {value} characters.',
+    },
+    err_min_chars: {
+        id: 'Terlalu pendek, minimal {value} huruf.',
+        en: 'Too short, use at least {value} characters.',
+    },
+    err_max: {
+        id: 'Terlalu besar, maksimal {value}.',
+        en: 'Too high, the limit is {value}.',
+    },
+    err_min: {
+        id: 'Terlalu kecil, minimal {value}.',
+        en: 'Too low, the minimum is {value}.',
+    },
+    err_confirmed: {
+        id: 'Kedua isian tidak sama. Ketik ulang.',
+        en: 'The two entries do not match. Please type it again.',
+    },
+    err_date: {
+        id: 'Isi tanggal atau jam yang benar.',
+        en: 'Enter a valid date or time.',
+    },
+    err_date_after: {
+        id: 'Tanggal ini sudah lewat. Pilih tanggal lain.',
+        en: 'This date has passed. Please choose another one.',
+    },
+    inv_edit: { id: 'Ubah Suku Cadang', en: 'Edit Part' },
+    inv_name: { id: 'Nama suku cadang', en: 'Part name' },
+    inv_name_example: {
+        id: 'Contoh: Filter Kabin Avanza',
+        en: 'e.g. Avanza Cabin Filter',
+    },
+    inv_type: { id: 'Kategori', en: 'Category' },
+    inv_type_example: { id: 'Contoh: Filter', en: 'e.g. Filter' },
+    inv_price: { id: 'Harga jual (Rp)', en: 'Selling price (Rp)' },
+    inv_price_hint: {
+        id: 'Angka saja, tanpa titik. Contoh: 125000',
+        en: 'Numbers only, no dots. e.g. 125000',
+    },
+    inv_price_read: { id: 'Terbaca: {price}', en: 'Read as: {price}' },
+    inv_stock: { id: 'Jumlah stok', en: 'Stock' },
+    inv_stock_hint: {
+        id: 'Jumlah barang yang ada sekarang. Contoh: 10',
+        en: 'How many you have now. e.g. 10',
+    },
+    inv_photo: { id: 'Foto', en: 'Photo' },
+    inv_photo_hint: {
+        id: 'JPG atau PNG, maksimal 2 MB.',
+        en: 'JPG or PNG, up to 2 MB.',
+    },
+    inv_public: { id: 'Di katalog', en: 'In catalogue' },
+    inv_public_yes: { id: 'Ya', en: 'Yes' },
+    inv_public_no: { id: 'Tidak', en: 'No' },
+    inv_public_label: {
+        id: 'Tampilkan di katalog',
+        en: 'Show in the catalogue',
+    },
+    inv_public_hint: {
+        id: 'Pelanggan bisa melihat barang ini di halaman suku cadang.',
+        en: 'Customers can see this part on the spare parts page.',
+    },
+    inv_items: { id: '{count} barang', en: '{count} items' },
+    inv_search: {
+        id: 'Cari nama atau kategori',
+        en: 'Search by name or category',
+    },
+    inv_filter: { id: 'Tampilkan', en: 'Show' },
+    inv_filter_normal: { id: 'Stok cukup', en: 'Enough stock' },
+    inv_sort_name_asc: { id: 'Nama, A ke Z', en: 'Name, A to Z' },
+    inv_sort_name_desc: { id: 'Nama, Z ke A', en: 'Name, Z to A' },
+    inv_sort_category_asc: { id: 'Kategori, A ke Z', en: 'Category, A to Z' },
+    inv_sort_category_desc: { id: 'Kategori, Z ke A', en: 'Category, Z to A' },
+    inv_sort_stock_asc: { id: 'Stok paling sedikit', en: 'Lowest stock' },
+    inv_sort_stock_desc: { id: 'Stok paling banyak', en: 'Highest stock' },
+    inv_sort_price_asc: { id: 'Harga termurah', en: 'Lowest price' },
+    inv_sort_price_desc: { id: 'Harga termahal', en: 'Highest price' },
+    inv_sort_id_asc: { id: 'Paling lama ditambahkan', en: 'Oldest first' },
+    inv_sort_id_desc: { id: 'Paling baru ditambahkan', en: 'Newest first' },
+    inv_empty: {
+        id: 'Belum ada suku cadang. Tekan "Tambah Suku Cadang" untuk mulai.',
+        en: 'No parts yet. Press "Add Part" to start.',
+    },
+    inv_not_found: {
+        id: 'Tidak ada suku cadang yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching parts. Change the search or the filter.',
+    },
+    inv_delete_desc: {
+        id: 'Suku cadang ini hilang dari daftar stok dan katalog, dan tidak bisa dikembalikan dari halaman ini. Pesanan yang belum diverifikasi dan berisi barang ini harus diubah dulu.',
+        en: 'This part disappears from the stock list and the catalogue, and cannot be restored from this page. Unverified orders that contain it must be edited first.',
+    },
 };
 
 interface LanguageContextType {

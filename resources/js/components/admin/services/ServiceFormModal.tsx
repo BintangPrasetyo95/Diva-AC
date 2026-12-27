@@ -1,9 +1,9 @@
 import { useForm } from '@inertiajs/react';
-import { X, Loader2, Wrench, PlusCircle, Trash } from 'lucide-react';
+import { Loader2, Wrench, PlusCircle, Trash } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { Modal } from '@/components/Modal';
 import { Input } from '@/components/ui/input';
-import { ModalShell } from '@/components/ui/ModalShell';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
 import { lineErrorKey } from '@/lib/line-error';
@@ -180,21 +180,6 @@ export function ServiceFormModal({
 
     const lineError = lineErrorKey(errors, 'spareparts');
 
-    const handleClose = () => {
-        if (isDirty) {
-            if (
-                window.confirm(
-                    t('confirm_unsaved_changes') ||
-                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
-                )
-            ) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
-
     useEffect(() => {
         const jasas = lineItems.filter((li) => li.type === 'jasa');
         const sps = lineItems.filter((li) => li.type === 'sparepart');
@@ -332,27 +317,16 @@ export function ServiceFormModal({
         );
 
     return (
-        <ModalShell
+        <Modal
             isDirty={isDirty}
+            processing={processing}
             isOpen={isOpen}
             onClose={onClose}
-            maxWidth="max-w-7xl"
+            title={
+                editingService ? t('dash_edit_order') : t('dash_new_service')
+            }
+            maxWidthClassName="max-w-7xl"
         >
-            <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                    {editingService
-                        ? t('dash_edit_order')
-                        : t('dash_new_service')}
-                </h2>
-                <button
-                    type="button"
-                    onClick={handleClose}
-                    className="rounded-full p-2 text-[#1b1b18] transition-colors hover:bg-[#1b1b18]/10 dark:text-white dark:hover:bg-white/10"
-                >
-                    <X className="size-6" />
-                </button>
-            </div>
-
             <form onSubmit={handleSubmit} autoComplete="off">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
                     {/* Left Column: Basic Info */}
@@ -982,6 +956,6 @@ export function ServiceFormModal({
                     </div>
                 </div>
             </form>
-        </ModalShell>
+        </Modal>
     );
 }

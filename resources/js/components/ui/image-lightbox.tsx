@@ -13,9 +13,9 @@ export function ImageLightbox({
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <div className="cursor-pointer hover:opacity-80 transition-opacity inline-block">
+                <button type="button" className="inline-block shrink-0 cursor-pointer rounded-lg transition-opacity outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ink">
                     {children}
-                </div>
+                </button>
             </DialogTrigger>
             <DialogContent 
                 aria-describedby={undefined}

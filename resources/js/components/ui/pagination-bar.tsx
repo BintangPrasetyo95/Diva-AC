@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
+import { fill } from '@/lib/utils';
 import type { Paginated } from '@/types/pagination';
 
 interface PaginationBarProps {
@@ -34,51 +35,63 @@ export function PaginationBar({ paginator, onPageChange }: PaginationBarProps) {
     }
 
     return (
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-[#1b1b18]/5 px-6 py-4 sm:flex-row dark:border-white/5">
-            <p className="text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                {t('dash_showing', 'Showing')} {from}–{to} {t('dash_of', 'of')} {total}
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-line px-4 py-4 text-base text-ink sm:flex-row sm:flex-wrap">
+            <p>
+                {t('dash_showing')} {from}–{to} {t('dash_of')} {total}
             </p>
 
             {last_page > 1 && (
-                <nav className="flex items-center gap-1" aria-label="Pagination">
+                <nav className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto" aria-label={t('ui_pages')}>
                     <Button
-                        variant="ghost"
-                        size="sm"
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        className="px-3"
                         disabled={current_page <= 1}
                         onClick={() => onPageChange(current_page - 1)}
                     >
-                        <ChevronLeft className="size-4" />
-                        {t('dash_prev', 'Previous')}
+                        <ChevronLeft aria-hidden="true" />
+                        {t('dash_prev')}
                     </Button>
 
-                    {pageItems(current_page, last_page).map((page, index) =>
-                        page === null ? (
-                            <span key={`gap-${index}`} className="px-2 text-sm opacity-40">
-                                …
-                            </span>
-                        ) : (
-                            <Button
-                                key={page}
-                                size="sm"
-                                variant={page === current_page ? 'default' : 'ghost'}
-                                className={page === current_page ? 'bg-red-600 text-white hover:bg-red-700' : ''}
-                                aria-current={page === current_page ? 'page' : undefined}
-                                onClick={() => onPageChange(page)}
-                            >
-                                {page}
-                            </Button>
-                        ),
-                    )}
+                    {/* Phones have no room for the page numbers. */}
+                    <div className="hidden items-center gap-2 sm:flex">
+                        {pageItems(current_page, last_page).map((page, index) =>
+                            page === null ? (
+                                <span key={`gap-${index}`} className="text-ink-soft">
+                                    …
+                                </span>
+                            ) : (
+                                <Button
+                                    key={page}
+                                    type="button"
+                                    size="touch-icon"
+                                    variant={page === current_page ? 'brand' : 'quiet'}
+                                    className="text-base"
+                                    aria-label={fill(t('ui_page_of'), { page, last: last_page })}
+                                    aria-current={page === current_page ? 'page' : undefined}
+                                    onClick={() => onPageChange(page)}
+                                >
+                                    {page}
+                                </Button>
+                            ),
+                        )}
+                    </div>
 
                     <Button
-                        variant="ghost"
-                        size="sm"
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        className="px-3"
                         disabled={current_page >= last_page}
                         onClick={() => onPageChange(current_page + 1)}
                     >
-                        {t('dash_next', 'Next')}
-                        <ChevronRight className="size-4" />
+                        {t('dash_next')}
+                        <ChevronRight aria-hidden="true" />
                     </Button>
+                    <p className="w-full text-center sm:hidden">
+                        {fill(t('ui_page_of'), { page: current_page, last: last_page })}
+                    </p>
                 </nav>
             )}
         </div>

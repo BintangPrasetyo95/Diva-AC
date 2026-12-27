@@ -32,6 +32,7 @@ export function CarEditModal({
     const {
         data,
         setData,
+        setDefaults,
         put,
         processing,
         errors,
@@ -50,7 +51,7 @@ export function CarEditModal({
 
     useEffect(() => {
         if (isOpen && editingCar) {
-            setData({
+            const values = {
                 id_pelanggan: editingCar.pelanggan?.id?.toString() || '',
                 merk: editingCar.merk || '',
                 model: editingCar.model || '',
@@ -58,7 +59,9 @@ export function CarEditModal({
                 no_polisi: editingCar.no_polisi || '',
                 warna: editingCar.warna || '',
                 keterangan: editingCar.keterangan || '',
-            });
+            };
+            setDefaults(values);
+            setData(values);
             clearErrors();
         } else if (!isOpen) {
             reset();
@@ -87,6 +90,7 @@ export function CarEditModal({
     return (
         <Modal
             isDirty={isDirty}
+            processing={processing}
             isOpen={isOpen}
             onClose={onClose}
             title={t('dash_edit_car', 'Edit Car')}

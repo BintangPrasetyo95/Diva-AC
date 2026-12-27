@@ -1,13 +1,15 @@
 import { useForm } from '@inertiajs/react';
-import { X, Loader2, Upload, PackagePlus, Edit3 } from 'lucide-react';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { toast } from 'sonner';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import { FileInput } from '@/components/admin/ui/FileInput';
+import { Modal } from '@/components/Modal';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ModalShell } from '@/components/ui/ModalShell';
 import { useLanguage } from '@/hooks/use-language';
-import type { Sparepart } from '@/types/admin'; // Make sure type exists or adjust import
+import { fill, formatRupiah } from '@/lib/utils';
+import type { Sparepart } from '@/types/admin';
 
 interface InventoryFormModalProps {
     isOpen: boolean;
@@ -15,331 +17,250 @@ interface InventoryFormModalProps {
     editingPart: Sparepart | null;
 }
 
+const EMPTY = {
+    nama_sparepart: '',
+    tipe_sparepart: '',
+    harga_sparepart: '',
+    stock_sparepart: '',
+    is_public: true,
+    keterangan: '',
+    image_file: null as File | null,
+    _method: 'post',
+};
+
 export function InventoryFormModal({
     isOpen,
     onClose,
     editingPart,
 }: InventoryFormModalProps) {
     const { t } = useLanguage();
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const {
         data,
         setData,
+        setDefaults,
         post,
         processing,
         errors,
-        reset,
         clearErrors,
         isDirty,
-    } = useForm({
-        nama_sparepart: '',
-        tipe_sparepart: '',
-        harga_sparepart: '',
-        stock_sparepart: '',
-        is_public: true,
-        keterangan: '',
-        image_file: null as File | null,
-        _method: 'post',
-    });
+    } = useForm(EMPTY);
 
     useEffect(() => {
         if (isOpen) {
-            clearErrors();
+            const values = editingPart
+                ? {
+                      nama_sparepart: editingPart.nama_sparepart,
+                      tipe_sparepart: editingPart.tipe_sparepart ?? '',
+                      harga_sparepart: editingPart.harga_sparepart.toString(),
+                      stock_sparepart: editingPart.stock_sparepart.toString(),
+                      is_public: editingPart.is_public ?? true,
+                      keterangan: editingPart.keterangan || '',
+                      image_file: null,
+                      _method: 'put',
+                  }
+                : EMPTY;
 
-            if (editingPart) {
-                setData({
-                    nama_sparepart: editingPart.nama_sparepart,
-                    tipe_sparepart: editingPart.tipe_sparepart,
-                    harga_sparepart: editingPart.harga_sparepart.toString(),
-                    stock_sparepart: editingPart.stock_sparepart.toString(),
-                    is_public: editingPart.is_public,
-                    keterangan: editingPart.keterangan || '',
-                    image_file: null,
-                    _method: 'put',
-                });
-            } else {
-                reset();
-                setData({
-                    nama_sparepart: '',
-                    tipe_sparepart: '',
-                    harga_sparepart: '',
-                    stock_sparepart: '',
-                    is_public: true,
-                    keterangan: '',
-                    image_file: null,
-                    _method: 'post',
-                });
-            }
+            clearErrors();
+            // Also the defaults: an untouched form must not ask about unsaved changes.
+            setDefaults(values);
+            setData(values);
         }
     }, [isOpen, editingPart]);
 
-    const handleClose = () => {
-        if (isDirty) {
-            if (
-                window.confirm(
-                    t('confirm_unsaved_changes') ||
-                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
-                )
-            ) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (editingPart) {
-            post(`/admin/inventory/${editingPart.id}`, {
+    const handleSubmit = () => {
+        post(
+            editingPart
+                ? `/admin/inventory/${editingPart.id}`
+                : '/admin/inventory',
+            {
                 preserveScroll: true,
                 onSuccess: () => {
                     onClose();
                     toast.success(
-                        t('msg_sparepart_updated') ||
-                            'Sparepart updated successfully',
-                    );
-                    reset();
-                },
-                onError: () => {
-                    toast.error(
-                        t('msg_sparepart_update_failed') ||
-                            'Failed to update sparepart',
+                        t(
+                            editingPart
+                                ? 'msg_sparepart_updated'
+                                : 'msg_sparepart_added',
+                        ),
                     );
                 },
-            });
-        } else {
-            post('/admin/inventory', {
-                preserveScroll: true,
-                onSuccess: () => {
-                    onClose();
-                    toast.success(
-                        t('msg_sparepart_added') ||
-                            'Sparepart added successfully',
-                    );
-                    reset();
-                },
-                onError: () => {
-                    toast.error(
-                        t('msg_sparepart_add_failed') ||
-                            'Failed to add sparepart',
-                    );
-                },
-            });
-        }
+            },
+        );
     };
+
+    const labels = {
+        nama_sparepart: t('inv_name'),
+        tipe_sparepart: t('inv_type'),
+        harga_sparepart: t('inv_price'),
+        stock_sparepart: t('inv_stock'),
+        keterangan: t('dash_notes'),
+        image_file: t('inv_photo'),
+        image: t('inv_photo'),
+    };
+    // The server reports a photo that could not be stored under `image`.
+    const imageError =
+        errors.image_file ?? (errors as Record<string, string>).image;
 
     return (
-        <ModalShell
-            isDirty={isDirty}
+        <Modal
             isOpen={isOpen}
             onClose={onClose}
-            maxWidth="max-w-lg"
+            isDirty={isDirty}
+            title={editingPart ? t('inv_edit') : t('dash_add_part')}
+            subtitle={editingPart?.nama_sparepart}
+            maxWidthClassName="max-w-xl"
+            onSubmit={handleSubmit}
+            processing={processing}
         >
-            <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                    {editingPart ? t('dash_edit_item') : t('dash_add_new_item')}
-                </h2>
-                <button
-                    onClick={handleClose}
-                    className="rounded-full p-2 text-[#1b1b18]/40 hover:bg-[#1b1b18]/5 dark:text-white/40 dark:hover:bg-white/5"
-                >
-                    <X className="size-6" />
-                </button>
-            </div>
+            <div className="space-y-5">
+                <ErrorSummary errors={errors} labels={labels} />
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-4">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                            {t('dash_col_item_name') || 'Item Name'} *
-                        </label>
+                <Field
+                    label={labels.nama_sparepart}
+                    required
+                    error={errors.nama_sparepart}
+                >
+                    {(control) => (
                         <Input
+                            {...control}
                             value={data.nama_sparepart}
                             onChange={(e) =>
                                 setData('nama_sparepart', e.target.value)
                             }
-                            className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            placeholder="e.g. Brake Pad"
-                            required
+                            placeholder={t('inv_name_example')}
+                            autoComplete="off"
                         />
-                        {errors.nama_sparepart && (
-                            <span className="text-xs text-red-600">
-                                {errors.nama_sparepart}
-                            </span>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                            {t('dash_part_type') || 'Category/Type'} *
-                        </label>
+                    )}
+                </Field>
+
+                <Field
+                    label={labels.tipe_sparepart}
+                    required
+                    error={errors.tipe_sparepart}
+                >
+                    {(control) => (
                         <Input
+                            {...control}
                             value={data.tipe_sparepart}
                             onChange={(e) =>
                                 setData('tipe_sparepart', e.target.value)
                             }
-                            className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            placeholder="e.g. Brakes"
-                            required
+                            placeholder={t('inv_type_example')}
+                            autoComplete="off"
                         />
-                        {errors.tipe_sparepart && (
-                            <span className="text-xs text-red-600">
-                                {errors.tipe_sparepart}
-                            </span>
-                        )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('dash_col_price') || 'Price'} *
-                            </label>
+                    )}
+                </Field>
+
+                <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+                    <Field
+                        label={labels.harga_sparepart}
+                        required
+                        hint={
+                            <>
+                                {t('inv_price_hint')}
+                                {/* "125.000" is read as 125: show what will be saved. */}
+                                {data.harga_sparepart && (
+                                    <span className="block font-semibold text-ink">
+                                        {fill(t('inv_price_read'), {
+                                            price: formatRupiah(
+                                                data.harga_sparepart,
+                                            ),
+                                        })}
+                                    </span>
+                                )}
+                            </>
+                        }
+                        error={errors.harga_sparepart}
+                    >
+                        {(control) => (
                             <Input
+                                {...control}
                                 type="number"
+                                inputMode="numeric"
                                 value={data.harga_sparepart}
                                 onChange={(e) =>
                                     setData('harga_sparepart', e.target.value)
                                 }
-                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                placeholder="0"
-                                required
+                                autoComplete="off"
                             />
-                            {errors.harga_sparepart && (
-                                <span className="text-xs text-red-600">
-                                    {errors.harga_sparepart}
-                                </span>
-                            )}
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                                {t('dash_col_stock_status') || 'Stock'} *
-                            </label>
+                        )}
+                    </Field>
+
+                    <Field
+                        label={labels.stock_sparepart}
+                        required
+                        hint={t('inv_stock_hint')}
+                        error={errors.stock_sparepart}
+                    >
+                        {(control) => (
                             <Input
+                                {...control}
                                 type="number"
+                                inputMode="numeric"
                                 value={data.stock_sparepart}
                                 onChange={(e) =>
                                     setData('stock_sparepart', e.target.value)
                                 }
-                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                placeholder="0"
-                                required
+                                autoComplete="off"
                             />
-                            {errors.stock_sparepart && (
-                                <span className="text-xs text-red-600">
-                                    {errors.stock_sparepart}
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                            {t('dash_notes') || 'Notes'}
-                        </label>
+                        )}
+                    </Field>
+                </div>
+
+                <Field
+                    label={labels.keterangan}
+                    required={false}
+                    error={errors.keterangan}
+                >
+                    {(control) => (
                         <textarea
+                            {...control}
                             value={data.keterangan}
                             onChange={(e) =>
                                 setData('keterangan', e.target.value)
                             }
-                            className="flex min-h-[80px] w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
-                            placeholder="Additional info..."
                         />
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
-                            {t('dash_form_item_image') ||
-                                'Item Image (Optional)'}
-                        </label>
-                        <div className="flex flex-col gap-2">
-                            <div
-                                className="flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1b1b18]/10 bg-[#1b1b18]/5 transition-colors hover:bg-[#1b1b18]/10 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
-                                onClick={() => fileInputRef.current?.click()}
-                            >
-                                {data.image_file ? (
-                                    <div className="flex flex-col items-center text-[#1b1b18] dark:text-white">
-                                        <span className="font-bold">
-                                            {data.image_file.name}
-                                        </span>
-                                        <span className="text-xs opacity-50">
-                                            {t('dash_click_to_change') ||
-                                                'Click to change'}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <Upload className="size-8 text-[#1b1b18]/40 dark:text-white/40" />
-                                        <span className="text-sm font-bold text-[#1b1b18]/60 dark:text-white/60">
-                                            {t('dash_click_to_upload') ||
-                                                'Click to upload image'}
-                                        </span>
-                                    </>
-                                )}
-                            </div>
-                            <input
-                                type="file"
-                                ref={fileInputRef}
-                                className="hidden"
-                                accept="image/*"
-                                onChange={(e) => {
-                                    if (e.target.files?.[0]) {
-                                        setData(
-                                            'image_file',
-                                            e.target.files[0],
-                                        );
-                                    }
-                                }}
-                            />
-                            {errors.image_file && (
-                                <span className="text-xs text-red-600">
-                                    {errors.image_file}
-                                </span>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="flex items-center space-x-2 rounded-2xl border border-transparent bg-[#1b1b18]/5 p-4 dark:bg-white/5">
-                        <Checkbox
-                            id="is_public"
-                            checked={data.is_public}
-                            onCheckedChange={(checked) =>
-                                setData('is_public', checked as boolean)
-                            }
-                            className="h-5 w-5 rounded-md"
-                        />
-                        <div className="grid gap-1.5 leading-none">
-                            <Label
-                                htmlFor="is_public"
-                                className="font-bold text-[#1b1b18] dark:text-white"
-                            >
-                                {t('dash_make_public') || 'Make Public'}
-                            </Label>
-                            <p className="text-xs text-[#1b1b18]/60 dark:text-white/60">
-                                {t('dash_make_public_desc') ||
-                                    'Allow customers to view this item on the public catalog.'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <button
-                    disabled={processing}
-                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#1b1b18] text-sm font-black tracking-widest text-white uppercase shadow-xl transition-all hover:bg-black disabled:opacity-50 dark:bg-white dark:text-[#1b1b18]"
-                >
-                    {processing ? (
-                        <Loader2 className="size-5 animate-spin" />
-                    ) : (
-                        <>
-                            {editingPart ? (
-                                <Edit3 className="size-5" />
-                            ) : (
-                                <PackagePlus className="size-5" />
-                            )}
-                            {t('dash_save_changes')}
-                        </>
                     )}
-                </button>
-            </form>
-        </ModalShell>
+                </Field>
+
+                <Field
+                    label={labels.image_file}
+                    required={false}
+                    hint={t('inv_photo_hint')}
+                    error={imageError}
+                >
+                    {(control) => (
+                        <FileInput
+                            {...control}
+                            file={data.image_file}
+                            onChange={(file) => setData('image_file', file)}
+                        />
+                    )}
+                </Field>
+
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-control p-4">
+                    <Checkbox
+                        checked={data.is_public}
+                        onCheckedChange={(checked) =>
+                            setData('is_public', checked === true)
+                        }
+                        aria-describedby="is-public-hint"
+                        className="size-6 rounded-md border-control focus-visible:ring-ink"
+                    />
+                    <span>
+                        <span className="block text-base font-semibold">
+                            {t('inv_public_label')}
+                        </span>
+                        <span
+                            id="is-public-hint"
+                            className="block text-sm text-ink-soft"
+                        >
+                            {t('inv_public_hint')}
+                        </span>
+                    </span>
+                </label>
+            </div>
+        </Modal>
     );
 }

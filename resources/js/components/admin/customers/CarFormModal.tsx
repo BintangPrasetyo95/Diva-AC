@@ -1,9 +1,9 @@
 import { useForm } from '@inertiajs/react';
-import { X, Loader2, Car } from 'lucide-react';
+import { Loader2, Car } from 'lucide-react';
 import React, { useEffect } from 'react';
 import { toast } from 'sonner';
+import { Modal } from '@/components/Modal';
 import { Input } from '@/components/ui/input';
-import { ModalShell } from '@/components/ui/ModalShell';
 import { useLanguage } from '@/hooks/use-language';
 import type { Customer } from '@/types/admin';
 
@@ -45,21 +45,6 @@ export function CarFormModal({
         }
     }, [isOpen]);
 
-    const handleClose = () => {
-        if (isDirty) {
-            if (
-                window.confirm(
-                    t('confirm_unsaved_changes') ||
-                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
-                )
-            ) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
-
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -78,29 +63,15 @@ export function CarFormModal({
     };
 
     return (
-        <ModalShell
+        <Modal
             isDirty={isDirty}
+            processing={processing}
             isOpen={isOpen}
             onClose={onClose}
-            maxWidth="max-w-lg"
+            title={t('dash_add_car')}
+            subtitle={targetCustomerForCar?.nama_pelanggan}
+            maxWidthClassName="max-w-lg"
         >
-            <div className="mb-6 flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                        {t('dash_add_car')}
-                    </h2>
-                    <p className="text-xs text-[#1b1b18]/40 dark:text-white/40">
-                        For {targetCustomerForCar?.nama_pelanggan}
-                    </p>
-                </div>
-                <button
-                    onClick={handleClose}
-                    className="rounded-full p-2 text-[#1b1b18]/40 hover:bg-[#1b1b18]/5 dark:text-white/40 dark:hover:bg-white/5"
-                >
-                    <X className="size-6" />
-                </button>
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
@@ -231,6 +202,6 @@ export function CarFormModal({
                     )}
                 </button>
             </form>
-        </ModalShell>
+        </Modal>
     );
 }

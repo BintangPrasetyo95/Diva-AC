@@ -1,3 +1,4 @@
+import { CloseButton } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { Plus, Trash } from 'lucide-react';
 import React, { useEffect } from 'react';
@@ -50,6 +51,7 @@ export function OrderEditModal({
     const {
         data: editData,
         setData: setEditData,
+        setDefaults,
         put,
         reset,
         processing,
@@ -70,7 +72,7 @@ export function OrderEditModal({
 
     useEffect(() => {
         if (isOpen && order) {
-            setEditData({
+            const values = {
                 customer_name: order.customer_name,
                 customer_phone: order.customer_phone,
                 address: order.address,
@@ -80,7 +82,9 @@ export function OrderEditModal({
                     harga_satuan: Number(i.harga_satuan),
                     nama_sparepart: i.nama_sparepart,
                 })),
-            });
+            };
+            setDefaults(values);
+            setEditData(values);
         } else if (!isOpen) {
             reset();
             clearErrors();
@@ -88,21 +92,6 @@ export function OrderEditModal({
     }, [isOpen, order]);
 
     const lineError = lineErrorKey(errors, 'items');
-
-    const handleClose = () => {
-        if (isDirty) {
-            if (
-                window.confirm(
-                    t('confirm_unsaved_changes') ||
-                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
-                )
-            ) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
 
     const submitEdit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -142,7 +131,9 @@ export function OrderEditModal({
 
     const updateItem = (idx: number, field: string, value: any) => {
         const newItems = [...editData.items];
-        const item = newItems[idx];
+        // A copy: the saved values share these objects, and isDirty compares with them.
+        const item = { ...newItems[idx] };
+        newItems[idx] = item;
 
         if (field === 'id') {
             const sp = spareparts.find((s) => s.id === Number(value));
@@ -162,6 +153,7 @@ export function OrderEditModal({
     return (
         <Modal
             isDirty={isDirty}
+            processing={processing}
             isOpen={isOpen}
             onClose={onClose}
             title={t('sell_edit_title')}
@@ -299,13 +291,12 @@ export function OrderEditModal({
                 </div>
 
                 <div className="flex justify-end gap-2 border-t border-[#1b1b18]/10 pt-4 dark:border-white/10">
-                    <button
+                    <CloseButton
                         type="button"
-                        onClick={handleClose}
                         className="rounded-xl px-4 py-2 text-sm font-bold text-[#1b1b18]/70 transition-colors hover:bg-[#1b1b18]/5 dark:text-white/70 dark:hover:bg-white/5"
                     >
                         {t('dash_cancel')}
-                    </button>
+                    </CloseButton>
                     <button
                         type="submit"
                         disabled={processing || editData.items.length === 0}

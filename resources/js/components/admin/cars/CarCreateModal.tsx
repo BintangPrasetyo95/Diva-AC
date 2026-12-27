@@ -88,6 +88,7 @@ export function CarCreateModal({
     return (
         <Modal
             isDirty={isDirty}
+            processing={processing}
             isOpen={isOpen}
             onClose={onClose}
             title={t('dash_create_new_car', 'Create New Car')}

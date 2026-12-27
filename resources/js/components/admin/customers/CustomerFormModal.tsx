@@ -1,9 +1,9 @@
 import { useForm } from '@inertiajs/react';
-import { X, Loader2, Users } from 'lucide-react';
+import { Loader2, Users } from 'lucide-react';
 import React, { useEffect } from 'react';
 import { toast } from 'sonner';
+import { Modal } from '@/components/Modal';
 import { Input } from '@/components/ui/input';
-import { ModalShell } from '@/components/ui/ModalShell';
 import { useLanguage } from '@/hooks/use-language';
 import type { Customer } from '@/types/admin'; // assume we'll move types to a shared file or we can define here
 
@@ -12,6 +12,17 @@ interface CustomerFormModalProps {
     onClose: () => void;
     editingCustomer: Customer | null;
 }
+
+const EMPTY = {
+    nama_pelanggan: '',
+    username: '',
+    password: '',
+    password_confirmation: '',
+    no_telp: '',
+    email: '',
+    jenis_kelamin: 'L' as 'L' | 'P',
+    alamat: '',
+};
 
 export function CustomerFormModal({
     isOpen,
@@ -23,6 +34,7 @@ export function CustomerFormModal({
     const {
         data,
         setData,
+        setDefaults,
         post,
         put,
         processing,
@@ -30,23 +42,14 @@ export function CustomerFormModal({
         reset,
         clearErrors,
         isDirty,
-    } = useForm({
-        nama_pelanggan: '',
-        username: '',
-        password: '',
-        password_confirmation: '',
-        no_telp: '',
-        email: '',
-        jenis_kelamin: 'L' as 'L' | 'P',
-        alamat: '',
-    });
+    } = useForm(EMPTY);
 
     useEffect(() => {
         if (isOpen) {
             clearErrors();
 
             if (editingCustomer) {
-                setData({
+                const values = {
                     nama_pelanggan: editingCustomer.nama_pelanggan,
                     username: (editingCustomer as any).username || '',
                     password: '',
@@ -55,27 +58,15 @@ export function CustomerFormModal({
                     email: editingCustomer.email,
                     jenis_kelamin: editingCustomer.jenis_kelamin,
                     alamat: editingCustomer.alamat,
-                });
+                };
+                setDefaults(values);
+                setData(values);
             } else {
-                reset();
+                setDefaults(EMPTY);
+                setData(EMPTY);
             }
         }
     }, [isOpen, editingCustomer]);
-
-    const handleClose = () => {
-        if (isDirty) {
-            if (
-                window.confirm(
-                    t('confirm_unsaved_changes') ||
-                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
-                )
-            ) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -102,24 +93,14 @@ export function CustomerFormModal({
     };
 
     return (
-        <ModalShell
+        <Modal
             isDirty={isDirty}
+            processing={processing}
             isOpen={isOpen}
             onClose={onClose}
-            maxWidth="max-w-md"
+            title={editingCustomer ? t('dash_edit_user') : t('dash_add_user')}
+            maxWidthClassName="max-w-md"
         >
-            <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                    {editingCustomer ? t('dash_edit_user') : t('dash_add_user')}
-                </h2>
-                <button
-                    onClick={handleClose}
-                    className="rounded-full p-2 text-[#1b1b18]/40 hover:bg-[#1b1b18]/5 dark:text-white/40 dark:hover:bg-white/5"
-                >
-                    <X className="size-6" />
-                </button>
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-4">
                     <div className="space-y-2">
@@ -283,6 +264,6 @@ export function CustomerFormModal({
                     )}
                 </button>
             </form>
-        </ModalShell>
+        </Modal>
     );
 }

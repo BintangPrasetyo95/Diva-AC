@@ -1,0 +1,111 @@
+# Admin UX rules
+
+For everyone who changes an admin page. The admin pages must work on every screen size and be comfortable for people aged 30 and over, also with reading glasses, on a phone, or while busy with a customer.
+
+Public pages (home, booking, spare parts, login, register) have their own look. Do not use these parts there.
+
+## Rules
+
+1. **Text**: 16px for main text and fields, never below 14px. No long all-caps or wide-spaced labels.
+2. **Contrast**: text at least 4.5:1, borders of fields and buttons at least 3:1, in light and dark mode. Use the colours below.
+3. **Controls**: at least 48px high, 8px apart, with a visible keyboard focus. Icon and word together; only Close (X) and the menu may be an icon alone, with a translated `aria-label`.
+4. **Every width from 320 to 1920px**: no sideways scrolling, no hidden columns or actions. Lists turn into cards where the table does not fit.
+5. **Forms**: visible label, "(wajib)" or "(opsional)", format hint before saving. One column on phones. Never clear what was typed.
+6. **Errors**: check on Save, not while typing. Message beside the field, summary on top, focus on the first wrong field.
+7. **Dialogs**: full screen on phones, Save always visible, Escape works, ask before throwing away typed data. Never `window.confirm`.
+8. **Deleting, cancelling, paying**: name the item and what happens next. The button says the verb ("Hapus"), not "Ya".
+9. **Feedback**: the button shows it is busy; a message in the chosen language stays for 7 seconds.
+10. **Fewer choices**: one red main button per screen. The main row action is visible, the rest is under "Lainnya". Deleting is always under "Lainnya".
+11. **Language**: every visible text goes through `t()` with everyday Indonesian and English.
+
+## Colours and sizes
+
+| Class | Use |
+| --- | --- |
+| `text-ink`, `text-ink-soft` | main and secondary text (do not add opacity) |
+| `bg-panel`, `bg-soft` | cards and dialogs; table head and hover |
+| `border-line` | dividers only, too pale for a control |
+| `border-control` | borders of fields and buttons |
+| `text-danger`, `border-danger` | errors |
+
+They change with dark mode by themselves (`resources/css/app.css`).
+
+Buttons: `<Button variant="brand" size="touch">` for the main action, `variant="quiet"` for the others, `size="touch-icon"` for an icon alone. Always set `type="button"` unless it submits.
+
+`admin:` is a CSS variant that applies only where the admin layout is on the page. It is for parts shared with public pages (toasts, `SearchableSelect`).
+
+## Parts
+
+The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses all of them except `SearchableSelect`.
+
+### Form in a dialog
+
+```tsx
+<Modal
+    isOpen={isOpen}
+    onClose={onClose}
+    title={t('inv_edit')}
+    isDirty={isDirty}
+    onSubmit={save} // adds Batal and Simpan, always visible
+    processing={processing} // spinner, no double save, cannot be closed; always pass it
+>
+    <ErrorSummary errors={errors} labels={labels} />
+    <Field label={labels.name} required hint={t('...')} error={errors.name}>
+        {(control) => (
+            <Input {...control} value={data.name} onChange={...} />
+        )}
+    </Field>
+</Modal>
+```
+
+- `Field` passes `id`, `className` and the `aria-*` props. Spread them on `Input`, `textarea`, `select`, `SearchableSelect` or `FileInput`. Leave `required` out for search and filter fields.
+- `ErrorSummary` moves the focus whenever `errors` is a new object, so do not call `clearErrors()` while someone types. `labels` maps field names to labels.
+- `translateError` (`lib/form-error.ts`) turns Laravel's English messages into plain sentences. `Field` and `ErrorSummary` call it. Only whole, known sentences are translated; every other message is shown as it is. Add a rule there when you use a new kind of validation.
+- Filling a form with `setData` alone makes an untouched form count as changed. Call `setDefaults(values)` and `setData(values)` together, also with the empty values for a new record. Both then share the arrays and objects inside `values`: change a line by replacing it (`{ ...line, qty }`), never in place, or the form does not notice the change.
+- Own buttons: pass `footer`. A Cancel button there is `<CloseButton>` from Headless UI, which also asks about unsaved changes.
+- `Modal` is built on Headless UI because `SearchableSelect` is too. The list of a Radix `Select` or menu opens outside the dialog; do not put one inside it.
+
+### Asking first
+
+```tsx
+confirmAction({
+    title: fill(t('ui_delete_title'), { name }), // "Hapus Filter Udara?"
+    description: t('inv_delete_desc'), // what happens next; it must be true
+    confirmLabel: t('ui_delete'),
+    run: (finish) => router.delete(url, { onFinish: finish }),
+});
+```
+
+Works in any handler on a page with the admin layout. The question stays open and busy until `finish` is called.
+
+### Lists
+
+```tsx
+<DataList
+    rows={parts.data}
+    columns={[{ key: 'name', header: t('inv_name'), sortKey: 'name', isTitle: true, cell: (part) => part.name }]}
+    actions={(part) => [{ label: t('ui_edit'), icon: Pencil, primary: true, onSelect: () => edit(part) }]}
+    rowName={(part) => part.name}
+    sort={{ ...sortConfig, onToggle: toggleSort }}
+    empty={t('inv_empty')}
+    footer={<PaginationBar paginator={parts} onPageChange={goToPage} />}
+/>
+```
+
+- The switch looks at the width of the list itself, so the sidebar counts. `tableFrom` is `md` (768px), `lg` (896px, default) or `xl` (1024px). Add up the columns: too small a value makes the table wider than its box.
+- Both views come from the same columns. Cards have no headings to sort by, so also offer a sort `<select>`.
+- Long text wraps, also inside a word when it has no spaces. Set `nowrap: true` on columns with short values (number, price, date, plate, status).
+- `StatusBadge` shows a status in words with a supporting colour.
+
+## Why, and what we do not know
+
+The rules lean on these sources:
+
+- A review of 40 studies on mobile interfaces for older adults, ages 60 and over (JMIR mHealth and uHealth 2023, e43186).
+- Frontiers in Psychology 2022, article 931646.
+- Interacting with Computers 2007: show errors after the form is filled in, not during.
+- Seckler et al., CHI 2014: guidelines for web forms.
+- Nielsen Norman Group on middle-aged users.
+- WCAG 2.2, for contrast, reflow, focus and target size.
+
+Limits: much of the research is about people over 60, not about people aged 30 to 60, and none of it is about workshop staff in Indonesia. The exact sizes (16px, 48px, 7 seconds) are our own choice, not a result of a study. Watching a few real users add a part and a service would tell more than any of these sources.
