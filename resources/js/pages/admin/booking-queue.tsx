@@ -16,18 +16,13 @@ import {
 import React, { useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { BookingFormModal } from '@/components/admin/bookings/BookingFormModal';
+import { confirmAction } from '@/components/admin/ui/confirm-action';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/components/ui/dialog';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsSaving } from '@/hooks/use-save-guard';
 import AppLayout from '@/layouts/app-layout';
+import { fill, formatDate } from '@/lib/utils';
 
 interface Booking {
     id: number;
@@ -49,7 +44,7 @@ interface Props {
 export default function BookingQueue({ bookings }: Props) {
     const { t, language } = useLanguage();
     const [startDate, setStartDate] = useState(startOfDay(new Date()));
-    const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
+    const isSaving = useIsSaving();
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const daysToShow = 7;
 
@@ -71,30 +66,47 @@ export default function BookingQueue({ bookings }: Props) {
         return grouped;
     }, [bookings, dates]);
 
-    const handleStatusUpdate = (id: number, status: string) => {
-        if (status === 'cancelled' && confirmCancelId !== id) {
-            setConfirmCancelId(id);
-
-            return;
-        }
+    const setStatus = (
+        booking: Booking,
+        status: 'confirmed' | 'cancelled',
+        finish?: () => void,
+    ) => {
+        const name = booking.customer_name;
 
         router.patch(
-            `/admin/booking-queue/${id}/status`,
+            `/admin/booking-queue/${booking.id}/status`,
             { status },
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Status updated');
-                    setConfirmCancelId(null);
+                    toast.success(fill(t(`bkg_${status}`), { name }));
                 },
+                onError: () => {
+                    toast.error(fill(t('bkg_status_failed'), { name }));
+                },
+                onFinish: finish,
             },
         );
     };
 
+    const cancelBooking = (booking: Booking) =>
+        confirmAction({
+            title: fill(t('bkg_cancel_title'), { name: booking.customer_name }),
+            description: fill(t('bkg_cancel_desc'), {
+                date: formatDate(booking.booking_date, language),
+                time: booking.booking_time.slice(0, 5),
+                phone: booking.customer_phone,
+            }),
+            confirmLabel: t('bkg_cancel'),
+            // "Batal" beside "Batalkan booking" would be confusing.
+            cancelLabel: t('sell_cancel_keep'),
+            run: (finish) => setStatus(booking, 'cancelled', finish),
+        });
+
     const handleReschedule = (booking: Booking, days: number) => {
-        const currentSelectedDate = new Date(booking.booking_date);
+        const name = booking.customer_name;
         const newDate = format(
-            addDays(currentSelectedDate, days),
+            addDays(new Date(booking.booking_date), days),
             'yyyy-MM-dd',
         );
         router.patch(
@@ -105,8 +117,17 @@ export default function BookingQueue({ bookings }: Props) {
             },
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success('Booking moved'),
-                onError: () => toast.error(t('booking_err_reschedule')),
+                onSuccess: () => {
+                    toast.success(
+                        fill(t('bkg_moved'), {
+                            name,
+                            date: formatDate(newDate, language),
+                        }),
+                    );
+                },
+                onError: () => {
+                    toast.error(fill(t('booking_err_reschedule'), { name }));
+                },
             },
         );
     };
@@ -302,13 +323,23 @@ export default function BookingQueue({ bookings }: Props) {
                                                             {booking.status ===
                                                                 'pending' && (
                                                                 <button
+                                                                    type="button"
+                                                                    disabled={
+                                                                        isSaving
+                                                                    }
+                                                                    aria-label={t(
+                                                                        'bkg_confirm',
+                                                                    )}
+                                                                    title={t(
+                                                                        'bkg_confirm',
+                                                                    )}
                                                                     onClick={() =>
-                                                                        handleStatusUpdate(
-                                                                            booking.id,
+                                                                        setStatus(
+                                                                            booking,
                                                                             'confirmed',
                                                                         )
                                                                     }
-                                                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-green-500/10 text-green-500 transition-colors hover:bg-green-500 hover:text-white"
+                                                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-green-500/10 text-green-500 transition-colors hover:bg-green-500 hover:text-white disabled:opacity-40"
                                                                 >
                                                                     <CheckCircle2 className="size-4" />
                                                                 </button>
@@ -316,13 +347,22 @@ export default function BookingQueue({ bookings }: Props) {
                                                             {booking.status !==
                                                                 'cancelled' && (
                                                                 <button
+                                                                    type="button"
+                                                                    disabled={
+                                                                        isSaving
+                                                                    }
+                                                                    aria-label={t(
+                                                                        'bkg_cancel',
+                                                                    )}
+                                                                    title={t(
+                                                                        'bkg_cancel',
+                                                                    )}
                                                                     onClick={() =>
-                                                                        handleStatusUpdate(
-                                                                            booking.id,
-                                                                            'cancelled',
+                                                                        cancelBooking(
+                                                                            booking,
                                                                         )
                                                                     }
-                                                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500/10 text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                                                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500/10 text-red-500 transition-colors hover:bg-red-500 hover:text-white disabled:opacity-40"
                                                                 >
                                                                     <XCircle className="size-4" />
                                                                 </button>
@@ -330,24 +370,44 @@ export default function BookingQueue({ bookings }: Props) {
                                                         </div>
                                                         <div className="flex items-center gap-1">
                                                             <button
+                                                                type="button"
+                                                                disabled={
+                                                                    isSaving
+                                                                }
+                                                                aria-label={t(
+                                                                    'bkg_earlier',
+                                                                )}
+                                                                title={t(
+                                                                    'bkg_earlier',
+                                                                )}
                                                                 onClick={() =>
                                                                     handleReschedule(
                                                                         booking,
                                                                         -1,
                                                                     )
                                                                 }
-                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[#1b1b18]/20 hover:bg-[#1b1b18]/5 hover:text-red-600 dark:text-white/20 dark:hover:bg-white/5"
+                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[#1b1b18]/20 hover:bg-[#1b1b18]/5 hover:text-red-600 disabled:opacity-40 dark:text-white/20 dark:hover:bg-white/5"
                                                             >
                                                                 <ChevronLeft className="size-4" />
                                                             </button>
                                                             <button
+                                                                type="button"
+                                                                disabled={
+                                                                    isSaving
+                                                                }
+                                                                aria-label={t(
+                                                                    'bkg_later',
+                                                                )}
+                                                                title={t(
+                                                                    'bkg_later',
+                                                                )}
                                                                 onClick={() =>
                                                                     handleReschedule(
                                                                         booking,
                                                                         1,
                                                                     )
                                                                 }
-                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[#1b1b18]/20 hover:bg-[#1b1b18]/5 hover:text-red-600 dark:text-white/20 dark:hover:bg-white/5"
+                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[#1b1b18]/20 hover:bg-[#1b1b18]/5 hover:text-red-600 disabled:opacity-40 dark:text-white/20 dark:hover:bg-white/5"
                                                             >
                                                                 <ChevronRight className="size-4" />
                                                             </button>
@@ -368,48 +428,6 @@ export default function BookingQueue({ bookings }: Props) {
                 isOpen={isCreateOpen}
                 onClose={() => setIsCreateOpen(false)}
             />
-
-            <Dialog
-                open={confirmCancelId !== null}
-                onOpenChange={() => setConfirmCancelId(null)}
-            >
-                <DialogContent className="rounded-4xl border-none p-8 dark:bg-[#121212]">
-                    <DialogHeader className="space-y-4">
-                        <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-red-500/10 text-red-600">
-                            <XCircle className="size-10" />
-                        </div>
-                        <div className="space-y-2 text-center">
-                            <DialogTitle className="text-2xl font-black tracking-tight uppercase">
-                                {t('dash_cancel_booking') ||
-                                    'Batalkan Booking?'}
-                            </DialogTitle>
-                            <DialogDescription className="text-sm font-medium text-[#1b1b18]/50 dark:text-white/50">
-                                {t('dash_cancel_booking_desc') ||
-                                    'Apakah Anda yakin ingin membatalkan booking ini? Tindakan ini tidak dapat dibatalkan.'}
-                            </DialogDescription>
-                        </div>
-                    </DialogHeader>
-                    <DialogFooter className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                        <Button
-                            variant="ghost"
-                            onClick={() => setConfirmCancelId(null)}
-                            className="h-12 flex-1 rounded-2xl font-bold tracking-widest uppercase"
-                        >
-                            Tidak, Kembali
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            onClick={() =>
-                                confirmCancelId &&
-                                handleStatusUpdate(confirmCancelId, 'cancelled')
-                            }
-                            className="h-12 flex-1 rounded-2xl bg-red-600 font-black tracking-widest uppercase shadow-lg shadow-red-600/20 hover:bg-red-700"
-                        >
-                            Ya, Batalkan
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
         </LazyMotion>
     );
 }

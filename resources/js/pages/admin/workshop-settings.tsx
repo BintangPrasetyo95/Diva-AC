@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { toast } from 'sonner';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -69,16 +70,28 @@ const itemVariants = {
 
 export default function WorkshopSettings({ settings }: Props) {
     const { t, language } = useLanguage();
-    const { data, setData, patch, processing, recentlySuccessful } = useForm({
-        ...settings,
-        logo: null as File | null,
-    });
+    const { data, setData, patch, processing, recentlySuccessful, errors } =
+        useForm({
+            ...settings,
+            logo: null as File | null,
+        });
+
+    const labels = {
+        email: t('dash_workshop_email'),
+        address: t('dash_workshop_address'),
+        maps_link: t('dash_maps_link'),
+        whatsapp: t('dash_whatsapp'),
+        phone: t('dash_whatsapp'),
+        instagram_link: 'Instagram',
+        facebook_link: 'Facebook',
+        tiktok_link: 'TikTok',
+        opening_hours: t('dash_operational_hours'),
+    };
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         patch('/admin/workshop-settings', {
             onSuccess: () => toast.success(t('dash_saved')),
-            onError: () => toast.error('Failed to update settings'),
         });
     };
 
@@ -138,6 +151,8 @@ export default function WorkshopSettings({ settings }: Props) {
                                   : t('dash_save_changes')}
                         </Button>
                     </m.div>
+
+                    <ErrorSummary errors={errors} labels={labels} />
 
                     <div className="grid gap-8 lg:grid-cols-2">
                         {/* Left Column: General & Social */}

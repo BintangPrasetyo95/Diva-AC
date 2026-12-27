@@ -2,7 +2,6 @@ import { Head, useForm } from '@inertiajs/react';
 import { Reorder, useDragControls } from 'framer-motion';
 import {
     Image as ImageIcon,
-    Trash2,
     Upload,
     CheckCircle2,
     Loader2,
@@ -23,20 +22,15 @@ import {
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { confirmAction } from '@/components/admin/ui/confirm-action';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useLanguage } from '@/hooks/use-language';
+import { fill } from '@/lib/utils';
 
 interface ServiceItem {
     id: number | string;
@@ -87,7 +81,7 @@ const ServiceCard = ({
     isExpanded: boolean;
     onToggle: () => void;
     onChange: (index: number, field: keyof ServiceItem, value: any) => void;
-    onRemove: (id: number | string) => void;
+    onRemove: (service: ServiceItem) => void;
     t: any;
 }) => {
     const dragControls = useDragControls();
@@ -147,9 +141,12 @@ const ServiceCard = ({
 
                     <button
                         type="button"
+                        aria-label={fill(t('ui_delete_name'), {
+                            name: service.title_id || service.title_en,
+                        })}
                         onClick={(e) => {
                             e.stopPropagation();
-                            onRemove(service.id);
+                            onRemove(service);
                         }}
                         className="flex size-10 items-center justify-center rounded-full border border-red-600/10 text-red-600 transition-all hover:bg-red-600 hover:text-white"
                     >
@@ -446,12 +443,18 @@ const ServiceCard = ({
 };
 
 export default function ServicesSettings({ services: initialServices }: Props) {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [expandedId, setExpandedId] = useState<number | string | null>(null);
-    const [confirmRemoveId, setConfirmRemoveId] = useState<
-        number | string | null
-    >(null);
-    const { data, setData, patch, processing, recentlySuccessful } = useForm({
+    const {
+        data,
+        setData,
+        setDefaults,
+        patch,
+        processing,
+        recentlySuccessful,
+        errors,
+        isDirty,
+    } = useForm({
         services: initialServices,
     });
 
@@ -489,23 +492,45 @@ export default function ServicesSettings({ services: initialServices }: Props) {
         setExpandedId(newService.id);
     };
 
-    const removeService = (id: number | string) => {
-        if (confirmRemoveId !== id) {
-            setConfirmRemoveId(id);
-
-            return;
-        }
-
-        setData(
-            'services',
-            data.services.filter((s) => s.id !== id),
-        );
-        setConfirmRemoveId(null);
-    };
+    const removeService = (service: ServiceItem) =>
+        confirmAction({
+            title: fill(t('ui_delete_title'), { name: titleOf(service) }),
+            description: t('lsv_delete_desc'),
+            confirmLabel: t('ui_delete'),
+            run: (finish) => {
+                setData(
+                    'services',
+                    data.services.filter(({ id }) => id !== service.id),
+                );
+                finish();
+            },
+        });
 
     const handleReorder = (newOrder: ServiceItem[]) => {
         const updated = newOrder.map((s, i) => ({ ...s, order: i }));
         setData('services', updated);
+    };
+
+    const titleOf = (service: ServiceItem) =>
+        (language === 'id' ? service.title_id : service.title_en) ||
+        t('ui_not_filled');
+
+    const labels: Record<string, string> = {
+        image: t('gal_photo'), // could not be stored; the server does not say which one
+        ...Object.fromEntries(
+            data.services.flatMap((service, index) =>
+                [
+                    ['title_id', `${t('gal_title')} (ID)`],
+                    ['title_en', `${t('gal_title')} (EN)`],
+                    ['description_id', t('dash_card_summary_id')],
+                    ['description_en', t('dash_card_summary_en')],
+                    ['image_file', t('gal_photo')],
+                ].map(([field, label]) => [
+                    `services.${index}.${field}`,
+                    `${titleOf(service)}, ${label}`,
+                ]),
+            ),
+        ),
     };
 
     const submit = (e?: React.FormEvent) => {
@@ -514,16 +539,19 @@ export default function ServicesSettings({ services: initialServices }: Props) {
         }
 
         patch('/admin/landing-services', {
-            onSuccess: () =>
-                toast.success(t('dash_services_settings') + ' updated'),
-            onError: (errors) =>
-                toast.error(
-                    Object.keys(errors).some((key) =>
-                        key.endsWith('image_file'),
-                    )
-                        ? t('dash_err_image_file')
-                        : 'Failed to update services',
-                ),
+            onSuccess: (page) => {
+                // New services now have an id, and the photos are uploaded. Saving the
+                // old values again would delete those services and add them once more.
+                const services = page.props.services as ServiceItem[];
+                const expanded = data.services.findIndex(
+                    ({ id }) => id === expandedId,
+                );
+
+                setDefaults({ services });
+                setData({ services });
+                setExpandedId(services[expanded]?.id ?? null);
+                toast.success(t('lsv_saved'));
+            },
         });
     };
 
@@ -546,6 +574,7 @@ export default function ServicesSettings({ services: initialServices }: Props) {
                     <button
                         type="button"
                         onClick={addService}
+                        disabled={processing}
                         className="flex h-12 items-center gap-2 rounded-full bg-[#1b1b18]/5 px-6 text-sm font-bold text-[#1b1b18] transition-all hover:bg-[#1b1b18]/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
                     >
                         <PlusCircle className="size-4" />
@@ -568,10 +597,13 @@ export default function ServicesSettings({ services: initialServices }: Props) {
             </div>
 
             <form onSubmit={submit} className="space-y-6">
+                <ErrorSummary errors={errors} labels={labels} />
+
                 <Reorder.Group
                     axis="y"
                     values={data.services}
                     onReorder={handleReorder}
+                    inert={processing} // the answer replaces what is typed meanwhile
                     className="grid grid-cols-1 gap-4"
                 >
                     {data.services.map((service, index) => (
@@ -594,7 +626,12 @@ export default function ServicesSettings({ services: initialServices }: Props) {
                     ))}
                 </Reorder.Group>
 
-                <div className="pointer-events-none sticky bottom-6 flex items-center justify-center pt-8">
+                <div className="pointer-events-none sticky bottom-6 flex flex-col items-center justify-center gap-2 pt-8">
+                    {isDirty && !processing && (
+                        <p className="rounded-xl border border-control bg-panel px-4 py-2 text-base font-semibold text-ink shadow-lg">
+                            {t('lsv_unsaved')}
+                        </p>
+                    )}
                     <Button
                         disabled={processing}
                         className="pointer-events-auto h-16 gap-3 rounded-full border-4 border-white bg-red-600 px-12 text-xs font-black tracking-[0.2em] text-white uppercase shadow-2xl shadow-red-600/40 transition-all hover:scale-105 hover:bg-red-700 active:scale-95 dark:border-[#121212]"
@@ -614,51 +651,6 @@ export default function ServicesSettings({ services: initialServices }: Props) {
                     </Button>
                 </div>
             </form>
-
-            <Dialog
-                open={confirmRemoveId !== null}
-                onOpenChange={() => setConfirmRemoveId(null)}
-            >
-                <DialogContent className="rounded-4xl border-none p-8 dark:bg-[#121212]">
-                    <DialogHeader className="space-y-4">
-                        <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-red-500/10 text-red-600">
-                            <Trash2 className="size-10" />
-                        </div>
-                        <div className="space-y-2 text-center">
-                            <DialogTitle className="text-2xl font-black tracking-tight uppercase">
-                                {t('dash_confirm_delete') || 'Hapus Layanan?'}
-                            </DialogTitle>
-                            <DialogDescription className="text-sm font-medium text-[#1b1b18]/50 dark:text-white/50">
-                                Apakah Anda yakin ingin menghapus layanan ini?
-                                Tindakan ini hanya akan menghapus dari daftar
-                                sementara sebelum Anda menekan "Simpan Semua
-                                Perubahan".
-                            </DialogDescription>
-                        </div>
-                    </DialogHeader>
-                    <DialogFooter className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                        <Button
-                            variant="ghost"
-                            onClick={() => setConfirmRemoveId(null)}
-                            className="h-12 flex-1 rounded-2xl font-bold tracking-widest uppercase"
-                        >
-                            {t('dash_cancel') || 'Batal'}
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            onClick={() =>
-                                confirmRemoveId &&
-                                removeService(confirmRemoveId)
-                            }
-                            className="h-12 flex-1 rounded-2xl bg-red-600 font-black tracking-widest uppercase shadow-lg shadow-red-600/20 hover:bg-red-700"
-                        >
-                            {t('dash_confirm_delete')
-                                ? 'Ya, Hapus'
-                                : 'Ya, Hapus'}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }

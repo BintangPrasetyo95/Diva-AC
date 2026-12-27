@@ -1,6 +1,8 @@
-import { Form } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { confirmAction } from '@/components/admin/ui/confirm-action';
 import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useLanguage } from '@/hooks/use-language';
 import { regenerateRecoveryCodes } from '@/routes/two-factor';
 
 type Props = {
@@ -23,6 +26,7 @@ export default function TwoFactorRecoveryCodes({
     fetchRecoveryCodes,
     errors,
 }: Props) {
+    const { t } = useLanguage();
     const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
     const codesSectionRef = useRef<HTMLDivElement | null>(null);
     const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
@@ -49,6 +53,32 @@ export default function TwoFactorRecoveryCodes({
             fetchRecoveryCodes();
         }
     }, [recoveryCodesList.length, fetchRecoveryCodes]);
+
+    const renewCodes = () =>
+        confirmAction({
+            title: t('tfa_renew_title'),
+            description: t('tfa_renew_desc'),
+            confirmLabel: t('tfa_renew'),
+            run: (finish) =>
+                router.post(
+                    regenerateRecoveryCodes().url,
+                    {},
+                    {
+                        preserveScroll: true,
+                        onSuccess: ({ component }) => {
+                            // Otherwise the server asks for the password first: nothing changed yet.
+                            if (component === 'settings/security') {
+                                toast.success(t('tfa_renewed'));
+                            }
+                        },
+                        onFinish: () => {
+                            finish();
+                            // Also without an answer: old codes on screen may not work any more.
+                            fetchRecoveryCodes();
+                        },
+                    },
+                ),
+        });
 
     const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
 
@@ -80,22 +110,14 @@ export default function TwoFactorRecoveryCodes({
                     </Button>
 
                     {canRegenerateCodes && (
-                        <Form
-                            {...regenerateRecoveryCodes.form()}
-                            options={{ preserveScroll: true }}
-                            onSuccess={fetchRecoveryCodes}
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={renewCodes}
+                            aria-describedby="regenerate-warning"
                         >
-                            {({ processing }) => (
-                                <Button
-                                    variant="secondary"
-                                    type="submit"
-                                    disabled={processing}
-                                    aria-describedby="regenerate-warning"
-                                >
-                                    <RefreshCw /> Regenerate codes
-                                </Button>
-                            )}
-                        </Form>
+                            <RefreshCw /> {t('tfa_renew')}
+                        </Button>
                     )}
                 </div>
                 <div
@@ -149,7 +171,7 @@ export default function TwoFactorRecoveryCodes({
                                         access your account and will be removed
                                         after use. If you need more, click{' '}
                                         <span className="font-bold">
-                                            Regenerate codes
+                                            {t('tfa_renew')}
                                         </span>{' '}
                                         above.
                                     </p>

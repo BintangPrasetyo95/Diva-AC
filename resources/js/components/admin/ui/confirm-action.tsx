@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { ConfirmDialog } from '@/components/Modal';
 import type { ConfirmDialogProps } from '@/components/Modal';
+import { useIsSaving, useSaveFailure } from '@/hooks/use-save-guard';
 
 type ConfirmOptions = Pick<
     ConfirmDialogProps,
     'title' | 'description' | 'confirmLabel' | 'cancelLabel'
 > & {
     /**
-     * The action. The dialog stays open and busy until `finish` is called:
+     * The action. The dialog stays busy until `finish` is called:
      * `run: (finish) => router.post(url, {}, { onFinish: finish })`
+     * Then it closes, or stays open with a message when the server gave no answer.
      */
     run: (finish: () => void) => void;
 };
@@ -24,6 +26,8 @@ export function confirmAction(options: ConfirmOptions): void {
 export function ConfirmHost() {
     const [options, setOptions] = useState<ConfirmOptions | null>(null);
     const [processing, setProcessing] = useState(false);
+    const isSaving = useIsSaving();
+    const { failure, hasFailed } = useSaveFailure(options !== null);
 
     const close = () => {
         setOptions(null);
@@ -47,13 +51,16 @@ export function ConfirmHost() {
             onClose={close}
             onConfirm={() => {
                 setProcessing(true);
-                options?.run(close);
+                options?.run(() =>
+                    hasFailed() ? setProcessing(false) : close(),
+                );
             }}
             title={options?.title ?? ''}
             description={options?.description}
             confirmLabel={options?.confirmLabel ?? ''}
             cancelLabel={options?.cancelLabel}
-            processing={processing}
+            processing={processing || isSaving}
+            failure={failure}
         />
     );
 }

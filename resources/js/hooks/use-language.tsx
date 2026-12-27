@@ -95,28 +95,15 @@ export const translations: Translations = {
         id: 'Monitor antrean booking dan atur jadwal pelanggan secara visual.',
         en: 'Monitor booking queue and manage customer schedules visually.',
     },
-    dash_cancel_booking: { id: 'Batalkan Booking?', en: 'Cancel Booking?' },
-    dash_cancel_booking_desc: {
-        id: 'Apakah Anda yakin ingin membatalkan booking ini? Tindakan ini tidak dapat dibatalkan.',
-        en: 'Are you sure you want to cancel this booking? This action cannot be undone.',
-    },
     dash_no_bookings: { id: 'Tidak Ada Booking', en: 'No Bookings' },
     dash_my_account: { id: 'Akun Saya', en: 'My Account' },
     msg_sparepart_updated: {
         id: 'Suku cadang berhasil diperbarui',
         en: 'Sparepart updated successfully',
     },
-    msg_sparepart_update_failed: {
-        id: 'Gagal memperbarui suku cadang',
-        en: 'Failed to update sparepart',
-    },
     msg_sparepart_added: {
         id: 'Suku cadang berhasil ditambahkan',
         en: 'Sparepart added successfully',
-    },
-    msg_sparepart_add_failed: {
-        id: 'Gagal menambahkan suku cadang',
-        en: 'Failed to add sparepart',
     },
     booking_success: {
         id: 'Booking berhasil dikirim! Kami akan segera menghubungi Anda.',
@@ -618,10 +605,6 @@ export const translations: Translations = {
         id: 'Simpan Semua Perubahan',
         en: 'Save All Changes',
     },
-    dash_saved: {
-        id: 'Pengaturan Tersimpan',
-        en: 'Settings Saved',
-    },
     dash_user_details: { id: 'Detail Pengguna', en: 'User Details' },
     dash_add_user: { id: 'Tambah Pengguna Baru', en: 'Add New User' },
     dash_full_name: { id: 'Nama Lengkap', en: 'Full Name' },
@@ -633,10 +616,6 @@ export const translations: Translations = {
     dash_cancel: { id: 'Batal', en: 'Cancel' },
     dash_gallery_manager: { id: 'Manajer Galeri', en: 'Gallery Manager' },
     dash_no_images: { id: 'Tidak ada gambar ditemukan', en: 'No images found' },
-    dash_confirm_delete: {
-        id: 'Apakah Anda yakin ingin menghapus ini?',
-        en: 'Are you sure you want to delete this?',
-    },
     dash_income: { id: 'Pendapatan', en: 'Income' },
     dash_sparepart_sell: { id: 'Penjualan Suku Cadang', en: 'Sparepart Sell' },
     dash_cars: { id: 'Mobil', en: 'Cars' },
@@ -949,14 +928,6 @@ export const translations: Translations = {
         id: 'Kelola Inventaris',
         en: 'Manage Inventory',
     },
-    dash_store_open: {
-        id: 'BUKA',
-        en: 'OPEN',
-    },
-    dash_store_closed: {
-        id: 'TUTUP',
-        en: 'CLOSED',
-    },
     dash_pos: {
         id: 'Kasir (POS)',
         en: 'Point of Sale (POS)',
@@ -1173,18 +1144,6 @@ export const translations: Translations = {
         id: 'Kelola Mobil',
         en: 'Manage Cars',
     },
-    dash_confirm_q: {
-        id: 'Yakin?',
-        en: 'Are you sure?',
-    },
-    dash_yes: {
-        id: 'Ya',
-        en: 'Yes',
-    },
-    dash_no: {
-        id: 'Tidak',
-        en: 'No',
-    },
     dash_service_details: {
         id: 'Detail Layanan',
         en: 'Service Details',
@@ -1267,10 +1226,6 @@ export const translations: Translations = {
     order_err_failed: {
         id: 'Pesanan gagal dikirim. Silakan coba lagi.',
         en: 'Failed to submit order. Please try again.',
-    },
-    booking_err_reschedule: {
-        id: 'Booking tidak dapat dipindahkan ke tanggal yang sudah lewat.',
-        en: 'A booking cannot be moved to a past date.',
     },
     // Sparepart Sell Admin page
     sell_col_customer: { id: 'Pelanggan', en: 'Customer' },
@@ -1520,10 +1475,6 @@ export const translations: Translations = {
         id: 'PNG, JPG maksimal 5MB',
         en: 'PNG, JPG up to 5MB',
     },
-    dash_err_image_file: {
-        id: 'Gambar harus berupa file PNG, JPG, GIF, atau WebP, maksimal 5MB',
-        en: 'The image must be a PNG, JPG, GIF or WebP file of up to 5MB',
-    },
     dash_no_image_selected: {
         id: 'Tidak ada gambar dipilih',
         en: 'No image selected',
@@ -1571,6 +1522,8 @@ export const translations: Translations = {
         en: 'Not saved yet. Please fix the following:',
     },
     ui_delete_title: { id: 'Hapus {name}?', en: 'Delete {name}?' },
+    ui_delete_name: { id: 'Hapus {name}', en: 'Delete {name}' },
+    ui_edit_name: { id: 'Ubah {name}', en: 'Edit {name}' },
     ui_deleted: { id: '{name} sudah dihapus', en: '{name} has been deleted' },
     ui_delete_failed: {
         id: '{name} gagal dihapus. Silakan coba lagi.',
@@ -1830,10 +1783,6 @@ export const translations: Translations = {
         id: 'Status pembayaran gagal diubah. Silakan coba lagi.',
         en: 'The payment status could not be changed. Please try again.',
     },
-    svc_delete_desc: {
-        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
-        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. If it was only cancelled, press "Edit" and change the status.',
-    },
     cus_title: { id: 'Daftar Pelanggan', en: 'Customer List' },
     cus_desc: {
         id: 'Data pelanggan dan mobil mereka.',
@@ -1864,14 +1813,6 @@ export const translations: Translations = {
     cus_not_found: {
         id: 'Tidak ada pelanggan yang cocok. Ubah kata pencarian atau pilihannya.',
         en: 'No matching customers. Change the search or the filter.',
-    },
-    cus_delete_desc: {
-        id: 'Data pelanggan ini hilang dari daftar dan orangnya tidak bisa masuk ke akunnya lagi. Data ini tidak bisa dikembalikan dari halaman ini.',
-        en: 'This customer disappears from the list and can no longer log in. This cannot be undone from this page.',
-    },
-    cus_delete_cars_desc: {
-        id: 'Data pelanggan ini dan {count} mobilnya hilang dari daftar, dan orangnya tidak bisa masuk ke akunnya lagi. Servis lama tetap ada, tetapi tanpa nama pelanggan dan mobil. Data ini tidak bisa dikembalikan dari halaman ini.',
-        en: 'This customer and their cars ({count}) disappear from the lists, and the person can no longer log in. Old services stay, but without the customer and car. This cannot be undone from this page.',
     },
     car_title: { id: 'Daftar Mobil', en: 'Car List' },
     car_desc: {
@@ -1911,14 +1852,6 @@ export const translations: Translations = {
     usr_you: { id: 'Anda', en: 'You' },
     usr_created: { id: 'Dibuat', en: 'Created' },
     usr_empty: { id: 'Belum ada pengguna.', en: 'No users yet.' },
-    usr_delete_desc: {
-        id: 'Orang ini tidak bisa masuk lagi, dan akunnya tidak bisa dikembalikan dari halaman ini.',
-        en: 'This person can no longer log in, and the account cannot be brought back from this page.',
-    },
-    usr_delete_mechanic_desc: {
-        id: 'Orang ini tidak bisa masuk lagi, dan namanya tidak tampil lagi pada servis yang pernah dikerjakan. Akunnya tidak bisa dikembalikan dari halaman ini.',
-        en: 'This person can no longer log in, and their name no longer shows on the services they worked on. The account cannot be brought back from this page.',
-    },
     sell_title: { id: 'Penjualan Suku Cadang', en: 'Parts Sales' },
     sell_desc: {
         id: 'Periksa pesanan suku cadang, lalu verifikasi atau batalkan.',
@@ -2104,6 +2037,14 @@ export const translations: Translations = {
         id: 'Akun {name} sudah disimpan',
         en: 'The account of {name} is saved',
     },
+    usr_own_password: {
+        id: 'Untuk mengganti kata sandi Anda sendiri, buka halaman keamanan akun.',
+        en: 'To change your own password, open the account security page.',
+    },
+    usr_own_password_link: {
+        id: 'Ganti kata sandi di tab baru',
+        en: 'Change your password in a new tab',
+    },
     usr_username_hint: {
         id: 'Dipakai untuk masuk. Contoh: budisantoso',
         en: 'Used to log in. e.g. budisantoso',
@@ -2124,6 +2065,310 @@ export const translations: Translations = {
     bkg_created: {
         id: 'Booking {name} sudah dibuat',
         en: 'The booking for {name} has been created',
+    },
+    booking_err_reschedule: {
+        id: 'Booking {name} tidak bisa dipindah ke tanggal yang sudah lewat.',
+        en: 'The booking for {name} cannot be moved to a past date.',
+    },
+    svc_delete_desc: {
+        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Stok suku cadang tidak berubah. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
+        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. The parts stock does not change. If it was only cancelled, press "Edit" and change the status.',
+    },
+    cus_delete_desc: {
+        id: 'Data pelanggan ini hilang dari daftar dan orangnya tidak bisa masuk ke akunnya lagi. Data ini tidak bisa dikembalikan dari halaman ini, dan emailnya tidak bisa didaftarkan lagi.',
+        en: 'This customer disappears from the list and can no longer log in. This cannot be undone from this page, and the email address cannot be registered again.',
+    },
+    cus_delete_cars_desc: {
+        id: 'Data pelanggan ini dan {count} mobilnya hilang dari daftar, dan orangnya tidak bisa masuk ke akunnya lagi. Servis lama tetap ada, tetapi tanpa nama pelanggan dan mobil. Data ini tidak bisa dikembalikan dari halaman ini, dan email serta nomor polisinya tidak bisa didaftarkan lagi.',
+        en: 'This customer and their cars ({count}) disappear from the lists, and the person can no longer log in. Old services stay, but without the customer and car. This cannot be undone from this page, and the email address and plate numbers cannot be registered again.',
+    },
+    usr_delete_desc: {
+        id: 'Orang ini tidak bisa masuk lagi, dan akunnya tidak bisa dikembalikan dari halaman ini. Email dan username-nya tidak bisa dipakai untuk akun baru.',
+        en: 'This person can no longer log in, and the account cannot be brought back from this page. The email address and username cannot be used for a new account.',
+    },
+    usr_delete_mechanic_desc: {
+        id: 'Orang ini tidak bisa masuk lagi, dan namanya tidak tampil lagi pada servis yang pernah dikerjakan. Akunnya tidak bisa dikembalikan dari halaman ini, dan email serta username-nya tidak bisa dipakai untuk akun baru.',
+        en: 'This person can no longer log in, and their name no longer shows on the services they worked on. The account cannot be brought back from this page, and the email address and username cannot be used for a new account.',
+    },
+
+    // A save or page without an answer, see lib/save-guard.ts
+    fail_unsure: {
+        id: 'Belum pasti tersimpan',
+        en: 'We cannot tell if this was saved',
+    },
+    fail_not_saved: {
+        id: 'Belum tersimpan',
+        en: 'Not saved',
+    },
+    fail_not_found: {
+        id: 'Data tidak ditemukan',
+        en: 'Not found',
+    },
+    fail_slow_title: {
+        id: 'Server belum menjawab',
+        en: 'No answer from the server yet',
+    },
+    fail_slow: {
+        id: 'Internet atau servernya sedang lambat. Sebaiknya tunggu dulu. Kalau Anda berhenti menunggu, perubahan ini mungkin tetap masuk.',
+        en: 'The internet or the server is slow. It is best to wait. If you stop waiting, this change may still go through.',
+    },
+    fail_stop: {
+        id: 'Berhenti menunggu',
+        en: 'Stop waiting',
+    },
+    fail_stopped: {
+        id: 'Server mungkin masih memproses perubahan ini. Tunggu satu menit, lalu lihat dulu data terbaru sebelum mencoba lagi.',
+        en: 'The server may still be working on this change. Wait a minute, then look at the latest data before you try again.',
+    },
+    fail_connection: {
+        id: 'Koneksi terputus sebelum server menjawab. Perubahan ini mungkin sudah masuk, mungkin juga belum. Periksa internet Anda, lalu lihat dulu data terbaru sebelum mencoba lagi.',
+        en: 'The connection was lost before the server answered. This change may or may not have gone through. Check your internet, then look at the latest data before you try again.',
+    },
+    fail_interrupted: {
+        id: 'Anda pindah halaman sebelum server menjawab. Perubahan tadi mungkin sudah masuk, mungkin juga belum. Buka lagi halaman sebelumnya untuk memeriksanya.',
+        en: 'You left the page before the server answered. The last change may or may not have gone through. Open the previous page again to check.',
+    },
+    fail_server: {
+        id: 'Ada gangguan di server. Perubahan ini mungkin sudah masuk, mungkin juga belum. Lihat dulu data terbaru sebelum mencoba lagi.',
+        en: 'The server had a problem. This change may or may not have gone through. Look at the latest data before you try again.',
+    },
+    fail_session: {
+        id: 'Percobaan ini tidak disimpan. Masuk lagi di tab baru, lalu kembali ke sini dan coba lagi. Kalau tadi koneksi sempat terputus, lihat dulu data terbaru.',
+        en: 'This try was not saved. Log in again in a new tab, then come back here and try again. If the connection was lost before, look at the latest data first.',
+    },
+    fail_session_title: {
+        id: 'Anda sudah keluar dari akun',
+        en: 'You were logged out',
+    },
+    fail_forbidden: {
+        id: 'Akun Anda tidak punya izin untuk ini. Hubungi admin bengkel.',
+        en: 'Your account is not allowed to do this. Ask the workshop admin.',
+    },
+    fail_missing: {
+        id: 'Data ini mungkin sudah dihapus. Muat ulang halaman untuk melihat data terbaru.',
+        en: 'This record may have been deleted already. Reload the page to see the latest data.',
+    },
+    fail_too_large: {
+        id: 'File atau fotonya terlalu besar. Pilih yang lebih kecil, lalu coba lagi.',
+        en: 'The file or photo is too large. Choose a smaller one and try again.',
+    },
+    fail_busy: {
+        id: 'Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.',
+        en: 'Too many tries. Wait a minute, then try again.',
+    },
+    fail_check: {
+        id: 'Lihat data terbaru di tab baru',
+        en: 'See the latest data in a new tab',
+    },
+    fail_login: {
+        id: 'Masuk lagi di tab baru',
+        en: 'Log in again in a new tab',
+    },
+    fail_load_title: {
+        id: 'Halaman gagal dimuat',
+        en: 'The page could not be loaded',
+    },
+    fail_load_server: {
+        id: 'Ada gangguan di server. Tunggu sebentar, lalu coba lagi.',
+        en: 'The server had a problem. Wait a moment, then try again.',
+    },
+    fail_load: {
+        id: 'Periksa internet Anda, lalu coba lagi. Yang tampil di layar mungkin bukan data terbaru.',
+        en: 'Check your internet, then try again. What you see may not be the latest data.',
+    },
+
+    // Booking queue
+    bkg_confirm: {
+        id: 'Konfirmasi booking',
+        en: 'Confirm booking',
+    },
+    bkg_confirmed: {
+        id: 'Booking {name} sudah dikonfirmasi',
+        en: 'The booking for {name} is confirmed',
+    },
+    bkg_cancel: {
+        id: 'Batalkan booking',
+        en: 'Cancel booking',
+    },
+    bkg_cancel_title: {
+        id: 'Batalkan booking {name}?',
+        en: 'Cancel the booking for {name}?',
+    },
+    bkg_cancel_desc: {
+        id: '{date}, jam {time}. Booking ini tetap terlihat dengan status batal dan tidak bisa diaktifkan lagi dari halaman ini. Pelanggan tidak diberi tahu otomatis, jadi hubungi sendiri: {phone}.',
+        en: '{date} at {time}. The booking stays visible as cancelled and cannot be made active again from this page. The customer is not told automatically, so contact them yourself: {phone}.',
+    },
+    bkg_cancelled: {
+        id: 'Booking {name} sudah dibatalkan',
+        en: 'The booking for {name} is cancelled',
+    },
+    bkg_status_failed: {
+        id: 'Status booking {name} gagal diubah. Silakan coba lagi.',
+        en: 'The status of the booking for {name} could not be changed. Please try again.',
+    },
+    bkg_earlier: {
+        id: 'Pindah ke hari sebelumnya',
+        en: 'Move to the day before',
+    },
+    bkg_later: {
+        id: 'Pindah ke hari berikutnya',
+        en: 'Move to the next day',
+    },
+    bkg_moved: {
+        id: 'Booking {name} dipindah ke {date}',
+        en: 'The booking for {name} is moved to {date}',
+    },
+
+    // Gallery
+    gal_add: {
+        id: 'Tambah Foto',
+        en: 'Add Photo',
+    },
+    gal_edit: {
+        id: 'Ubah Foto',
+        en: 'Edit Photo',
+    },
+    gal_photo: {
+        id: 'Foto',
+        en: 'Photo',
+    },
+    gal_photo_name: {
+        id: 'Foto #{id}',
+        en: 'Photo #{id}',
+    },
+    gal_photo_hint: {
+        id: 'File gambar, maksimal 2 MB.',
+        en: 'An image file of up to 2 MB.',
+    },
+    gal_title: {
+        id: 'Judul',
+        en: 'Title',
+    },
+    gal_added: {
+        id: 'Foto sudah ditambahkan',
+        en: 'The photo has been added',
+    },
+    gal_updated: {
+        id: 'Perubahan foto sudah disimpan',
+        en: 'The changes to the photo are saved',
+    },
+    gal_delete_desc: {
+        id: 'Foto ini hilang dari galeri di website dan filenya ikut dihapus, jadi tidak bisa dikembalikan.',
+        en: 'This photo disappears from the gallery on the website and its file is deleted too, so it cannot be brought back.',
+    },
+
+    // Landing page services and workshop settings
+    lsv_delete_desc: {
+        id: 'Layanan ini hilang dari daftar di bawah, tetapi masih tampil di website sampai Anda menekan "Perbarui Semua Layanan". Setelah itu teks dan fotonya dihapus dan tidak bisa dikembalikan.',
+        en: 'This service disappears from the list below, but stays on the website until you press "Update All Services". After that its text and photo are deleted and cannot be brought back.',
+    },
+    lsv_unsaved: {
+        id: 'Ada perubahan yang belum disimpan.',
+        en: 'There are changes that are not saved yet.',
+    },
+    lsv_saved: {
+        id: 'Layanan di website sudah diperbarui',
+        en: 'The services on the website are updated',
+    },
+    dash_saved: {
+        id: 'Pengaturan sudah disimpan',
+        en: 'The settings are saved',
+    },
+
+    // Workshop open or closed, on the dashboard
+    store_open: {
+        id: 'Bengkel buka',
+        en: 'Workshop open',
+    },
+    store_closed: {
+        id: 'Bengkel tutup',
+        en: 'Workshop closed',
+    },
+    store_set_open: {
+        id: 'Tandai buka',
+        en: 'Mark as open',
+    },
+    store_set_closed: {
+        id: 'Tandai tutup',
+        en: 'Mark as closed',
+    },
+    store_opened: {
+        id: 'Bengkel ditandai buka sampai tengah malam. Jam buka biasa berlaku lagi besok.',
+        en: 'The workshop is marked as open until midnight. The normal opening hours apply again tomorrow.',
+    },
+    store_closed_done: {
+        id: 'Bengkel ditandai tutup sampai tengah malam. Jam buka biasa berlaku lagi besok.',
+        en: 'The workshop is marked as closed until midnight. The normal opening hours apply again tomorrow.',
+    },
+    store_failed: {
+        id: 'Status bengkel gagal diubah. Silakan coba lagi.',
+        en: 'The workshop status could not be changed. Please try again.',
+    },
+
+    // Own account
+    flash_profile_updated: {
+        id: 'Profil sudah disimpan',
+        en: 'Your profile is saved',
+    },
+    flash_password_updated: {
+        id: 'Kata sandi sudah diganti',
+        en: 'Your password is changed',
+    },
+    own_delete: {
+        id: 'Hapus akun',
+        en: 'Delete account',
+    },
+    own_delete_intro: {
+        id: 'Kalau dihapus, akun Anda tidak bisa dipakai lagi.',
+        en: 'Once deleted, your account can no longer be used.',
+    },
+    own_delete_title: {
+        id: 'Hapus akun Anda?',
+        en: 'Delete your account?',
+    },
+    own_delete_desc: {
+        id: 'Anda langsung keluar dan tidak bisa masuk lagi. Email dan username Anda tidak bisa dipakai untuk akun baru, dan Anda tidak bisa mengembalikan akun ini sendiri. Riwayat servis tetap disimpan bengkel.',
+        en: 'You are logged out at once and cannot log in again. Your email address and username cannot be used for a new account, and you cannot bring this account back yourself. The workshop keeps the service history.',
+    },
+    own_delete_password_hint: {
+        id: 'Isi kata sandi Anda untuk memastikan ini memang Anda.',
+        en: 'Enter your password, so we know it is you.',
+    },
+    own_deleted: {
+        id: 'Akun Anda sudah dihapus',
+        en: 'Your account has been deleted',
+    },
+    tfa_disable: {
+        id: 'Matikan kode login',
+        en: 'Turn off login codes',
+    },
+    tfa_disable_title: {
+        id: 'Matikan kode login (2FA)?',
+        en: 'Turn off login codes (2FA)?',
+    },
+    tfa_disable_desc: {
+        id: 'Setelah ini cukup kata sandi untuk masuk, jadi akun Anda kurang aman. Kode cadangan Anda tidak berlaku lagi. Untuk memakainya lagi, Anda harus mengatur ulang aplikasi di ponsel.',
+        en: 'After this, a password alone is enough to log in, so your account is less safe. Your recovery codes stop working. To use login codes again, you have to set up the app on your phone again.',
+    },
+    tfa_disabled: {
+        id: 'Kode login sudah dimatikan',
+        en: 'Login codes are turned off',
+    },
+    tfa_renew: {
+        id: 'Buat kode baru',
+        en: 'Make new codes',
+    },
+    tfa_renew_title: {
+        id: 'Buat kode cadangan baru?',
+        en: 'Make new recovery codes?',
+    },
+    tfa_renew_desc: {
+        id: 'Semua kode cadangan lama langsung tidak berlaku, juga yang sudah Anda catat atau cetak. Simpan kode yang baru.',
+        en: 'All old recovery codes stop working at once, also the ones you wrote down or printed. Keep the new codes.',
+    },
+    tfa_renewed: {
+        id: 'Kode cadangan baru sudah dibuat. Simpan di tempat aman.',
+        en: 'The new recovery codes are ready. Keep them in a safe place.',
     },
 };
 

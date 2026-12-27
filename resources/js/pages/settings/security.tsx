@@ -1,7 +1,9 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, router } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
+import { confirmAction } from '@/components/admin/ui/confirm-action';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -51,6 +53,24 @@ export default function Security({
 
         prevTwoFactorEnabled.current = twoFactorEnabled;
     }, [twoFactorEnabled, clearTwoFactorAuthData]);
+
+    const disableTwoFactor = () =>
+        confirmAction({
+            title: t('tfa_disable_title'),
+            description: t('tfa_disable_desc'),
+            confirmLabel: t('tfa_disable'),
+            run: (finish) =>
+                router.delete(disable().url, {
+                    preserveScroll: true,
+                    onSuccess: ({ component }) => {
+                        // Otherwise the server asks for the password first: nothing changed yet.
+                        if (component === 'settings/security') {
+                            toast.success(t('tfa_disabled'));
+                        }
+                    },
+                    onFinish: finish,
+                }),
+        });
 
     return (
         <>
@@ -181,17 +201,13 @@ export default function Security({
                             </p>
 
                             <div className="relative inline">
-                                <Form {...disable.form()}>
-                                    {({ processing }) => (
-                                        <Button
-                                            variant="destructive"
-                                            type="submit"
-                                            disabled={processing}
-                                        >
-                                            Disable 2FA
-                                        </Button>
-                                    )}
-                                </Form>
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    onClick={disableTwoFactor}
+                                >
+                                    {t('tfa_disable')}
+                                </Button>
                             </div>
 
                             <TwoFactorRecoveryCodes

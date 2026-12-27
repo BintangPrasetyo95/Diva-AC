@@ -183,3 +183,14 @@
 [data-sonner-toast][data-styled='true'] {
     @apply admin:text-base;
 }
+
+/* Admin: messages stay above the Save bar of dialogs and pages. Sonner sets these inline. */
+body:has([data-slot='sidebar-inset']) [data-sonner-toaster] {
+    --offset-bottom: 6.5rem !important;
+    --mobile-offset-bottom: 9.5rem !important;
+}
+
+/* An older message must not cover the buttons of a question. It is back when the question closes. */
+body:has([role='alertdialog']) [data-sonner-toaster] {
+    visibility: hidden;
+}

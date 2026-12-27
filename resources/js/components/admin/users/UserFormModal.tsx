@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { ExternalLink } from 'lucide-react';
 import React from 'react';
 import { toast } from 'sonner';
 import { ChoiceGroup } from '@/components/admin/ui/ChoiceGroup';
@@ -10,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { useFillForm } from '@/hooks/use-fill-form';
 import { useLanguage } from '@/hooks/use-language';
 import { fill } from '@/lib/utils';
+import { edit as editSecurity } from '@/routes/security';
 
 export interface StaffUser {
     id: number;
@@ -24,7 +26,7 @@ interface UserFormModalProps {
     isOpen: boolean;
     onClose: () => void;
     editingUser: StaffUser | null;
-    /** The server refuses to change your own role. */
+    /** No role (the server refuses it) and no password (that is on the security page). */
     isOwnAccount: boolean;
 }
 
@@ -173,13 +175,32 @@ export function UserFormModal({
                     error={errors.role}
                 />
 
-                <PasswordFields
-                    data={data}
-                    onChange={setData}
-                    error={errors.password}
-                    required={!editingUser}
-                    hint={editingUser ? t('ui_password_keep') : undefined}
-                />
+                {isOwnAccount ? (
+                    // Changed here, the server logs you out before it says that it was saved.
+                    <div className="text-base">
+                        <p>{t('usr_own_password')}</p>
+                        <a
+                            href={editSecurity().url}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-flex min-h-12 items-center gap-2 rounded-lg font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                        >
+                            {t('usr_own_password_link')}
+                            <ExternalLink
+                                aria-hidden="true"
+                                className="size-5 shrink-0"
+                            />
+                        </a>
+                    </div>
+                ) : (
+                    <PasswordFields
+                        data={data}
+                        onChange={setData}
+                        error={errors.password}
+                        required={!editingUser}
+                        hint={editingUser ? t('ui_password_keep') : undefined}
+                    />
+                )}
             </div>
         </Modal>
     );

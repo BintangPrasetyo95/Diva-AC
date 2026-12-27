@@ -14,7 +14,7 @@ Public pages (home, booking, spare parts, login, register) have their own look. 
 6. **Errors**: check on Save, not while typing. Message beside the field, summary on top, focus on the first wrong field.
 7. **Dialogs**: full screen on phones, Save always visible, Escape works, ask before throwing away typed data. Never `window.confirm`.
 8. **Deleting, cancelling, paying**: name the item and what happens next. The button says the verb ("Hapus"), not "Ya".
-9. **Feedback**: the button shows it is busy; a message in the chosen language stays for 7 seconds.
+9. **Feedback**: the button shows it is busy; a message in the chosen language stays for 7 seconds, above the Save bar.
 10. **Fewer choices**: one red main button per screen. The main row action is visible, the rest is under "Lainnya". Deleting is always under "Lainnya".
 11. **Language**: every visible text goes through `t()` with everyday Indonesian and English.
 
@@ -65,6 +65,7 @@ The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses most o
 - The form and its defaults share the arrays and objects inside the values: change a line by replacing it (`{ ...line, qty }`), never in place, or the form does not notice the change.
 - Send another shape than the form has (numbers, capitals, no hidden fields) with `transform`, not with effects.
 - `summary` is text that stays visible beside Save, such as the total of a service.
+- `submitLabel` is the verb on the Save button when it is not "Simpan".
 - Own buttons: pass `footer`. A Cancel button there is `<CloseButton>` from Headless UI, which also asks about unsaved changes.
 - `Modal` is built on Headless UI because `SearchableSelect` is too. The list of a Radix `Select` or menu opens outside the dialog; do not put one inside it.
 
@@ -95,7 +96,24 @@ confirmAction({
 });
 ```
 
-Works in any handler on a page with the admin layout. The question stays open and busy until `finish` is called.
+Works in any handler on a page with the admin layout. The question is busy until `finish` is called, then it closes, or stays open with a message when the server gave no answer.
+
+Ask only before something that is hard to undo. Do not ask before harmless actions, such as confirming a booking: people who see too many questions stop reading them.
+
+### Saves without an answer
+
+`lib/save-guard.ts` watches every save of the admin pages; nothing has to be added per form.
+
+- A dropped connection, a server error, an ended session and the like never close the dialog or clear a form. `Modal` and the question of `confirmAction` say what happened and what to do; a save outside a dialog opens a small dialog with the same message, because a toast would cover buttons and disappear unread. Never write "not saved" when the server may have saved it.
+- When the session has ended, the server answers with the login page and Inertia calls that a success. The guard turns it into a failure, so a success message in `onSuccess` is safe.
+- When a message or dialog is closed and the change may have been saved, the page data is loaded again.
+- After 20 seconds without an answer the message offers "Berhenti menunggu". Nothing is stopped or sent again automatically: a photo may need the time, and the server may still save it.
+- A dialog that is not a `Modal` (the 2FA setup) shows the message itself: `const { failure } = useSaveFailure(isOpen)` and `<SaveFailureMessage failure={failure} />`.
+- Do not offer a change that logs the user out before the answer: it looks like an ended session, so the message would be wrong. That is why your own password is changed on the security page and not on the users page.
+- A redirect to another page is also a success for Inertia. Where that can happen (confirm the password, verify the email address), look at `component` in `onSuccess`.
+- Only one save runs at a time; a second one is refused. For a button that saves without a dialog, use `disabled={useIsSaving()}` (`hooks/use-save-guard.ts`), so people see it.
+- Use `router` or `useForm` for saves. The guard does not see `fetch` or `useHttp`.
+- `onError` is only for refused values: show `ErrorSummary`, or a toast when there is no form.
 
 ### Lists
 

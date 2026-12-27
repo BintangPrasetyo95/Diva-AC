@@ -6,8 +6,12 @@ import {
 } from '@headlessui/react';
 import { AlertTriangle, Loader2, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import { SaveFailureMessage } from '@/components/admin/ui/SaveGuard';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsSaving, useSaveFailure } from '@/hooks/use-save-guard';
+import { rescueFocus } from '@/lib/save-guard';
+import type { SaveFailure } from '@/lib/save-guard';
 import { cn } from '@/lib/utils';
 
 /**
@@ -22,13 +26,7 @@ function useFocusAfterClose(isOpen: boolean) {
         }
 
         return () => {
-            requestAnimationFrame(() => {
-                if (document.activeElement === document.body) {
-                    document
-                        .querySelector('main')
-                        ?.focus({ preventScroll: true });
-                }
-            });
+            rescueFocus();
         };
     }, [isOpen]);
 }
@@ -46,6 +44,8 @@ interface ModalProps {
     onSubmit?: () => void;
     /** Request running: Save shows a spinner and the dialog cannot be closed. */
     processing?: boolean;
+    /** The verb on the Save button, when it is not "Simpan". */
+    submitLabel?: string;
     /** Replaces the Cancel and Save buttons. */
     footer?: React.ReactNode;
     /** Stays visible in the bar with the buttons, such as the total of a bill. */
@@ -63,11 +63,14 @@ export function Modal({
     isDirty = false,
     onSubmit,
     processing = false,
+    submitLabel,
     footer,
     summary,
 }: ModalProps) {
     const { t } = useLanguage();
     const [isAsking, setIsAsking] = useState(false);
+    const isSaving = useIsSaving();
+    const { failure } = useSaveFailure(isOpen);
     useFocusAfterClose(isOpen);
 
     // Closed some other way while asking: do not ask again on the next opening.
@@ -90,7 +93,7 @@ export function Modal({
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
 
-        if (!processing) {
+        if (!processing && !isSaving) {
             onSubmit?.();
         }
     };
@@ -112,10 +115,12 @@ export function Modal({
                     type="submit"
                     variant="brand"
                     size="touch"
-                    disabled={processing}
+                    disabled={processing || isSaving}
                 >
                     {processing && <Loader2 className="animate-spin" />}
-                    {processing ? t('dash_saving') : t('ui_save')}
+                    {processing
+                        ? t(submitLabel ? 'ui_working' : 'dash_saving')
+                        : (submitLabel ?? t('ui_save'))}
                 </Button>
             </>
         ));
@@ -125,6 +130,11 @@ export function Modal({
             <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
                 {children}
             </div>
+            {failure && (
+                <div className="max-h-[45dvh] shrink-0 overflow-y-auto border-t border-line px-4 pt-3 sm:px-6">
+                    <SaveFailureMessage failure={failure} />
+                </div>
+            )}
             {actions && (
                 <div className="flex shrink-0 flex-col gap-x-6 gap-y-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-end sm:px-6">
                     {summary && (
@@ -223,6 +233,8 @@ export interface ConfirmDialogProps {
     confirmLabel: string;
     cancelLabel?: string;
     processing?: boolean;
+    /** The last try got no answer: says so, and the dialog stays open. */
+    failure?: SaveFailure | null;
 }
 
 /** Asks before an action that cannot be undone. See docs/admin-ux.md. */
@@ -235,6 +247,7 @@ export function ConfirmDialog({
     confirmLabel,
     cancelLabel,
     processing = false,
+    failure = null,
 }: ConfirmDialogProps) {
     const { t } = useLanguage();
     useFocusAfterClose(isOpen);
@@ -251,20 +264,27 @@ export function ConfirmDialog({
                 className="fixed inset-0 animate-in bg-black/70 fade-in-0"
             />
             <div className="fixed inset-0 flex items-center justify-center p-4">
-                <DialogPanel className="max-h-full w-full max-w-md animate-in overflow-y-auto rounded-3xl bg-panel p-6 shadow-2xl fade-in-0">
-                    <div className="flex items-start gap-3">
-                        <AlertTriangle
-                            aria-hidden="true"
-                            className="mt-0.5 size-6 shrink-0 text-danger"
-                        />
-                        <DialogTitle className="min-w-0 text-xl leading-snug font-bold wrap-anywhere">
-                            {title}
-                        </DialogTitle>
+                <DialogPanel className="flex max-h-full w-full max-w-md animate-in flex-col rounded-3xl bg-panel shadow-2xl fade-in-0">
+                    <div className="min-h-0 overflow-y-auto p-6">
+                        <div className="flex items-start gap-3">
+                            <AlertTriangle
+                                aria-hidden="true"
+                                className="mt-0.5 size-6 shrink-0 text-danger"
+                            />
+                            <DialogTitle className="min-w-0 text-xl leading-snug font-bold wrap-anywhere">
+                                {title}
+                            </DialogTitle>
+                        </div>
+                        <Description className="mt-3 text-base wrap-anywhere">
+                            {description}
+                        </Description>
+                        {failure && (
+                            <div className="mt-4">
+                                <SaveFailureMessage failure={failure} />
+                            </div>
+                        )}
                     </div>
-                    <Description className="mt-3 text-base wrap-anywhere">
-                        {description}
-                    </Description>
-                    <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+                    <div className="flex shrink-0 flex-col gap-3 px-6 pb-6 sm:flex-row-reverse">
                         <Button
                             type="button"
                             variant="brand"
@@ -283,7 +303,9 @@ export function ConfirmDialog({
                             onClick={onClose}
                             data-autofocus
                         >
-                            {cancelLabel ?? t('dash_cancel')}
+                            {failure
+                                ? t('ui_close')
+                                : (cancelLabel ?? t('dash_cancel'))}
                         </Button>
                     </div>
                 </DialogPanel>

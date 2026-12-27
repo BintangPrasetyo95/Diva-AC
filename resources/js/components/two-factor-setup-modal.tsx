@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { Check, Copy, ScanLine } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SaveFailureMessage } from '@/components/admin/ui/SaveGuard';
 import AlertError from '@/components/alert-error';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useSaveFailure } from '@/hooks/use-save-guard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
 
@@ -253,6 +255,7 @@ export default function TwoFactorSetupModal({
 }: Props) {
     const [showVerificationStep, setShowVerificationStep] =
         useState<boolean>(false);
+    const { failure } = useSaveFailure(isOpen);
 
     const modalConfig = useMemo<{
         title: string;
@@ -327,6 +330,8 @@ export default function TwoFactorSetupModal({
                         {modalConfig.description}
                     </DialogDescription>
                 </DialogHeader>
+
+                {failure && <SaveFailureMessage failure={failure} />}
 
                 <div className="flex flex-col items-center space-y-5">
                     {showVerificationStep ? (

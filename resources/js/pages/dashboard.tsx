@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
-import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
     TrendingUp,
     Wrench,
@@ -11,10 +11,15 @@ import {
     Clock,
     CheckCircle2,
     AlertCircle,
+    Loader2,
     Plus,
 } from 'lucide-react';
 import React from 'react';
+import { toast } from 'sonner';
+import { StatusBadge } from '@/components/admin/ui/StatusBadge';
+import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsSaving } from '@/hooks/use-save-guard';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface RecentService {
@@ -85,15 +90,25 @@ export default function Dashboard({
     isStoreOpen,
 }: Props) {
     const { t } = useLanguage();
-    const [showConfirm, setShowConfirm] = React.useState(false);
+    const isSaving = useIsSaving();
 
     const toggleStoreStatus = () => {
+        const isOpen = !isStoreOpen;
+
         router.post(
             '/admin/store-status',
-            { is_open: !isStoreOpen },
+            { is_open: isOpen },
             {
                 preserveScroll: true,
-                onSuccess: () => setShowConfirm(false),
+                onSuccess: () => {
+                    toast.success(
+                        t(isOpen ? 'store_opened' : 'store_closed_done'),
+                        { id: 'store-status' }, // replaces the message of the last change
+                    );
+                },
+                onError: () => {
+                    toast.error(t('store_failed'), { id: 'store-status' });
+                },
             },
         );
     };
@@ -219,57 +234,33 @@ export default function Dashboard({
                     <div className="flex flex-wrap items-center gap-3">
                         {/* Store Status */}
                         {usePage().props.auth.user.role === 'admin' && (
-                            <div className="relative">
-                                <AnimatePresence mode="wait">
-                                    {!showConfirm ? (
-                                        <m.button
-                                            key="status-btn"
-                                            initial={{ opacity: 0, scale: 0.9 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.9 }}
-                                            onClick={() => setShowConfirm(true)}
-                                            className={`flex h-10 items-center gap-2 rounded-full px-5 text-xs font-black tracking-widest uppercase shadow-lg transition-all ${
-                                                isStoreOpen
-                                                    ? 'bg-green-500 text-white shadow-green-500/20 hover:bg-green-600'
-                                                    : 'bg-[#1b1b18] text-white shadow-[#1b1b18]/20 hover:bg-[#2b2b28] dark:bg-white dark:text-black'
-                                            }`}
-                                        >
-                                            <div
-                                                className={`size-2 rounded-full ${isStoreOpen ? 'animate-pulse bg-white' : 'bg-red-500'}`}
-                                            />
-                                            {isStoreOpen
-                                                ? t('dash_store_open')
-                                                : t('dash_store_closed')}
-                                        </m.button>
-                                    ) : (
-                                        <m.div
-                                            key="confirm-box"
-                                            initial={{ opacity: 0, x: 20 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0, x: 20 }}
-                                            className="flex items-center gap-2 rounded-full bg-[#1b1b18] p-1 dark:bg-white"
-                                        >
-                                            <span className="px-3 text-[10px] font-bold text-white uppercase dark:text-black">
-                                                {t('dash_confirm_q')}
-                                            </span>
-                                            <button
-                                                onClick={toggleStoreStatus}
-                                                className="rounded-full bg-red-600 px-4 py-1.5 text-[10px] font-black text-white hover:bg-red-700"
-                                            >
-                                                {t('dash_yes')}
-                                            </button>
-                                            <button
-                                                onClick={() =>
-                                                    setShowConfirm(false)
-                                                }
-                                                className="px-3 py-1.5 text-[10px] font-black text-white/50 hover:text-white dark:text-black/50 dark:hover:text-black"
-                                            >
-                                                {t('dash_no')}
-                                            </button>
-                                        </m.div>
+                            <>
+                                <StatusBadge
+                                    tone={isStoreOpen ? 'success' : 'neutral'}
+                                >
+                                    {t(
+                                        isStoreOpen
+                                            ? 'store_open'
+                                            : 'store_closed',
                                     )}
-                                </AnimatePresence>
-                            </div>
+                                </StatusBadge>
+                                <Button
+                                    type="button"
+                                    variant="quiet"
+                                    size="touch"
+                                    disabled={isSaving}
+                                    onClick={toggleStoreStatus}
+                                >
+                                    {isSaving && (
+                                        <Loader2 className="animate-spin" />
+                                    )}
+                                    {t(
+                                        isStoreOpen
+                                            ? 'store_set_closed'
+                                            : 'store_set_open',
+                                    )}
+                                </Button>
+                            </>
                         )}
 
                         <Link
