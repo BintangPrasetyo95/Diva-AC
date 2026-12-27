@@ -1,32 +1,38 @@
 import { Head } from '@inertiajs/react';
-import AppearanceTabs from '@/components/appearance-tabs';
-import Heading from '@/components/heading';
-import { edit as editAppearance } from '@/routes/appearance';
+import { ChoiceGroup } from '@/components/admin/ui/ChoiceGroup';
+import { Panel } from '@/components/admin/ui/Panel';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useLanguage } from '@/hooks/use-language';
+import { edit } from '@/routes/appearance';
+import { edit as editProfile } from '@/routes/profile';
 
 export default function Appearance() {
+    const { t } = useLanguage();
+    const { appearance, updateAppearance } = useAppearance();
+
     return (
         <>
-            <Head title="Appearance settings" />
+            <Head title={t('set_look')} />
 
-            <h1 className="sr-only">Appearance settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Appearance settings"
-                    description="Update your account's appearance settings"
+            <Panel title={t('set_look')} description={t('set_look_desc')}>
+                <ChoiceGroup
+                    label={t('set_look_label')}
+                    value={appearance}
+                    onChange={updateAppearance}
+                    options={[
+                        ['light', t('theme_light')],
+                        ['dark', t('theme_dark')],
+                        ['system', t('set_look_system')],
+                    ]}
                 />
-                <AppearanceTabs />
-            </div>
+            </Panel>
         </>
     );
 }
 
 Appearance.layout = {
     breadcrumbs: [
-        {
-            title: 'Appearance settings',
-            href: editAppearance(),
-        },
+        { title: 'nav_account_settings', href: editProfile() },
+        { title: 'set_look', href: edit() },
     ],
 };

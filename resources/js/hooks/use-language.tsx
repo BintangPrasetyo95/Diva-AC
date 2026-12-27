@@ -530,6 +530,15 @@ export const translations: Translations = {
         en: 'Log in',
     },
     // Auth - Verify email
+    auth_confirm_title: {
+        id: 'Masukkan kata sandi Anda',
+        en: 'Confirm your password',
+    },
+    auth_confirm_description: {
+        id: 'Bagian ini berisi pengaturan keamanan. Masukkan kata sandi Anda untuk melanjutkan.',
+        en: 'This is a secure area of the application. Please confirm your password before continuing.',
+    },
+    auth_confirm_button: { id: 'Lanjutkan', en: 'Confirm password' },
     auth_verify_title: { id: 'Verifikasi email Anda', en: 'Verify your email' },
     auth_verify_description: {
         id: 'Klik tautan di email verifikasi dari kami untuk membuka akun Anda. Belum menerimanya? Periksa folder spam, atau minta tautan baru di bawah.',
@@ -1395,13 +1404,13 @@ export const translations: Translations = {
     Customers: { id: 'Pelanggan', en: 'Customers' },
     Cars: { id: 'Mobil', en: 'Cars' },
     'Laporan Pendapatan': { id: 'Laporan Pendapatan', en: 'Income Report' },
-    Inventory: { id: 'Inventaris', en: 'Inventory' },
+    Inventory: { id: 'Stok Suku Cadang', en: 'Parts Stock' },
     'Akun Saya': { id: 'Akun Saya', en: 'My Account' },
-    Services: { id: 'Layanan', en: 'Services' },
+    Services: { id: 'Servis', en: 'Services' },
     'Workshop Identity': { id: 'Identitas Bengkel', en: 'Workshop Identity' },
     'My Account': { id: 'Akun Saya', en: 'My Account' },
     Details: { id: 'Detail', en: 'Details' },
-    'Sparepart Orders': { id: 'Pesanan Sparepart', en: 'Sparepart Orders' },
+    'Sparepart Orders': { id: 'Penjualan Suku Cadang', en: 'Parts Sales' },
 
     // Service Form Modal Translations
     dash_service_updated: {
@@ -2369,6 +2378,337 @@ export const translations: Translations = {
     tfa_renewed: {
         id: 'Kode cadangan baru sudah dibuat. Simpan di tempat aman.',
         en: 'The new recovery codes are ready. Keep them in a safe place.',
+    },
+
+    // Frame of the admin pages
+    nav_menu: { id: 'Menu', en: 'Menu' },
+    nav_menu_desc: { id: 'Pindah ke halaman lain.', en: 'Go to another page.' },
+    nav_open: { id: 'Buka menu', en: 'Open the menu' },
+    nav_close: { id: 'Kecilkan menu', en: 'Make the menu smaller' },
+    nav_breadcrumbs: { id: 'Posisi halaman', en: 'Where you are' },
+    nav_daily: { id: 'Bengkel', en: 'Workshop' },
+    nav_website: { id: 'Website', en: 'Website' },
+    nav_services: { id: 'Servis', en: 'Services' },
+    nav_user_menu: { id: 'Menu akun', en: 'Account menu' },
+    nav_account_settings: { id: 'Pengaturan akun', en: 'Account settings' },
+    theme_light: { id: 'Terang', en: 'Light' },
+    theme_dark: { id: 'Gelap', en: 'Dark' },
+    theme_to_light: {
+        id: 'Terang: pakai tampilan terang',
+        en: 'Light: use the light look',
+    },
+    theme_to_dark: {
+        id: 'Gelap: pakai tampilan gelap',
+        en: 'Dark: use the dark look',
+    },
+    lsv_title: { id: 'Layanan di Website', en: 'Website Services' },
+    gal_page_title: { id: 'Galeri Foto', en: 'Photo Gallery' },
+    ui_leave_title: {
+        id: 'Tinggalkan halaman tanpa menyimpan?',
+        en: 'Leave this page without saving?',
+    },
+    ui_leave: { id: 'Tinggalkan halaman', en: 'Leave the page' },
+
+    // Dashboard
+    dash_revenue_month: { id: 'Pendapatan bulan ini', en: 'Income this month' },
+    dash_customers_month: {
+        id: 'Pelanggan baru bulan ini',
+        en: 'New customers this month',
+    },
+    dash_change_up: {
+        id: 'Naik {percent}% dari bulan lalu',
+        en: '{percent}% more than last month',
+    },
+    dash_change_down: {
+        id: 'Turun {percent}% dari bulan lalu',
+        en: '{percent}% less than last month',
+    },
+    dash_change_none: {
+        id: 'Sama dengan bulan lalu',
+        en: 'Same as last month',
+    },
+    dash_open_services: {
+        id: 'Buka daftar servis',
+        en: 'Open the service list',
+    },
+    dash_recent_services: { id: 'Servis terbaru', en: 'Latest services' },
+    dash_services_empty: { id: 'Belum ada servis.', en: 'No services yet.' },
+    dash_stock_first: {
+        id: '{shown} dari {total} barang dengan stok paling sedikit.',
+        en: '{shown} of {total} parts, lowest stock first.',
+    },
+    dash_stock_fine: {
+        id: 'Semua stok masih cukup.',
+        en: 'All parts are well in stock.',
+    },
+    dash_stock_left: { id: 'Sisa {count}', en: '{count} left' },
+    dash_stock_none: { id: 'Habis', en: 'Out of stock' },
+    dash_open_stock: {
+        id: 'Buka stok suku cadang',
+        en: 'Open the parts stock',
+    },
+
+    // Income
+    income_year: { id: 'Tahun', en: 'Year' },
+    income_per_month: { id: 'Pendapatan per bulan', en: 'Income per month' },
+    income_month_hint: {
+        id: 'Tekan bulan untuk melihat transaksinya.',
+        en: 'Press a month to see its transactions.',
+    },
+    income_higher: {
+        id: '{percent}% lebih tinggi dari {month}',
+        en: '{percent}% higher than {month}',
+    },
+    income_lower: {
+        id: '{percent}% lebih rendah dari {month}',
+        en: '{percent}% lower than {month}',
+    },
+    income_same: { id: 'Sama dengan {month}', en: 'Same as {month}' },
+    income_part_sale: { id: 'Penjualan suku cadang', en: 'Parts sale' },
+
+    // Booking board
+    bkg_desc: {
+        id: 'Booking hari ini sampai 14 hari ke depan.',
+        en: 'Bookings for today and the next 14 days.',
+    },
+    bkg_today: { id: 'Hari ini', en: 'Today' },
+    bkg_previous: { id: 'Minggu sebelumnya', en: 'Previous week' },
+    bkg_next: { id: 'Minggu berikutnya', en: 'Next week' },
+    bkg_choose_day: { id: 'Pilih hari', en: 'Choose a day' },
+    bkg_none: { id: 'Belum ada booking', en: 'No bookings' },
+    bkg_count_one: { id: '{count} booking', en: '{count} booking' },
+    bkg_count: { id: '{count} booking', en: '{count} bookings' },
+    bkg_phone: { id: 'Telepon', en: 'Phone' },
+    bkg_notes: { id: 'Catatan', en: 'Notes' },
+    bkg_status_pending: { id: 'Belum dikonfirmasi', en: 'Not confirmed yet' },
+    bkg_status_confirmed: { id: 'Dikonfirmasi', en: 'Confirmed' },
+    bkg_status_cancelled: { id: 'Dibatalkan', en: 'Cancelled' },
+    bkg_status_completed: { id: 'Selesai', en: 'Done' },
+    bkg_moved_far: {
+        id: 'Booking {name} dipindah ke {date}. Papan ini hanya memuat 14 hari ke depan, jadi booking ini baru terlihat lagi nanti.',
+        en: 'The booking for {name} is moved to {date}. This board only shows the next 14 days, so the booking comes back into view later.',
+    },
+    dash_stock_low: { id: 'Barang hampir habis', en: 'Parts running low' },
+    dash_stock_gone: { id: '{count} sudah habis', en: '{count} out of stock' },
+    bkg_previous_short: { id: 'Sebelumnya', en: 'Previous' },
+    bkg_next_short: { id: 'Berikutnya', en: 'Next' },
+
+    // Service details and my account
+    svc_line_name: { id: 'Jasa atau barang', en: 'Work or part' },
+    svc_no_notes: { id: 'Tidak ada catatan', en: 'No notes' },
+    svc_back_list: { id: 'Daftar servis', en: 'Service list' },
+    svc_back_account: { id: 'Akun saya', en: 'My account' },
+    acct_desc: {
+        id: 'Data Anda, mobil, riwayat servis, dan pembelian.',
+        en: 'Your details, cars, service history and purchases.',
+    },
+    acct_service_count: { id: 'Jumlah servis', en: 'Services' },
+    acct_order: { id: 'Pesanan', en: 'Order' },
+    acct_order_name: { id: 'Pesanan #{id}', en: 'Order #{id}' },
+    acct_paid: { id: 'Dibayar', en: 'Paid' },
+    acct_change_money: { id: 'Kembalian', en: 'Change' },
+
+    // Gallery, website services and workshop settings
+    gal_desc: {
+        id: 'Foto bengkel yang tampil di website.',
+        en: 'Photos of the workshop on the website.',
+    },
+    gal_empty: {
+        id: 'Belum ada foto. Tekan "Tambah Foto" untuk mulai.',
+        en: 'No photos yet. Press "Add Photo" to start.',
+    },
+    gal_date: { id: 'Ditambahkan {date}', en: 'Added {date}' },
+    lsv_desc: {
+        id: 'Layanan yang tampil di halaman depan website, sesuai urutan di bawah.',
+        en: 'Services on the front page of the website, in the order below.',
+    },
+    lsv_add: { id: 'Tambah layanan', en: 'Add a service' },
+    lsv_new: { id: 'Layanan baru', en: 'New service' },
+    lsv_up: { id: 'Naik', en: 'Up' },
+    lsv_down: { id: 'Turun', en: 'Down' },
+    lsv_visible: { id: 'Tampil di website', en: 'Show on the website' },
+    lsv_shown: { id: 'Tampil', en: 'Shown' },
+    lsv_hidden: { id: 'Tidak tampil', en: 'Hidden' },
+    lsv_has_error: { id: 'Perlu diperbaiki', en: 'Needs fixing' },
+    lsv_icon: { id: 'Ikon', en: 'Icon' },
+    lsv_icon_wind: { id: 'Angin', en: 'Wind' },
+    lsv_icon_cart: { id: 'Keranjang belanja', en: 'Shopping cart' },
+    lsv_icon_pen: { id: 'Pena', en: 'Pen' },
+    lsv_icon_gauge: { id: 'Alat ukur', en: 'Gauge' },
+    lsv_icon_shield: { id: 'Perisai', en: 'Shield' },
+    lsv_icon_history: { id: 'Jam putar balik', en: 'Clock turning back' },
+    lsv_icon_wrench: { id: 'Kunci pas', en: 'Wrench' },
+    lsv_field_title_id: {
+        id: 'Judul bahasa Indonesia',
+        en: 'Title in Indonesian',
+    },
+    lsv_field_title_en: { id: 'Judul bahasa Inggris', en: 'Title in English' },
+    lsv_field_text_id: {
+        id: 'Penjelasan singkat bahasa Indonesia',
+        en: 'Short text in Indonesian',
+    },
+    lsv_field_text_en: {
+        id: 'Penjelasan singkat bahasa Inggris',
+        en: 'Short text in English',
+    },
+    lsv_photo_hint: {
+        id: 'File gambar, maksimal 5 MB.',
+        en: 'An image file of up to 5 MB.',
+    },
+    lsv_photo_now: { id: 'Foto sekarang', en: 'Current photo' },
+    lsv_photo_new: {
+        id: 'Foto baru, belum disimpan',
+        en: 'New photo, not saved yet',
+    },
+    lsv_photo_none: { id: 'Belum ada foto', en: 'No photo yet' },
+    shop_desc: {
+        id: 'Nama, alamat, kontak, dan jam buka yang tampil di website.',
+        en: 'Name, address, contact details and opening hours on the website.',
+    },
+    shop_name_fixed: {
+        id: 'Nama tidak bisa diubah di halaman ini.',
+        en: 'The name cannot be changed on this page.',
+    },
+    shop_email: { id: 'Email bengkel', en: 'Workshop email' },
+    shop_address: { id: 'Alamat', en: 'Address' },
+    shop_maps: { id: 'Link Google Maps', en: 'Google Maps link' },
+    shop_maps_hint: {
+        id: 'Buka bengkel di Google Maps, tekan "Bagikan", lalu tempel link-nya di sini.',
+        en: 'Open the workshop in Google Maps, press "Share" and paste the link here.',
+    },
+    shop_maps_open: { id: 'Buka peta', en: 'Open the map' },
+    shop_contact: {
+        id: 'Kontak dan media sosial',
+        en: 'Contact and social media',
+    },
+    shop_whatsapp_hint: {
+        id: 'Diawali 62, tanpa tanda +, spasi, atau strip. Contoh: 628123456789',
+        en: 'Start with 62, without +, spaces or dashes. e.g. 628123456789',
+    },
+    shop_link_hint: {
+        id: 'Alamat lengkap, diawali https://',
+        en: 'The full address, starting with https://',
+    },
+    shop_hours: { id: 'Jam buka', en: 'Opening hours' },
+    shop_hours_hint: {
+        id: 'Beri centang pada hari bengkel buka.',
+        en: 'Tick the days the workshop is open.',
+    },
+    shop_open: { id: 'Buka', en: 'Open' },
+    shop_time_open: { id: 'Jam buka', en: 'Opens at' },
+    shop_time_close: { id: 'Jam tutup', en: 'Closes at' },
+
+    // Account settings
+    set_desc: {
+        id: 'Profil, kata sandi, dan tampilan untuk akun Anda.',
+        en: 'The profile, password and look of your account.',
+    },
+    set_profile: { id: 'Profil', en: 'Profile' },
+    set_profile_desc: {
+        id: 'Nama dan cara menghubungi Anda.',
+        en: 'Your name and how to reach you.',
+    },
+    set_security: { id: 'Keamanan', en: 'Security' },
+    set_look: { id: 'Tampilan', en: 'Look' },
+    set_look_desc: {
+        id: 'Hanya berlaku di perangkat ini.',
+        en: 'Only applies to this device.',
+    },
+    set_look_label: { id: 'Warna halaman', en: 'Page colours' },
+    set_look_system: {
+        id: 'Ikut pengaturan perangkat',
+        en: 'Same as this device',
+    },
+    set_password: { id: 'Ganti kata sandi', en: 'Change password' },
+    set_password_show: { id: 'Tampilkan kata sandi', en: 'Show the passwords' },
+    set_email_hint: {
+        id: 'Kalau diganti, Anda perlu membuka tautan yang kami kirim ke alamat baru.',
+        en: 'If you change it, you need to open the link that we send to the new address.',
+    },
+
+    // Login codes (2FA)
+    tfa_title: { id: 'Kode login (2FA)', en: 'Login codes (2FA)' },
+    tfa_on: { id: 'Aktif', en: 'On' },
+    tfa_off: { id: 'Tidak aktif', en: 'Off' },
+    tfa_on_desc: {
+        id: 'Saat masuk, selain kata sandi Anda juga diminta kode 6 angka dari aplikasi di ponsel.',
+        en: 'When you log in, you are asked for your password and a 6-digit code from the app on your phone.',
+    },
+    tfa_off_desc: {
+        id: 'Dengan kode login, orang lain tidak bisa masuk walaupun tahu kata sandi Anda. Anda perlu aplikasi seperti Google Authenticator di ponsel.',
+        en: 'With login codes, nobody else can log in, even if they know your password. You need an app such as Google Authenticator on your phone.',
+    },
+    tfa_enable: { id: 'Aktifkan kode login', en: 'Turn on login codes' },
+    tfa_step_scan: {
+        id: 'Langkah 1 dari 2: hubungkan aplikasi',
+        en: 'Step 1 of 2: connect the app',
+    },
+    tfa_step_code: {
+        id: 'Langkah 2 dari 2: isi kode',
+        en: 'Step 2 of 2: enter the code',
+    },
+    tfa_scan: {
+        id: 'Buka aplikasi seperti Google Authenticator di ponsel, lalu pindai gambar ini.',
+        en: 'Open an app such as Google Authenticator on your phone and scan this picture.',
+    },
+    tfa_qr: { id: 'Kode QR untuk aplikasi', en: 'QR code for the app' },
+    tfa_key: {
+        id: 'Tidak bisa memindai? Ketik kunci ini di aplikasi:',
+        en: 'Cannot scan it? Type this key in the app:',
+    },
+    tfa_copy_key: { id: 'Salin kunci', en: 'Copy the key' },
+    tfa_copied: { id: 'Sudah disalin', en: 'Copied' },
+    tfa_copy_failed: {
+        id: 'Belum tersalin. Pilih teksnya, lalu salin sendiri.',
+        en: 'Not copied. Select the text and copy it yourself.',
+    },
+    tfa_next: { id: 'Lanjut', en: 'Continue' },
+    tfa_back: { id: 'Kembali ke gambar QR', en: 'Back to the QR picture' },
+    tfa_code: { id: 'Kode dari aplikasi', en: 'Code from the app' },
+    tfa_code_hint: {
+        id: '6 angka yang sedang tampil di aplikasi.',
+        en: 'The 6 digits that the app shows now.',
+    },
+    tfa_enabled: {
+        id: 'Kode login sudah aktif. Sekarang simpan kode cadangan Anda.',
+        en: 'Login codes are on. Now save your recovery codes.',
+    },
+    tfa_loading: { id: 'Sedang memuat...', en: 'Loading...' },
+    tfa_retry: { id: 'Coba lagi', en: 'Try again' },
+    tfa_err_qr: {
+        id: 'Gambar QR belum bisa dimuat.',
+        en: 'The QR picture could not be loaded.',
+    },
+    tfa_err_key: {
+        id: 'Kunci untuk aplikasi belum bisa dimuat.',
+        en: 'The key for the app could not be loaded.',
+    },
+    tfa_err_codes: {
+        id: 'Kode cadangan belum bisa dimuat.',
+        en: 'The recovery codes could not be loaded.',
+    },
+    tfa_codes: { id: 'Kode cadangan', en: 'Recovery codes' },
+    tfa_codes_desc: {
+        id: 'Untuk masuk kalau ponsel Anda hilang. Simpan di tempat aman, jangan di ponsel yang sama. Tiap kode hanya bisa dipakai satu kali.',
+        en: 'To log in when you have lost your phone. Keep them in a safe place, not on the same phone. Each code works only once.',
+    },
+    tfa_codes_show: {
+        id: 'Lihat kode cadangan',
+        en: 'Show the recovery codes',
+    },
+    tfa_codes_hide: { id: 'Sembunyikan kode', en: 'Hide the codes' },
+    tfa_codes_copy: { id: 'Salin semua kode', en: 'Copy all codes' },
+    err_current_password: {
+        id: 'Kata sandi ini salah. Ketik ulang.',
+        en: 'This password is wrong. Please type it again.',
+    },
+    err_alpha_dash: {
+        id: 'Hanya boleh huruf, angka, tanda - dan _, tanpa spasi.',
+        en: 'Use only letters, numbers, - and _, without spaces.',
+    },
+    err_tfa_code: {
+        id: 'Kode ini salah atau sudah lewat waktunya. Isi kode yang sekarang tampil di aplikasi.',
+        en: 'This code is wrong or too old. Enter the code that the app shows now.',
     },
 };
 

@@ -1,11 +1,13 @@
-import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Loader2 } from 'lucide-react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import { Panel } from '@/components/admin/ui/Panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsSaving } from '@/hooks/use-save-guard';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
@@ -19,173 +21,136 @@ export default function Profile({
     mailFailed: boolean;
 }) {
     const { t } = useLanguage();
-    const { auth } = usePage().props;
+    const { user } = usePage().props.auth;
+    const isSaving = useIsSaving();
+    const { data, setData, patch, processing, errors } = useForm({
+        name: user.name,
+        username: (user.username as string | null) ?? '',
+        no_telp: (user.no_telp as string | null) ?? '',
+        email: user.email,
+    });
+
+    const fields = {
+        name: { label: t('dash_full_name'), autoComplete: 'name' },
+        username: {
+            label: t('auth_username'),
+            hint: t('usr_username_hint'),
+            autoComplete: 'username',
+        },
+        no_telp: {
+            label: t('dash_phone_number'),
+            type: 'tel',
+            autoComplete: 'tel',
+        },
+        email: {
+            label: t('dash_email'),
+            hint: t('set_email_hint'),
+            type: 'email',
+            autoComplete: 'email',
+        },
+    };
+    const names = Object.keys(fields) as (keyof typeof fields)[];
+
+    const save = (event: React.FormEvent) => {
+        event.preventDefault();
+
+        if (!processing && !isSaving) {
+            // The server sends the message that it is saved.
+            patch(ProfileController.update().url, { preserveScroll: true });
+        }
+    };
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('set_profile')} />
 
-            <h1 className="sr-only">Profile settings</h1>
+            {mustVerifyEmail && user.email_verified_at === null && (
+                <Panel title={t('profile_unverified')}>
+                    <div role="status">
+                        {mailFailed ? (
+                            <p className="font-medium text-danger">
+                                {t('auth_verify_mail_failed')}
+                            </p>
+                        ) : (
+                            status === 'verification-link-sent' && (
+                                <p>{t('auth_verify_sent')}</p>
+                            )
+                        )}
+                    </div>
+                    <Button
+                        variant="quiet"
+                        size="touch"
+                        className="self-start"
+                        disabled={isSaving}
+                        asChild
+                    >
+                        <Link href={send()} as="button">
+                            {t('auth_verify_resend')}
+                        </Link>
+                    </Button>
+                </Panel>
+            )}
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profile information"
-                    description="Update your name and email address"
-                />
-
-                <Form
-                    {...ProfileController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
+            <Panel title={t('set_profile')} description={t('set_profile_desc')}>
+                <form
+                    noValidate
+                    onSubmit={save}
+                    className="flex flex-col gap-5"
                 >
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">
-                                    {t('label_name') || 'Name'}
-                                </Label>
+                    <ErrorSummary
+                        errors={errors}
+                        labels={Object.fromEntries(
+                            names.map((name) => [name, fields[name].label]),
+                        )}
+                    />
+                    {names.map((name) => {
+                        const { label, hint, ...input } = {
+                            hint: undefined,
+                            ...fields[name],
+                        };
 
-                                <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
-                                    name="name"
-                                    required
-                                    autoComplete="name"
-                                    placeholder={
-                                        t('placeholder_full_name') ||
-                                        'Full name'
-                                    }
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="username">
-                                    {t('auth_username')}
-                                </Label>
-
-                                <Input
-                                    id="username"
-                                    className="mt-1 block w-full"
-                                    defaultValue={
-                                        (auth.user.username as string | null) ??
-                                        ''
-                                    }
-                                    name="username"
-                                    required
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.username}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="no_telp">{t('phone')}</Label>
-
-                                <Input
-                                    id="no_telp"
-                                    type="tel"
-                                    className="mt-1 block w-full"
-                                    defaultValue={
-                                        (auth.user.no_telp as string | null) ??
-                                        ''
-                                    }
-                                    name="no_telp"
-                                    required
-                                    autoComplete="tel"
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.no_telp}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">
-                                    {t('label_email') || 'Email address'}
-                                </Label>
-
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
-                                    name="email"
-                                    required
-                                    autoComplete="email"
-                                    placeholder={
-                                        t('placeholder_email') ||
-                                        'Email address'
-                                    }
-                                />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
-
-                            {mustVerifyEmail &&
-                                auth.user.email_verified_at === null && (
-                                    <div>
-                                        <p className="-mt-4 text-sm text-muted-foreground">
-                                            {t('profile_unverified')}{' '}
-                                            <Link
-                                                href={send()}
-                                                as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                            >
-                                                {t('auth_verify_resend')}
-                                            </Link>
-                                        </p>
-
-                                        {mailFailed ? (
-                                            <div className="mt-2 text-sm font-medium text-red-600">
-                                                {t('auth_verify_mail_failed')}
-                                            </div>
-                                        ) : (
-                                            status ===
-                                                'verification-link-sent' && (
-                                                <div className="mt-2 text-sm font-medium text-green-600">
-                                                    {t('auth_verify_sent')}
-                                                </div>
-                                            )
-                                        )}
-                                    </div>
+                        return (
+                            <Field
+                                key={name}
+                                label={label}
+                                required
+                                hint={hint}
+                                error={errors[name]}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        {...input}
+                                        name={name}
+                                        value={data[name]}
+                                        onChange={(e) =>
+                                            setData(name, e.target.value)
+                                        }
+                                    />
                                 )}
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-profile-button"
-                                >
-                                    Save
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
+                            </Field>
+                        );
+                    })}
+                    <Button
+                        type="submit"
+                        variant="brand"
+                        size="touch"
+                        className="sm:self-end"
+                        disabled={processing || isSaving}
+                        data-test="update-profile-button"
+                    >
+                        {processing && <Loader2 className="animate-spin" />}
+                        {processing ? t('dash_saving') : t('ui_save')}
+                    </Button>
+                </form>
+            </Panel>
         </>
     );
 }
 
 Profile.layout = {
     breadcrumbs: [
-        {
-            title: 'Profile settings',
-            href: edit(),
-        },
+        { title: 'nav_account_settings', href: edit() },
+        { title: 'set_profile', href: edit() },
     ],
 };

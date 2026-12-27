@@ -1,11 +1,11 @@
 import { Link, router } from '@inertiajs/react';
 import { LogOut, Settings } from 'lucide-react';
 import {
-    DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { useSidebar } from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
 import { useLanguage } from '@/hooks/use-language';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
@@ -13,49 +13,42 @@ import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
-type Props = {
-    user: User;
-};
+const itemClassName =
+    'min-h-12 w-full cursor-pointer gap-3 rounded-lg px-3 text-base text-ink focus:bg-soft focus:text-ink [&_svg]:size-5 [&_svg]:text-current';
 
-export function UserMenuContent({ user }: Props) {
+export function UserMenuContent({ user }: { user: User }) {
     const { t } = useLanguage();
     const cleanup = useMobileNavigation();
+    const { setOpenMobile } = useSidebar();
 
-    const handleLogout = () => {
+    const leave = () => {
         cleanup();
-        router.flushAll();
+        setOpenMobile(false);
     };
 
     return (
         <>
-            <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <UserInfo user={user} showEmail={true} />
-                </div>
+            <DropdownMenuLabel className="flex items-center gap-3 px-3 py-2 font-normal">
+                <UserInfo user={user} showEmail={true} />
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-                <DropdownMenuItem asChild>
-                    <Link
-                        className="block w-full cursor-pointer"
-                        href={edit()}
-                        onClick={cleanup}
-                    >
-                        <Settings className="mr-2" />
-                        {t('dash_settings')}
-                    </Link>
-                </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
+            <DropdownMenuItem asChild className={itemClassName}>
+                <Link href={edit()} onClick={leave}>
+                    <Settings aria-hidden="true" />
+                    {t('nav_account_settings')}
+                </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className={itemClassName}>
                 <Link
-                    className="block w-full cursor-pointer"
                     href={logout()}
                     as="button"
-                    onClick={handleLogout}
+                    onClick={() => {
+                        leave();
+                        router.flushAll();
+                    }}
                     data-test="logout-button"
                 >
-                    <LogOut className="mr-2" />
+                    <LogOut aria-hidden="true" />
                     {t('auth_logout')}
                 </Link>
             </DropdownMenuItem>

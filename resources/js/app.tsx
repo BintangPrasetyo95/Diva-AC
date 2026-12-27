@@ -6,8 +6,11 @@ import { LanguageProvider } from '@/hooks/use-language';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { startHistoryGuard } from '@/lib/leave-guard';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+startHistoryGuard(); // before Inertia listens too
 
 createInertiaApp({
     title: (title) =>

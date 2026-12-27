@@ -69,6 +69,21 @@ The inventory page (`pages/inventory.tsx`, `InventoryFormModal.tsx`) uses most o
 - Own buttons: pass `footer`. A Cancel button there is `<CloseButton>` from Headless UI, which also asks about unsaved changes.
 - `Modal` is built on Headless UI because `SearchableSelect` is too. The list of a Radix `Select` or menu opens outside the dialog; do not put one inside it.
 
+### Form on a page
+
+```tsx
+<ListPage title={...} description={...}>
+    <PageForm onSubmit={save} isDirty={isDirty} processing={processing} errors={errors} labels={labels}>
+        <Panel title={t('shop_contact')}>...fields...</Panel>
+    </PageForm>
+</ListPage>
+```
+
+- For long pages, such as the workshop settings. `PageForm` keeps Save in view at the bottom, shows `ErrorSummary`, and asks before someone leaves with unsaved changes: links, logout, browser back and forward, closing the tab.
+- The question comes from `useLeaveGuard(isDirty)` (`hooks/use-leave-guard.ts`); a page without `PageForm` can use it alone. Browser back works only because `startHistoryGuard()` runs before `createInertiaApp` in `app.tsx`; keep that order. It uses the Navigation API to come back without adding to the history; older browsers without it do not ask on back and forward.
+- After a save the form must not stay "changed": check that `isDirty` becomes false.
+- A short form (profile, password) is a `form` in a `Panel` with `ErrorSummary` and its own button.
+
 ### Money
 
 ```tsx
@@ -108,12 +123,16 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 - When the session has ended, the server answers with the login page and Inertia calls that a success. The guard turns it into a failure, so a success message in `onSuccess` is safe.
 - When a message or dialog is closed and the change may have been saved, the page data is loaded again.
 - After 20 seconds without an answer the message offers "Berhenti menunggu". Nothing is stopped or sent again automatically: a photo may need the time, and the server may still save it.
-- A dialog that is not a `Modal` (the 2FA setup) shows the message itself: `const { failure } = useSaveFailure(isOpen)` and `<SaveFailureMessage failure={failure} />`.
+- A dialog that is not a `Modal` shows the message itself: `const { failure } = useSaveFailure(isOpen)` and `<SaveFailureMessage failure={failure} />`.
 - Do not offer a change that logs the user out before the answer: it looks like an ended session, so the message would be wrong. That is why your own password is changed on the security page and not on the users page.
 - A redirect to another page is also a success for Inertia. Where that can happen (confirm the password, verify the email address), look at `component` in `onSuccess`.
 - Only one save runs at a time; a second one is refused. For a button that saves without a dialog, use `disabled={useIsSaving()}` (`hooks/use-save-guard.ts`), so people see it.
 - Use `router` or `useForm` for saves. The guard does not see `fetch` or `useHttp`.
 - `onError` is only for refused values: show `ErrorSummary`, or a toast when there is no form.
+
+### Panels
+
+`Panel.tsx` has `<Panel title description aside plain>`, a part of a page with its own heading (`plain` leaves out the box, for a `DataList`), and `<Facts items={[[label, value]]} />` for labels with values. `CopyButton` copies a text and says whether that worked.
 
 ### Lists
 
@@ -129,7 +148,7 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 </ListPage>
 ```
 
-`ListPage` is the frame: heading, main button, summary tiles. Put dialogs after it, not inside. `ListTools` has the search, filter and sort fields and works with `useListQuery`.
+`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside. `ListTools` has the search, filter and sort fields and works with `useListQuery`.
 
 ```tsx
 <DataList
@@ -147,6 +166,7 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 - Both views come from the same columns. Cards have no headings to sort by, so `ListTools` must offer every sort of the table.
 - Long text wraps, also inside a word when it has no spaces. Set `nowrap: true` on columns with short values (number, price, date, plate, status).
 - `stack: true` on a column with long content (a list of cars or parts): in a card it gets the full width.
+- Rows that are not in a `DataList` (booking cards, photos) use `<RowActions actions={...} rowName={...} />` for the same buttons and the same "Lainnya". `disabled` greys an action out.
 - An action with `href` is a link; add `newTab: true` to open it in a new tab. `invoiceActions(type, data, t)` (`lib/invoice-actions.ts`) gives print, download and share.
 - Give an empty value words (`ui_not_filled`), never a guess or a blank.
 - `StatusBadge` shows a status in words with a supporting colour. Use `ServiceStatusBadge` for the status of a service.

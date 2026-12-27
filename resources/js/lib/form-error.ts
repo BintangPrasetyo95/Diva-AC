@@ -33,6 +33,15 @@ const RULES: [RegExp, string][] = [
     ],
     [/^The same part is listed twice/, 'err_part_two_prices'],
     [/^The total amount is too large\.$/, 'err_total'],
+    [/^The (provided )?password (is|was) incorrect\.$/, 'err_current_password'],
+    [
+        /^The .+ must only contain letters, numbers, dashes, and underscores\.$/,
+        'err_alpha_dash',
+    ],
+    [
+        /^The provided two factor authentication code was invalid\.$/,
+        'err_tfa_code',
+    ],
     [/^You cannot change your own role\.$/, 'err_own_role'],
     [/^The .+ must (be a valid date|match the format .+)\.$/, 'err_date'],
     [/^The .+ must be a date after or equal to today\.$/, 'err_date_after'],

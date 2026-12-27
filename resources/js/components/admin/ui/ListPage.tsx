@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
 import { m, LazyMotion, domAnimation } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
@@ -31,23 +31,38 @@ const itemVariants: Variants = {
     },
 };
 
+/** `wide` gives a long value, such as an amount, the full width on phones. */
+export type Stat = [
+    label: string,
+    value: React.ReactNode,
+    options?: { note?: React.ReactNode; wide?: boolean },
+];
+
 interface ListPageProps {
     /** The first word is black, the rest red. */
     title: string;
     description: string;
-    /** The main button of the page. */
-    action?: { label: string; icon: LucideIcon; onClick: () => void };
+    /** The main button of the page; with `href` it is a link. */
+    action?: {
+        label: string;
+        icon: LucideIcon;
+        onClick?: () => void;
+        href?: string;
+    };
+    /** Other controls of the whole page, before the main button. */
+    tools?: React.ReactNode;
     /** Label and value of each summary tile. */
-    stats?: [label: string, value: React.ReactNode][];
-    /** ListTools and DataList. Put dialogs outside the page. */
+    stats?: Stat[];
+    /** Lists and panels. Put dialogs outside the page. */
     children: React.ReactNode;
 }
 
-/** The frame of an admin list page: heading, main button and summary. See docs/admin-ux.md. */
+/** The frame of an admin page: heading, main button and summary. See docs/admin-ux.md. */
 export function ListPage({
     title,
     description,
     action,
+    tools,
     stats,
     children,
 }: ListPageProps) {
@@ -79,16 +94,31 @@ export function ListPage({
                             {description}
                         </p>
                     </div>
-                    {action && (
-                        <Button
-                            type="button"
-                            variant="brand"
-                            size="touch"
-                            onClick={action.onClick}
-                        >
-                            <action.icon aria-hidden="true" />
-                            {action.label}
-                        </Button>
+                    {(action || tools) && (
+                        <div className="flex flex-wrap items-center gap-3 max-sm:*:flex-auto">
+                            {tools}
+                            {action && (
+                                <Button
+                                    type={action.href ? undefined : 'button'}
+                                    variant="brand"
+                                    size="touch"
+                                    onClick={action.onClick}
+                                    asChild={Boolean(action.href)}
+                                >
+                                    {action.href ? (
+                                        <Link href={action.href}>
+                                            <action.icon aria-hidden="true" />
+                                            {action.label}
+                                        </Link>
+                                    ) : (
+                                        <>
+                                            <action.icon aria-hidden="true" />
+                                            {action.label}
+                                        </>
+                                    )}
+                                </Button>
+                            )}
+                        </div>
                     )}
                 </m.div>
 
@@ -98,13 +128,18 @@ export function ListPage({
                         variants={itemVariants}
                         className="grid grid-cols-2 gap-2 @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-cols-none @2xl:gap-4"
                     >
-                        {stats.map(([label, value]) => (
+                        {stats.map(([label, value, { note, wide } = {}]) => (
                             <div
                                 key={label}
-                                className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-2xl border border-line bg-panel px-3 py-2 last:odd:col-span-2 @2xl:flex-col @2xl:px-5 @2xl:py-4 @2xl:last:odd:col-span-1"
+                                className={`flex flex-wrap items-baseline justify-between gap-x-3 rounded-2xl border border-line bg-panel px-3 py-2 last:odd:col-span-2 @2xl:flex-col @2xl:justify-start @2xl:px-5 @2xl:py-4 @2xl:last:odd:col-span-1 ${wide ? 'col-span-2 @2xl:col-span-1' : ''}`}
                             >
                                 <dt className="text-ink-soft">{label}</dt>
                                 <dd className="text-xl font-bold">{value}</dd>
+                                {note && (
+                                    <dd className="basis-full text-sm text-ink-soft @2xl:basis-auto">
+                                        {note}
+                                    </dd>
+                                )}
                             </div>
                         ))}
                     </m.dl>

@@ -1,35 +1,19 @@
-import { Head, useForm } from '@inertiajs/react';
-import { m, LazyMotion, domAnimation } from 'framer-motion';
-import {
-    Store,
-    MapPin,
-    Instagram,
-    Facebook,
-    Save,
-    Loader2,
-    CheckCircle2,
-    MessageCircle,
-    Globe,
-    ExternalLink,
-    Clock,
-    Mail,
-    Phone,
-} from 'lucide-react';
-import React from 'react';
+import { useForm } from '@inertiajs/react';
+import { ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
-import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import { ListPage } from '@/components/admin/ui/ListPage';
+import { PageForm } from '@/components/admin/ui/PageForm';
+import { Panel } from '@/components/admin/ui/Panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useLanguage } from '@/hooks/use-language';
+import { cn } from '@/lib/utils';
 
-interface OpeningHours {
-    [key: string]: {
-        open: string;
-        close: string;
-        is_closed: boolean;
-    };
+interface DayHours {
+    open: string;
+    close: string;
+    is_closed: boolean;
 }
 
 interface StoreSettings {
@@ -43,450 +27,273 @@ interface StoreSettings {
     instagram_link: string | null;
     facebook_link: string | null;
     tiktok_link: string | null;
-    opening_hours: OpeningHours;
+    /** The day in English => its hours. */
+    opening_hours: Record<string, DayHours>;
     logo_path: string | null;
 }
 
-interface Props {
+export default function WorkshopSettings({
+    settings,
+}: {
     settings: StoreSettings;
-}
-
-const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: { staggerChildren: 0.1 },
-    },
-};
-
-const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-        y: 0,
-        opacity: 1,
-        transition: { type: 'spring' as const, stiffness: 100, damping: 12 },
-    },
-};
-
-export default function WorkshopSettings({ settings }: Props) {
-    const { t, language } = useLanguage();
-    const { data, setData, patch, processing, recentlySuccessful, errors } =
-        useForm({
-            ...settings,
-            logo: null as File | null,
-        });
+}) {
+    const { t } = useLanguage();
+    const { data, setData, patch, processing, errors, isDirty } = useForm({
+        ...settings,
+        logo: null as File | null,
+    });
 
     const labels = {
-        email: t('dash_workshop_email'),
-        address: t('dash_workshop_address'),
-        maps_link: t('dash_maps_link'),
+        name: t('dash_workshop_name'),
+        email: t('shop_email'),
+        address: t('shop_address'),
+        maps_link: t('shop_maps'),
         whatsapp: t('dash_whatsapp'),
         phone: t('dash_whatsapp'),
         instagram_link: 'Instagram',
         facebook_link: 'Facebook',
         tiktok_link: 'TikTok',
-        opening_hours: t('dash_operational_hours'),
+        opening_hours: t('shop_hours'),
     };
 
-    const submit = (e: React.FormEvent) => {
-        e.preventDefault();
-        patch('/admin/workshop-settings', {
-            onSuccess: () => toast.success(t('dash_saved')),
-        });
-    };
-
-    const updateOpeningHours = (day: string, field: string, value: any) => {
+    const changeDay = (day: string, values: Partial<DayHours>) =>
         setData('opening_hours', {
             ...data.opening_hours,
-            [day]: {
-                ...data.opening_hours[day],
-                [field]: value,
+            [day]: { ...data.opening_hours[day], ...values },
+        });
+
+    const save = () =>
+        patch('/admin/workshop-settings', {
+            preserveScroll: true,
+            onSuccess: () => {
+                toast.success(t('dash_saved'));
             },
         });
-    };
 
     return (
-        <LazyMotion features={domAnimation}>
-            <div className="mx-auto max-w-7xl space-y-8 p-6 pb-32 lg:p-8">
-                <Head title={t('dash_workshop_identity')} />
-
-                <m.div
-                    initial="hidden"
-                    animate="visible"
-                    variants={containerVariants}
-                    className="flex flex-col gap-8"
-                >
-                    <m.div
-                        variants={itemVariants}
-                        className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
-                    >
-                        <div className="flex flex-col gap-2">
-                            <h1 className="text-3xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                                Workshop{' '}
-                                <span className="text-red-600">Identity</span>
-                            </h1>
-                            <p className="text-sm text-[#1b1b18]/50 dark:text-white/50">
-                                {language === 'id'
-                                    ? 'Kelola identitas bisnis dan informasi kontak Anda.'
-                                    : 'Manage your business identity and contact information.'}
-                            </p>
-                        </div>
-
-                        <Button
-                            onClick={submit}
-                            disabled={processing}
-                            className="h-12 gap-2 rounded-full bg-red-600 px-8 text-xs font-black tracking-widest text-white uppercase shadow-lg shadow-red-600/20 transition-all hover:scale-105 hover:bg-red-700 active:scale-95"
-                        >
-                            {processing ? (
-                                <Loader2 className="size-4 animate-spin" />
-                            ) : recentlySuccessful ? (
-                                <CheckCircle2 className="size-4" />
-                            ) : (
-                                <Save className="size-4" />
+        <ListPage
+            title={t('dash_workshop_identity')}
+            description={t('shop_desc')}
+        >
+            <PageForm
+                onSubmit={save}
+                isDirty={isDirty}
+                processing={processing}
+                errors={errors}
+                labels={labels}
+            >
+                <div className="grid gap-4 sm:gap-6 @4xl:grid-cols-2 @4xl:items-start">
+                    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+                        <Panel title={t('dash_general_info')}>
+                            <Field
+                                label={labels.name}
+                                hint={t('shop_name_fixed')}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        readOnly
+                                        value={data.name}
+                                        className={cn(
+                                            control.className,
+                                            'bg-soft',
+                                        )}
+                                    />
+                                )}
+                            </Field>
+                            <Field
+                                label={labels.email}
+                                required={false}
+                                error={errors.email}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        type="email"
+                                        value={data.email ?? ''}
+                                        onChange={(e) =>
+                                            setData('email', e.target.value)
+                                        }
+                                    />
+                                )}
+                            </Field>
+                            <Field
+                                label={labels.address}
+                                required={false}
+                                error={errors.address}
+                            >
+                                {(control) => (
+                                    <textarea
+                                        {...control}
+                                        rows={3}
+                                        value={data.address ?? ''}
+                                        onChange={(e) =>
+                                            setData('address', e.target.value)
+                                        }
+                                    />
+                                )}
+                            </Field>
+                            <Field
+                                label={labels.maps_link}
+                                required={false}
+                                hint={t('shop_maps_hint')}
+                                error={errors.maps_link}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        type="url"
+                                        value={data.maps_link ?? ''}
+                                        onChange={(e) =>
+                                            setData('maps_link', e.target.value)
+                                        }
+                                    />
+                                )}
+                            </Field>
+                            {data.maps_link?.startsWith('https://') && (
+                                <Button
+                                    variant="quiet"
+                                    size="touch"
+                                    className="self-start"
+                                    asChild
+                                >
+                                    <a
+                                        href={data.maps_link}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <ExternalLink aria-hidden="true" />
+                                        {t('shop_maps_open')}
+                                    </a>
+                                </Button>
                             )}
-                            {processing
-                                ? t('dash_saving')
-                                : recentlySuccessful
-                                  ? t('dash_saved')
-                                  : t('dash_save_changes')}
-                        </Button>
-                    </m.div>
+                        </Panel>
 
-                    <ErrorSummary errors={errors} labels={labels} />
-
-                    <div className="grid gap-8 lg:grid-cols-2">
-                        {/* Left Column: General & Social */}
-                        <div className="space-y-8">
-                            {/* General Information */}
-                            <m.section
-                                variants={itemVariants}
-                                className="space-y-8 rounded-[2.5rem] border border-[#1b1b18]/5 bg-white p-8 shadow-sm dark:border-white/5 dark:bg-[#121212]"
+                        <Panel title={t('shop_contact')}>
+                            <Field
+                                label={labels.whatsapp}
+                                required={false}
+                                hint={t('shop_whatsapp_hint')}
+                                error={errors.whatsapp ?? errors.phone}
                             >
-                                <div className="flex items-center gap-3">
-                                    <div className="rounded-xl bg-red-600/10 p-2 text-red-600">
-                                        <Store className="size-5" />
-                                    </div>
-                                    <h2 className="text-sm font-black tracking-[0.2em] text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                        {t('dash_general_info')}
-                                    </h2>
-                                </div>
-
-                                <div className="space-y-6">
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                            {t('dash_workshop_name')}
-                                        </Label>
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        type="tel"
+                                        value={data.whatsapp ?? ''}
+                                        onChange={(e) =>
+                                            // One number for both.
+                                            setData((previous) => ({
+                                                ...previous,
+                                                whatsapp: e.target.value,
+                                                phone: e.target.value,
+                                            }))
+                                        }
+                                    />
+                                )}
+                            </Field>
+                            {(
+                                [
+                                    'instagram_link',
+                                    'facebook_link',
+                                    'tiktok_link',
+                                ] as const
+                            ).map((name) => (
+                                <Field
+                                    key={name}
+                                    label={labels[name]}
+                                    required={false}
+                                    hint={t('shop_link_hint')}
+                                    error={errors[name]}
+                                >
+                                    {(control) => (
                                         <Input
-                                            value={data.name}
-                                            disabled
-                                            className="h-14 cursor-not-allowed rounded-2xl border-none bg-[#1b1b18]/5 font-bold opacity-50 dark:bg-white/5"
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                            {t('dash_workshop_email')}
-                                        </Label>
-                                        <div className="relative">
-                                            <Mail className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#1b1b18]/20" />
-                                            <Input
-                                                type="email"
-                                                value={data.email || ''}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        'email',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="h-14 rounded-2xl border-none bg-[#1b1b18]/5 pl-12 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                            {t('dash_workshop_address')}
-                                        </Label>
-                                        <Textarea
-                                            value={data.address || ''}
+                                            {...control}
+                                            type="url"
+                                            value={data[name] ?? ''}
                                             onChange={(e) =>
-                                                setData(
-                                                    'address',
-                                                    e.target.value,
-                                                )
+                                                setData(name, e.target.value)
                                             }
-                                            className="min-h-[100px] rounded-3xl border-none bg-[#1b1b18]/5 p-4 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
                                         />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                            {t('dash_maps_link')}
-                                        </Label>
-                                        <div className="flex gap-2">
-                                            <div className="relative flex-1">
-                                                <MapPin className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#1b1b18]/20" />
-                                                <Input
-                                                    value={data.maps_link || ''}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'maps_link',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder={
-                                                        t('placeholder_map') ||
-                                                        'https://goo.gl/maps/...'
-                                                    }
-                                                    className="h-14 rounded-2xl border-none bg-[#1b1b18]/5 pl-12 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                />
-                                            </div>
-                                            {data.maps_link && (
-                                                <Button
-                                                    variant="outline"
-                                                    className="h-14 w-14 shrink-0 rounded-2xl border-none bg-[#1b1b18]/5 dark:bg-white/5"
-                                                    asChild
-                                                >
-                                                    <a
-                                                        href={data.maps_link}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                    >
-                                                        <ExternalLink className="size-5" />
-                                                    </a>
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </m.section>
-
-                            {/* Contact & Social */}
-                            <m.section
-                                variants={itemVariants}
-                                className="space-y-8 rounded-[2.5rem] border border-[#1b1b18]/5 bg-white p-8 shadow-sm dark:border-white/5 dark:bg-[#121212]"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="rounded-xl bg-red-600/10 p-2 text-red-600">
-                                        <MessageCircle className="size-5" />
-                                    </div>
-                                    <h2 className="text-sm font-black tracking-[0.2em] text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                        {t('dash_contact_social')}
-                                    </h2>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-6">
-                                    <div className="space-y-2">
-                                        <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                            {t('dash_whatsapp')}
-                                        </Label>
-                                        <div className="relative">
-                                            <Phone className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#1b1b18]/20" />
-                                            <Input
-                                                value={data.whatsapp || ''}
-                                                onChange={(e) => {
-                                                    setData((prev) => ({
-                                                        ...prev,
-                                                        whatsapp:
-                                                            e.target.value,
-                                                        phone: e.target.value,
-                                                    }));
-                                                }}
-                                                placeholder={
-                                                    t('placeholder_phone') ||
-                                                    '628123456789'
-                                                }
-                                                className="h-14 rounded-2xl border-none bg-[#1b1b18]/5 pl-12 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                        <div className="space-y-2">
-                                            <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                                {t('label_instagram') ||
-                                                    'Instagram'}
-                                            </Label>
-                                            <div className="relative">
-                                                <Instagram className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#1b1b18]/20" />
-                                                <Input
-                                                    value={
-                                                        data.instagram_link ||
-                                                        ''
-                                                    }
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'instagram_link',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    className="h-14 rounded-2xl border-none bg-[#1b1b18]/5 pl-12 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                                {t('label_facebook') ||
-                                                    'Facebook'}
-                                            </Label>
-                                            <div className="relative">
-                                                <Facebook className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#1b1b18]/20" />
-                                                <Input
-                                                    value={
-                                                        data.facebook_link || ''
-                                                    }
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'facebook_link',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    className="h-14 rounded-2xl border-none bg-[#1b1b18]/5 pl-12 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label className="ml-1 text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                                {t('label_tiktok') || 'TikTok'}
-                                            </Label>
-                                            <div className="relative">
-                                                <Globe className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#1b1b18]/20" />
-                                                <Input
-                                                    value={
-                                                        data.tiktok_link || ''
-                                                    }
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'tiktok_link',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    className="h-14 rounded-2xl border-none bg-[#1b1b18]/5 pl-12 font-bold transition-all focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </m.section>
-                        </div>
-
-                        {/* Right Column: Operational Hours */}
-                        <div className="space-y-8">
-                            <m.section
-                                variants={itemVariants}
-                                className="h-full space-y-8 rounded-[2.5rem] border border-[#1b1b18]/5 bg-white p-8 shadow-sm dark:border-white/5 dark:bg-[#121212]"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="rounded-xl bg-red-600/10 p-2 text-red-600">
-                                        <Clock className="size-5" />
-                                    </div>
-                                    <h2 className="text-sm font-black tracking-[0.2em] text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                        {t('dash_operational_hours')}
-                                    </h2>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-4">
-                                    {Object.entries(data.opening_hours).map(
-                                        ([day, hours]) => (
-                                            <div
-                                                key={day}
-                                                className="flex flex-col gap-4 rounded-3xl bg-[#1b1b18]/5 p-4 transition-all hover:bg-[#1b1b18]/10 sm:flex-row sm:items-center dark:bg-white/5 dark:hover:bg-white/10"
-                                            >
-                                                <div className="w-24 shrink-0">
-                                                    <span className="text-xs font-black tracking-widest text-[#1b1b18]/60 uppercase dark:text-white/60">
-                                                        {t(
-                                                            `day_${day.toLowerCase()}`,
-                                                        )}
-                                                    </span>
-                                                </div>
-
-                                                <div className="flex flex-1 items-center gap-2">
-                                                    <Input
-                                                        type="time"
-                                                        value={hours.open}
-                                                        onChange={(e) =>
-                                                            updateOpeningHours(
-                                                                day,
-                                                                'open',
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            hours.is_closed
-                                                        }
-                                                        className="h-10 rounded-xl border-none bg-white text-xs font-bold disabled:opacity-30 dark:bg-black"
-                                                    />
-                                                    <span className="text-[#1b1b18]/20">
-                                                        -
-                                                    </span>
-                                                    <Input
-                                                        type="time"
-                                                        value={hours.close}
-                                                        onChange={(e) =>
-                                                            updateOpeningHours(
-                                                                day,
-                                                                'close',
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        disabled={
-                                                            hours.is_closed
-                                                        }
-                                                        className="h-10 rounded-xl border-none bg-white text-xs font-bold disabled:opacity-30 dark:bg-black"
-                                                    />
-                                                </div>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        updateOpeningHours(
-                                                            day,
-                                                            'is_closed',
-                                                            !hours.is_closed,
-                                                        )
-                                                    }
-                                                    className={`rounded-xl px-4 py-2 text-[10px] font-black tracking-widest uppercase transition-all ${
-                                                        hours.is_closed
-                                                            ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
-                                                            : 'bg-[#1b1b18]/10 text-[#1b1b18]/40 hover:bg-[#1b1b18]/20'
-                                                    }`}
-                                                >
-                                                    {hours.is_closed
-                                                        ? t('day_closed')
-                                                        : 'Open'}
-                                                </button>
-                                            </div>
-                                        ),
                                     )}
-                                </div>
-                            </m.section>
-                        </div>
+                                </Field>
+                            ))}
+                        </Panel>
                     </div>
-                </m.div>
 
-                {/* Floating Action Button */}
-                <div className="pointer-events-none fixed bottom-8 left-1/2 z-50 -translate-x-1/2">
-                    <Button
-                        onClick={submit}
-                        disabled={processing}
-                        className="pointer-events-auto h-16 gap-3 rounded-full border-4 border-white bg-red-600 px-12 text-xs font-black tracking-[0.2em] text-white uppercase shadow-2xl shadow-red-600/40 transition-all hover:scale-105 hover:bg-red-700 active:scale-95 dark:border-[#121212]"
+                    <Panel
+                        title={labels.opening_hours}
+                        description={t('shop_hours_hint')}
                     >
-                        {processing ? (
-                            <Loader2 className="size-5 animate-spin" />
-                        ) : recentlySuccessful ? (
-                            <CheckCircle2 className="size-5" />
-                        ) : (
-                            <Save className="size-5" />
-                        )}
-                        {processing
-                            ? t('dash_saving')
-                            : recentlySuccessful
-                              ? t('dash_saved')
-                              : t('dash_save_changes')}
-                    </Button>
+                        <ul className="divide-y divide-line">
+                            {Object.entries(data.opening_hours).map(
+                                ([day, hours]) => (
+                                    <Day
+                                        key={day}
+                                        name={t(`day_${day.toLowerCase()}`)}
+                                        hours={hours}
+                                        onChange={(values) =>
+                                            changeDay(day, values)
+                                        }
+                                    />
+                                ),
+                            )}
+                        </ul>
+                    </Panel>
                 </div>
+            </PageForm>
+        </ListPage>
+    );
+}
+
+function Day({
+    name,
+    hours,
+    onChange,
+}: {
+    name: string;
+    hours: DayHours;
+    onChange: (values: Partial<DayHours>) => void;
+}) {
+    const { t } = useLanguage();
+
+    return (
+        <li role="group" aria-label={name} className="flex flex-col gap-2 py-3">
+            <div className="flex items-center justify-between gap-4">
+                <span className="text-lg font-bold">{name}</span>
+                <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-control px-4 font-semibold hover:bg-soft has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-panel">
+                    <input
+                        type="checkbox"
+                        checked={!hours.is_closed}
+                        onChange={(e) =>
+                            onChange({ is_closed: !e.target.checked })
+                        }
+                        className="size-5 accent-red-600 outline-none"
+                    />
+                    {t('shop_open')}
+                </label>
             </div>
-        </LazyMotion>
+            {hours.is_closed ? (
+                <p>{t('day_closed')}</p>
+            ) : (
+                <div className="grid grid-cols-2 gap-3">
+                    {(['open', 'close'] as const).map((end) => (
+                        <Field key={end} label={t(`shop_time_${end}`)}>
+                            {(control) => (
+                                <Input
+                                    {...control}
+                                    type="time"
+                                    value={hours[end] ?? ''}
+                                    onChange={(e) =>
+                                        onChange({ [end]: e.target.value })
+                                    }
+                                />
+                            )}
+                        </Field>
+                    ))}
+                </div>
+            )}
+        </li>
     );
 }
 

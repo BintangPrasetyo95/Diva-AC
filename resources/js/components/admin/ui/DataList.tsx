@@ -37,6 +37,7 @@ export interface RowAction {
     /** Always visible. Everything else goes under "Lainnya". */
     primary?: boolean;
     destructive?: boolean;
+    disabled?: boolean;
 }
 
 /** Room the table needs; below it the list shows cards. Written out for Tailwind. */
@@ -236,7 +237,7 @@ function HeaderCell<T>({
 }
 
 /** The main actions as buttons, the rest under "Lainnya". */
-function RowActions({
+export function RowActions({
     actions,
     rowName,
 }: {
@@ -260,6 +261,7 @@ function RowActions({
                         size="touch"
                         className="px-4"
                         aria-label={`${action.label} ${rowName}`}
+                        disabled={action.disabled}
                         onClick={action.onSelect}
                         asChild={Boolean(action.href)}
                     >
@@ -298,6 +300,7 @@ function RowActions({
                             <DropdownMenuItem
                                 key={action.label}
                                 asChild={Boolean(action.href)}
+                                disabled={action.disabled}
                                 onSelect={() => {
                                     chosen.current = action.onSelect ?? null;
                                 }}

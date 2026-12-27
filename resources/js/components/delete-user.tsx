@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
 import { Field } from '@/components/admin/ui/Field';
-import Heading from '@/components/heading';
+import { Panel } from '@/components/admin/ui/Panel';
 import { Modal } from '@/components/Modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,17 +41,12 @@ export default function DeleteUser() {
         });
 
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title={t('own_delete')}
-                description={t('own_delete_intro')}
-            />
+        <Panel title={t('own_delete')} description={t('own_delete_intro')}>
             <Button
                 type="button"
                 variant="quiet"
                 size="touch"
-                className="border-danger text-danger"
+                className="self-start border-danger text-danger"
                 onClick={() => setIsOpen(true)}
                 data-test="delete-user-button"
             >
@@ -92,6 +87,6 @@ export default function DeleteUser() {
                     </Field>
                 </div>
             </Modal>
-        </div>
+        </Panel>
     );
 }

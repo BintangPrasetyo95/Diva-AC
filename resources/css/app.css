@@ -178,6 +178,11 @@
     html {
         scroll-behavior: smooth;
     }
+
+    /* The field with the focus stays clear of the Save bar of PageForm. */
+    html:has([data-save-bar]) {
+        scroll-padding-bottom: 8rem;
+    }
 }
 
 [data-sonner-toast][data-styled='true'] {

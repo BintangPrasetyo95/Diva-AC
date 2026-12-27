@@ -1,9 +1,15 @@
-import { Sun, Moon, Search } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useLanguage } from '@/hooks/use-language';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+
+const LANGUAGES = [
+    { value: 'id', name: 'Bahasa Indonesia' },
+    { value: 'en', name: 'English' },
+] as const;
 
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -11,62 +17,57 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     const { language, setLanguage, t } = useLanguage();
-    const { appearance, updateAppearance } = useAppearance();
+    const { resolvedAppearance, updateAppearance } = useAppearance();
+    const isDark = resolvedAppearance === 'dark';
+    const ThemeIcon = isDark ? Sun : Moon;
 
     return (
-        <header className="flex h-20 shrink-0 items-center justify-between px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-16 md:px-8">
-            <div className="flex items-center gap-4">
-                <SidebarTrigger className="-ml-1 text-[#1b1b18]/40 hover:text-red-600 dark:text-white/40 dark:hover:text-red-600" />
-                <div className="h-6 w-px bg-[#1b1b18]/10 dark:bg-white/10" />
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
-            </div>
+        <header className="@container shrink-0 border-b border-line px-3 py-2 text-ink sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-2">
+                <SidebarTrigger className="-ml-1" />
 
-            <div className="flex items-center gap-6">
-                {/* Global Search */}
-                <div className="relative hidden lg:block">
-                    <Search
-                        className="absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-black dark:text-white"
-                        strokeWidth={2.5}
-                    />
-                    <input
-                        type="text"
-                        placeholder={t('dash_search')}
-                        className="h-11 w-72 rounded-2xl border border-[#1b1b18]/10 bg-white/50 px-12 text-sm font-medium backdrop-blur-md transition-all focus:border-red-600/50 focus:outline-none dark:border-white/10 dark:bg-black/20"
-                    />
+                {/* On a row of its own where it does not fit beside the buttons. */}
+                <div className="min-w-0 @max-2xl:order-last @max-2xl:basis-full">
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
 
-                <div className="flex items-center gap-4">
-                    {/* Language Toggler */}
-                    <div className="flex items-center gap-1 rounded-2xl bg-[#1b1b18]/5 p-1.5 dark:bg-white/5">
-                        <button
-                            onClick={() => setLanguage('id')}
-                            className={`rounded-xl px-4 py-1.5 text-[10px] font-black transition-all ${language === 'id' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'text-[#1b1b18]/40 hover:text-[#1b1b18] dark:text-white/40 dark:hover:text-white'}`}
-                        >
-                            ID
-                        </button>
-                        <button
-                            onClick={() => setLanguage('en')}
-                            className={`rounded-xl px-4 py-1.5 text-[10px] font-black transition-all ${language === 'en' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'text-[#1b1b18]/40 hover:text-[#1b1b18] dark:text-white/40 dark:hover:text-white'}`}
-                        >
-                            EN
-                        </button>
+                <div className="ml-auto flex items-center gap-2">
+                    <div
+                        role="group"
+                        aria-label={t('language')}
+                        className="flex rounded-xl border border-control"
+                    >
+                        {LANGUAGES.map(({ value, name }) => (
+                            <button
+                                key={value}
+                                type="button"
+                                lang={value}
+                                aria-label={name}
+                                aria-pressed={language === value}
+                                onClick={() => setLanguage(value)}
+                                className="size-12 cursor-pointer rounded-[calc(var(--radius-xl)-1px)] text-base font-semibold uppercase outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-panel aria-pressed:bg-red-600 aria-pressed:text-white"
+                            >
+                                {value}
+                            </button>
+                        ))}
                     </div>
 
-                    {/* Theme Toggler */}
-                    <div className="flex items-center gap-1 rounded-2xl bg-[#1b1b18]/5 p-1.5 dark:bg-white/5">
-                        <button
-                            onClick={() => updateAppearance('light')}
-                            className={`rounded-xl p-2 transition-all ${appearance === 'light' ? 'bg-white text-amber-500 shadow-sm' : 'text-[#1b1b18]/40 hover:text-[#1b1b18] dark:text-white/40'}`}
-                        >
-                            <Sun className="size-4" />
-                        </button>
-                        <button
-                            onClick={() => updateAppearance('dark')}
-                            className={`rounded-xl p-2 transition-all ${appearance === 'dark' ? 'bg-[#1b1b18] text-indigo-400 shadow-sm' : 'text-[#1b1b18]/40 hover:text-[#1b1b18] dark:text-white/40'}`}
-                        >
-                            <Moon className="size-4" />
-                        </button>
-                    </div>
+                    {/* The word is the look that the button switches to. */}
+                    <Button
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        className="px-3"
+                        aria-label={t(
+                            isDark ? 'theme_to_light' : 'theme_to_dark',
+                        )}
+                        onClick={() =>
+                            updateAppearance(isDark ? 'light' : 'dark')
+                        }
+                    >
+                        <ThemeIcon aria-hidden="true" />
+                        {t(isDark ? 'theme_light' : 'theme_dark')}
+                    </Button>
                 </div>
             </div>
         </header>

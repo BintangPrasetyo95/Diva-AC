@@ -1,19 +1,22 @@
-import { Form, Head, router } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { Loader2, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import { confirmAction } from '@/components/admin/ui/confirm-action';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import { Panel } from '@/components/admin/ui/Panel';
+import { StatusBadge } from '@/components/admin/ui/StatusBadge';
 import DeleteUser from '@/components/delete-user';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsSaving } from '@/hooks/use-save-guard';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
+import { edit as editProfile } from '@/routes/profile';
 import { edit } from '@/routes/security';
 import { disable, enable } from '@/routes/two-factor';
 
@@ -29,12 +32,124 @@ export default function Security({
     twoFactorEnabled = false,
 }: Props) {
     const { t } = useLanguage();
-    const passwordInput = useRef<HTMLInputElement>(null);
-    const currentPasswordInput = useRef<HTMLInputElement>(null);
 
+    return (
+        <>
+            <Head title={t('set_security')} />
+
+            <PasswordPanel />
+            {canManageTwoFactor && (
+                <TwoFactorPanel
+                    requiresConfirmation={requiresConfirmation}
+                    twoFactorEnabled={twoFactorEnabled}
+                />
+            )}
+            <DeleteUser />
+        </>
+    );
+}
+
+function PasswordPanel() {
+    const { t } = useLanguage();
+    const isSaving = useIsSaving();
+    const [isShown, setIsShown] = useState(false);
+    const { data, setData, put, processing, errors, reset } = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
+
+    const labels = {
+        current_password: t('label_current_password'),
+        password: t('label_new_password'),
+        password_confirmation: t('dash_confirm_password'),
+    };
+
+    const save = (event: React.FormEvent) => {
+        event.preventDefault();
+
+        if (!processing && !isSaving) {
+            // The server sends the message that it is saved.
+            put(SecurityController.update().url, {
+                preserveScroll: true,
+                onSuccess: () => reset(),
+            });
+        }
+    };
+
+    return (
+        <Panel title={t('set_password')}>
+            <form noValidate onSubmit={save} className="flex flex-col gap-5">
+                <ErrorSummary errors={errors} labels={labels} />
+                {(Object.keys(labels) as (keyof typeof labels)[]).map(
+                    (name) => (
+                        <Field
+                            key={name}
+                            label={labels[name]}
+                            required
+                            hint={
+                                name === 'password'
+                                    ? t('ui_password_hint')
+                                    : undefined
+                            }
+                            error={errors[name]}
+                        >
+                            {(control) => (
+                                <Input
+                                    {...control}
+                                    type={isShown ? 'text' : 'password'}
+                                    name={name}
+                                    value={data[name]}
+                                    onChange={(e) =>
+                                        setData(name, e.target.value)
+                                    }
+                                    autoComplete={
+                                        name === 'current_password'
+                                            ? 'current-password'
+                                            : 'new-password'
+                                    }
+                                />
+                            )}
+                        </Field>
+                    ),
+                )}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <label className="flex min-h-12 cursor-pointer items-center gap-3">
+                        <input
+                            type="checkbox"
+                            checked={isShown}
+                            onChange={(e) => setIsShown(e.target.checked)}
+                            className="size-5 accent-red-600"
+                        />
+                        {t('set_password_show')}
+                    </label>
+                    <Button
+                        type="submit"
+                        variant="brand"
+                        size="touch"
+                        disabled={processing || isSaving}
+                        data-test="update-password-button"
+                    >
+                        {processing && <Loader2 className="animate-spin" />}
+                        {processing ? t('dash_saving') : t('set_password')}
+                    </Button>
+                </div>
+            </form>
+        </Panel>
+    );
+}
+
+function TwoFactorPanel({
+    requiresConfirmation,
+    twoFactorEnabled,
+}: {
+    requiresConfirmation: boolean;
+    twoFactorEnabled: boolean;
+}) {
+    const { t } = useLanguage();
+    const isSaving = useIsSaving();
     const {
         qrCodeSvg,
-        hasSetupData,
         manualSetupKey,
         clearSetupData,
         clearTwoFactorAuthData,
@@ -43,7 +158,7 @@ export default function Security({
         fetchRecoveryCodes,
         errors,
     } = useTwoFactorAuth();
-    const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
+    const [showSetupModal, setShowSetupModal] = useState(false);
     const prevTwoFactorEnabled = useRef(twoFactorEnabled);
 
     useEffect(() => {
@@ -53,6 +168,21 @@ export default function Security({
 
         prevTwoFactorEnabled.current = twoFactorEnabled;
     }, [twoFactorEnabled, clearTwoFactorAuthData]);
+
+    const enableTwoFactor = () =>
+        router.post(
+            enable().url,
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: ({ component }) => {
+                    // Otherwise the server asks for the password first.
+                    if (component === 'settings/security') {
+                        setShowSetupModal(true);
+                    }
+                },
+            },
+        );
 
     const disableTwoFactor = () =>
         confirmAction({
@@ -73,211 +203,63 @@ export default function Security({
         });
 
     return (
-        <>
-            <Head title="Security settings" />
-
-            <h1 className="sr-only">Security settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Update password"
-                    description="Ensure your account is using a long, random password to stay secure"
-                />
-
-                <Form
-                    {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
-                    resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
-
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
-                >
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    {t('label_current_password') ||
-                                        'Current password'}
-                                </Label>
-
-                                <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    placeholder={
-                                        t('placeholder_current_password') ||
-                                        'Current password'
-                                    }
-                                />
-
-                                <InputError message={errors.current_password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    {t('label_new_password') || 'New password'}
-                                </Label>
-
-                                <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder={
-                                        t('placeholder_new_password') ||
-                                        'New password'
-                                    }
-                                />
-
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    {t('label_confirm_password') ||
-                                        'Confirm password'}
-                                </Label>
-
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder={
-                                        t('placeholder_confirm_password') ||
-                                        'Confirm password'
-                                    }
-                                />
-
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
-                                    data-test="update-password-button"
-                                >
-                                    Save password
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
-
-            {canManageTwoFactor && (
-                <div className="space-y-6">
-                    <Heading
-                        variant="small"
-                        title="Two-factor authentication"
-                        description="Manage your two-factor authentication settings"
-                    />
-                    {twoFactorEnabled ? (
-                        <div className="flex flex-col items-start justify-start space-y-4">
-                            <p className="text-sm text-muted-foreground">
-                                You will be prompted for a secure, random pin
-                                during login, which you can retrieve from the
-                                TOTP-supported application on your phone.
-                            </p>
-
-                            <div className="relative inline">
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    onClick={disableTwoFactor}
-                                >
-                                    {t('tfa_disable')}
-                                </Button>
-                            </div>
-
-                            <TwoFactorRecoveryCodes
-                                recoveryCodesList={recoveryCodesList}
-                                fetchRecoveryCodes={fetchRecoveryCodes}
-                                errors={errors}
-                            />
-                        </div>
-                    ) : (
-                        <div className="flex flex-col items-start justify-start space-y-4">
-                            <p className="text-sm text-muted-foreground">
-                                When you enable two-factor authentication, you
-                                will be prompted for a secure pin during login.
-                                This pin can be retrieved from a TOTP-supported
-                                application on your phone.
-                            </p>
-
-                            <div>
-                                {hasSetupData ? (
-                                    <Button
-                                        onClick={() => setShowSetupModal(true)}
-                                    >
-                                        <ShieldCheck />
-                                        Continue setup
-                                    </Button>
-                                ) : (
-                                    <Form
-                                        {...enable.form()}
-                                        onSuccess={() =>
-                                            setShowSetupModal(true)
-                                        }
-                                    >
-                                        {({ processing }) => (
-                                            <Button
-                                                type="submit"
-                                                disabled={processing}
-                                            >
-                                                Enable 2FA
-                                            </Button>
-                                        )}
-                                    </Form>
-                                )}
-                            </div>
-                        </div>
-                    )}
-
-                    <TwoFactorSetupModal
-                        isOpen={showSetupModal}
-                        onClose={() => setShowSetupModal(false)}
-                        requiresConfirmation={requiresConfirmation}
-                        twoFactorEnabled={twoFactorEnabled}
-                        qrCodeSvg={qrCodeSvg}
-                        manualSetupKey={manualSetupKey}
-                        clearSetupData={clearSetupData}
-                        fetchSetupData={fetchSetupData}
+        <Panel
+            title={t('tfa_title')}
+            description={t(twoFactorEnabled ? 'tfa_on_desc' : 'tfa_off_desc')}
+            aside={
+                <StatusBadge tone={twoFactorEnabled ? 'success' : 'neutral'}>
+                    {t(twoFactorEnabled ? 'tfa_on' : 'tfa_off')}
+                </StatusBadge>
+            }
+        >
+            {twoFactorEnabled ? (
+                <>
+                    <Button
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        className="self-start border-danger text-danger"
+                        onClick={disableTwoFactor}
+                    >
+                        {t('tfa_disable')}
+                    </Button>
+                    <TwoFactorRecoveryCodes
+                        recoveryCodesList={recoveryCodesList}
+                        fetchRecoveryCodes={fetchRecoveryCodes}
                         errors={errors}
                     />
-                </div>
+                </>
+            ) : (
+                <Button
+                    type="button"
+                    variant="quiet"
+                    size="touch"
+                    className="self-start"
+                    disabled={isSaving}
+                    onClick={enableTwoFactor}
+                >
+                    <ShieldCheck aria-hidden="true" />
+                    {t('tfa_enable')}
+                </Button>
             )}
 
-            <DeleteUser />
-        </>
+            <TwoFactorSetupModal
+                isOpen={showSetupModal}
+                onClose={() => setShowSetupModal(false)}
+                requiresConfirmation={requiresConfirmation}
+                qrCodeSvg={qrCodeSvg}
+                manualSetupKey={manualSetupKey}
+                clearSetupData={clearSetupData}
+                fetchSetupData={fetchSetupData}
+                errors={errors}
+            />
+        </Panel>
     );
 }
 
 Security.layout = {
     breadcrumbs: [
-        {
-            title: 'Security settings',
-            href: edit(),
-        },
+        { title: 'nav_account_settings', href: editProfile() },
+        { title: 'set_security', href: edit() },
     ],
 };
