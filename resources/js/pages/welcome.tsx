@@ -11,6 +11,7 @@ import { Menu } from 'lucide-react';
 import React, { Suspense } from 'react';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
+import DecorationBoundary from '@/components/decoration-boundary';
 import Booking from '@/components/landing/Booking';
 import Brands from '@/components/landing/Brands';
 import Contact from '@/components/landing/Contact';
@@ -62,13 +63,15 @@ function LandingPage({
                     style={{ opacity: opacityValue }}
                     className="pointer-events-none fixed inset-0 z-0"
                 >
-                    <Suspense
-                        fallback={
-                            <div className="h-full w-full bg-white dark:bg-[#080808]" />
-                        }
-                    >
-                        <ThreeScene />
-                    </Suspense>
+                    <DecorationBoundary>
+                        <Suspense
+                            fallback={
+                                <div className="h-full w-full bg-white dark:bg-[#080808]" />
+                            }
+                        >
+                            <ThreeScene />
+                        </Suspense>
+                    </DecorationBoundary>
                 </m.div>
             )}
 

@@ -7,6 +7,7 @@ import {
 import { Canvas, useFrame } from '@react-three/fiber';
 import React, { useRef, useMemo } from 'react';
 import * as THREE from 'three';
+import DecorationBoundary from '@/components/decoration-boundary';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useHydrated } from '@/hooks/use-hydrated';
 
@@ -257,7 +258,11 @@ export default function FluidBubblesScene() {
 
                 <React.Suspense fallback={null}>
                     <Bubbles isDark={activeIsDark} />
-                    <Environment preset={activeIsDark ? 'night' : 'night'} />
+                    <DecorationBoundary>
+                        <Environment
+                            preset={activeIsDark ? 'night' : 'night'}
+                        />
+                    </DecorationBoundary>
                 </React.Suspense>
 
                 <ContactShadows

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 
 const MIN_PRELOAD_DURATION = 1000; // ms
+const MAX_PRELOAD_DURATION = 10000; // ms
 
 export default function Preloader({
     onLoadingComplete,
@@ -17,27 +18,24 @@ export default function Preloader({
     useEffect(() => {
         const startTime = Date.now();
 
-        const checkProgress = setInterval(() => {
+        // Read from the store, so a progress change does not restart the timers.
+        const timer = setInterval(() => {
             const elapsed = Date.now() - startTime;
+            const loaded =
+                useProgress.getState().progress === 100 &&
+                elapsed >= MIN_PRELOAD_DURATION;
 
-            if (progress === 100 && elapsed >= MIN_PRELOAD_DURATION) {
+            // The page stays hidden until it is told, so tell it after a timeout too.
+            if (loaded || elapsed >= MAX_PRELOAD_DURATION) {
+                clearInterval(timer);
                 setIsFinished(true);
                 onLoadingComplete?.();
-                clearInterval(checkProgress);
             }
         }, 100);
 
-        // Safety fallback
-        const fallback = setTimeout(() => {
-            setIsFinished(true);
-            clearInterval(checkProgress);
-        }, 10000);
-
-        return () => {
-            clearInterval(checkProgress);
-            clearTimeout(fallback);
-        };
-    }, [progress]);
+        return () => clearInterval(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         if (isFinished) {

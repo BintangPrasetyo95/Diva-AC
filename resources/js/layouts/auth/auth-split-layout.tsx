@@ -4,6 +4,7 @@ import { ArrowLeft, Menu } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import AppearanceToggleTab from '@/components/appearance-tabs';
+import DecorationBoundary from '@/components/decoration-boundary';
 import { useLanguage } from '@/hooks/use-language';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -64,9 +65,11 @@ export default function AuthSplitLayout({
                 <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
                     {/* 3D bubbles background - covers full screen on mobile, left 50% on desktop */}
                     <div className="absolute inset-0 z-0 lg:w-1/2">
-                        <Suspense fallback={null}>
-                            <FluidBubblesScene />
-                        </Suspense>
+                        <DecorationBoundary>
+                            <Suspense fallback={null}>
+                                <FluidBubblesScene />
+                            </Suspense>
+                        </DecorationBoundary>
                     </div>
 
                     {/* Left Column (hidden on mobile, shown on desktop) */}

@@ -10,6 +10,7 @@ import {
 import { Canvas } from '@react-three/fiber';
 import React, { Suspense } from 'react';
 import * as THREE from 'three';
+import DecorationBoundary from '@/components/decoration-boundary';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useHydrated } from '@/hooks/use-hydrated';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -85,7 +86,9 @@ function Lighting({ isDark }: { isDark: boolean }) {
     return (
         <>
             <ambientLight intensity={isDark ? 0.05 : 1.2} />
-            <Environment preset={isDark ? 'night' : 'forest'} blur={0.8} />
+            <DecorationBoundary>
+                <Environment preset={isDark ? 'night' : 'forest'} blur={0.8} />
+            </DecorationBoundary>
             {isDark && (
                 <>
                     <spotLight
