@@ -1,25 +1,19 @@
-import { Head,Link } from '@inertiajs/react';
-import type {
-Variants
-} from 'framer-motion';
+import { Head, Link } from '@inertiajs/react';
+import type { Variants } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
-m,
-LazyMotion,
-domAnimation
-} from 'framer-motion';
-import {
-Wrench,
-Plus,
-Search,
-MoreHorizontal,
-Clock,
-CheckCircle2,
-Calendar,
-Filter,
-ArrowUpDown,
-User,
-Car,
-X
+    Wrench,
+    Plus,
+    Search,
+    MoreHorizontal,
+    Clock,
+    CheckCircle2,
+    Calendar,
+    Filter,
+    ArrowUpDown,
+    User,
+    Car,
+    X,
 } from 'lucide-react';
 import React from 'react';
 import { toast } from 'sonner';
@@ -29,15 +23,17 @@ import { ServicePaymentModal } from '@/components/admin/services/ServicePaymentM
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-DataTable,
-DataTableBody,DataTableHead,DataTableInner
+    DataTable,
+    DataTableBody,
+    DataTableHead,
+    DataTableInner,
 } from '@/components/ui/DataTable';
 import {
-DropdownMenu,
-DropdownMenuContent,
-DropdownMenuItem,
-DropdownMenuTrigger,
-DropdownMenuSeparator,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { PaginationBar } from '@/components/ui/pagination-bar';
@@ -77,7 +73,6 @@ interface Service {
     mekanik: Mekanik;
     spareparts?: any[];
 }
-
 
 interface User {
     id: number;
@@ -181,7 +176,9 @@ export default function ServicesPage({
     };
 
     const [isPaymentModalOpen, setIsPaymentModalOpen] = React.useState(false);
-    const [payingService, setPayingService] = React.useState<Service | null>(null);
+    const [payingService, setPayingService] = React.useState<Service | null>(
+        null,
+    );
 
     const openPayModal = (service: Service) => {
         setPayingService(service);
@@ -377,8 +374,8 @@ export default function ServicesPage({
                                     {statusFilter === 'All'
                                         ? t('dash_filter_all')
                                         : t(
-                                            `dash_service_${statusFilter === 'antri' ? 'queue' : statusFilter === 'proses' ? 'process' : statusFilter === 'selesai' ? 'done' : 'cancel'}`,
-                                        )}
+                                              `dash_service_${statusFilter === 'antri' ? 'queue' : statusFilter === 'proses' ? 'process' : statusFilter === 'selesai' ? 'done' : 'cancel'}`,
+                                          )}
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent
@@ -509,7 +506,9 @@ export default function ServicesPage({
                                             </div>
                                         </th>
                                         <th
-                                            onClick={() => handleSort('customer')}
+                                            onClick={() =>
+                                                handleSort('customer')
+                                            }
                                             className="group cursor-pointer px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase transition-colors hover:bg-[#1b1b18]/5 dark:text-white/40"
                                         >
                                             <div className="flex items-center gap-2">
@@ -527,7 +526,9 @@ export default function ServicesPage({
                                             </div>
                                         </th>
                                         <th
-                                            onClick={() => handleSort('mechanic')}
+                                            onClick={() =>
+                                                handleSort('mechanic')
+                                            }
                                             className="group cursor-pointer px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase transition-colors hover:bg-[#1b1b18]/5 dark:text-white/40"
                                         >
                                             <div className="flex items-center gap-2">
@@ -585,7 +586,8 @@ export default function ServicesPage({
                                                         <div className="flex flex-col">
                                                             <span className="text-sm leading-tight font-bold text-[#1b1b18] dark:text-white">
                                                                 {
-                                                                    service.mobil
+                                                                    service
+                                                                        .mobil
                                                                         ?.pelanggan
                                                                         ?.nama_pelanggan
                                                                 }
@@ -602,7 +604,11 @@ export default function ServicesPage({
                                                     <div className="flex items-center gap-2 text-[#1b1b18]/70 dark:text-white/70">
                                                         <Car className="size-3" />
                                                         <span className="text-sm">
-                                                            {service.mobil?.merk} (
+                                                            {
+                                                                service.mobil
+                                                                    ?.merk
+                                                            }{' '}
+                                                            (
                                                             {
                                                                 service.mobil
                                                                     ?.no_polisi
@@ -645,16 +651,29 @@ export default function ServicesPage({
                                                     <div className="flex flex-col gap-1">
                                                         <span className="text-sm font-black text-[#1b1b18] dark:text-white">
                                                             {formatCurrency(
-                                                                service.total_service || 0,
+                                                                service.total_service ||
+                                                                    0,
                                                             )}
                                                         </span>
-                                                        {Number(service.bayar_service) > 0 && Number(service.bayar_service) >= Number(service.total_service) ? (
-                                                            <span className="text-[10px] font-bold tracking-widest uppercase text-green-600 bg-green-500/10 px-2 py-0.5 rounded-full w-fit">
-                                                                {t('dash_paid') || 'PAID'}
+                                                        {Number(
+                                                            service.bayar_service,
+                                                        ) > 0 &&
+                                                        Number(
+                                                            service.bayar_service,
+                                                        ) >=
+                                                            Number(
+                                                                service.total_service,
+                                                            ) ? (
+                                                            <span className="w-fit rounded-full bg-green-500/10 px-2 py-0.5 text-[10px] font-bold tracking-widest text-green-600 uppercase">
+                                                                {t(
+                                                                    'dash_paid',
+                                                                ) || 'PAID'}
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[10px] font-bold tracking-widest uppercase text-red-600 bg-red-500/10 px-2 py-0.5 rounded-full w-fit">
-                                                                {t('dash_unpaid') || 'UNPAID'}
+                                                            <span className="w-fit rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold tracking-widest text-red-600 uppercase">
+                                                                {t(
+                                                                    'dash_unpaid',
+                                                                ) || 'UNPAID'}
                                                             </span>
                                                         )}
                                                     </div>
@@ -702,7 +721,7 @@ export default function ServicesPage({
                                                                         service,
                                                                     )
                                                                 }
-                                                                className="cursor-pointer rounded-xl px-4 py-3 text-xs font-bold tracking-widest uppercase focus:bg-green-600 focus:text-white text-green-600"
+                                                                className="cursor-pointer rounded-xl px-4 py-3 text-xs font-bold tracking-widest text-green-600 uppercase focus:bg-green-600 focus:text-white"
                                                             >
                                                                 Bayar
                                                             </DropdownMenuItem>
@@ -724,38 +743,115 @@ export default function ServicesPage({
                                                                 asChild
                                                                 className="cursor-pointer rounded-xl px-4 py-3 text-xs font-bold tracking-widest uppercase focus:bg-gray-600 focus:text-white"
                                                             >
-                                                                <a href={`/admin/invoice?type=service&id=${service.id}`} target="_blank">
-                                                                    Print Invoice
+                                                                <a
+                                                                    href={`/admin/invoice?type=service&id=${service.id}`}
+                                                                    target="_blank"
+                                                                >
+                                                                    Print
+                                                                    Invoice
                                                                 </a>
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem
                                                                 className="cursor-pointer rounded-xl px-4 py-3 text-xs font-bold tracking-widest uppercase focus:bg-gray-600 focus:text-white"
-                                                                onSelect={(e) => {
+                                                                onSelect={(
+                                                                    e,
+                                                                ) => {
                                                                     e.preventDefault();
-                                                                    toast.loading('Generating PDF...', { id: `pdf-${service.id}` });
-                                                                    import('@/lib/downloadInvoice').then(({ downloadInvoicePdf }) => downloadInvoicePdf('service', service)).then(() => {
-                                                                        toast.success('Invoice downloaded successfully!', { id: `pdf-${service.id}` });
-                                                                    }).catch((err) => {
-                                                                        console.error("PDF Error:", err);
-                                                                        toast.error('Failed to generate PDF', { id: `pdf-${service.id}` });
-                                                                    });
+                                                                    toast.loading(
+                                                                        'Generating PDF...',
+                                                                        {
+                                                                            id: `pdf-${service.id}`,
+                                                                        },
+                                                                    );
+                                                                    import('@/lib/downloadInvoice')
+                                                                        .then(
+                                                                            ({
+                                                                                downloadInvoicePdf,
+                                                                            }) =>
+                                                                                downloadInvoicePdf(
+                                                                                    'service',
+                                                                                    service,
+                                                                                ),
+                                                                        )
+                                                                        .then(
+                                                                            () => {
+                                                                                toast.success(
+                                                                                    'Invoice downloaded successfully!',
+                                                                                    {
+                                                                                        id: `pdf-${service.id}`,
+                                                                                    },
+                                                                                );
+                                                                            },
+                                                                        )
+                                                                        .catch(
+                                                                            (
+                                                                                err,
+                                                                            ) => {
+                                                                                console.error(
+                                                                                    'PDF Error:',
+                                                                                    err,
+                                                                                );
+                                                                                toast.error(
+                                                                                    'Failed to generate PDF',
+                                                                                    {
+                                                                                        id: `pdf-${service.id}`,
+                                                                                    },
+                                                                                );
+                                                                            },
+                                                                        );
                                                                 }}
                                                             >
                                                                 Download Invoice
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem
                                                                 className="cursor-pointer rounded-xl px-4 py-3 text-xs font-bold tracking-widest uppercase focus:bg-gray-600 focus:text-white"
-                                                                onSelect={(e) => {
+                                                                onSelect={(
+                                                                    e,
+                                                                ) => {
                                                                     e.preventDefault();
-                                                                    toast.loading('Preparing PDF for sharing...', { id: `share-${service.id}` });
-                                                                    import('@/lib/downloadInvoice').then(({ shareInvoicePdf }) => {
-                                                                        shareInvoicePdf('service', service).then(() => {
-                                                                            toast.success('Ready to share!', { id: `share-${service.id}` });
-                                                                        }).catch((err) => {
-                                                                            console.error("Share Error:", err);
-                                                                            toast.error(err.message || 'Failed to share PDF', { id: `share-${service.id}` });
-                                                                        });
-                                                                    });
+                                                                    toast.loading(
+                                                                        'Preparing PDF for sharing...',
+                                                                        {
+                                                                            id: `share-${service.id}`,
+                                                                        },
+                                                                    );
+                                                                    import('@/lib/downloadInvoice').then(
+                                                                        ({
+                                                                            shareInvoicePdf,
+                                                                        }) => {
+                                                                            shareInvoicePdf(
+                                                                                'service',
+                                                                                service,
+                                                                            )
+                                                                                .then(
+                                                                                    () => {
+                                                                                        toast.success(
+                                                                                            'Ready to share!',
+                                                                                            {
+                                                                                                id: `share-${service.id}`,
+                                                                                            },
+                                                                                        );
+                                                                                    },
+                                                                                )
+                                                                                .catch(
+                                                                                    (
+                                                                                        err,
+                                                                                    ) => {
+                                                                                        console.error(
+                                                                                            'Share Error:',
+                                                                                            err,
+                                                                                        );
+                                                                                        toast.error(
+                                                                                            err.message ||
+                                                                                                'Failed to share PDF',
+                                                                                            {
+                                                                                                id: `share-${service.id}`,
+                                                                                            },
+                                                                                        );
+                                                                                    },
+                                                                                );
+                                                                        },
+                                                                    );
                                                                 }}
                                                             >
                                                                 Share Invoice
@@ -783,7 +879,10 @@ export default function ServicesPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
-                        <PaginationBar paginator={services} onPageChange={goToPage} />
+                        <PaginationBar
+                            paginator={services}
+                            onPageChange={goToPage}
+                        />
                     </DataTable>
                 </m.div>
             </m.div>

@@ -1,22 +1,22 @@
-import { Head,Link,usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
-import { m,LazyMotion,domAnimation } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
-Wrench,
-ArrowLeft,
-Printer,
-CheckCircle2,
-Clock,
-User,
-Car,
-Phone,
-Calendar,
-Settings,
-ShieldCheck,
-ChevronRight,
-MapPin,
-Package,
-CreditCard,
+    Wrench,
+    ArrowLeft,
+    Printer,
+    CheckCircle2,
+    Clock,
+    User,
+    Car,
+    Phone,
+    Calendar,
+    Settings,
+    ShieldCheck,
+    ChevronRight,
+    MapPin,
+    Package,
+    CreditCard,
 } from 'lucide-react';
 import React from 'react';
 import { ServiceFormModal } from '@/components/admin/services/ServiceFormModal';
@@ -47,11 +47,25 @@ const itemVariants: Variants = {
     },
 };
 
-export default function ServiceDetails({ service, mobils, mekaniks, spareparts, users }: { id: string, service: any, mobils: any[], mekaniks: any[], spareparts: any[], users: any[] }) {
+export default function ServiceDetails({
+    service,
+    mobils,
+    mekaniks,
+    spareparts,
+    users,
+}: {
+    id: string;
+    service: any;
+    mobils: any[];
+    mekaniks: any[];
+    spareparts: any[];
+    users: any[];
+}) {
     const { t } = useLanguage();
     const { auth } = usePage().props as any;
     const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
-    const backUrl = auth.user.role === 'customer' ? '/admin/my-account' : '/admin/services';
+    const backUrl =
+        auth.user.role === 'customer' ? '/admin/my-account' : '/admin/services';
 
     const formatCurrency = (amount: number | string) => {
         return new Intl.NumberFormat('id-ID', {
@@ -171,7 +185,7 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                         {auth.user?.role === 'admin' && (
                             <button
                                 onClick={() => setIsEditModalOpen(true)}
-                                className="flex h-12 items-center gap-2 rounded-2xl bg-[#1b1b18] px-6 text-[10px] font-bold tracking-widest text-white shadow-xl hover:bg-black transition-all dark:bg-white dark:text-[#1b1b18] uppercase"
+                                className="flex h-12 items-center gap-2 rounded-2xl bg-[#1b1b18] px-6 text-[10px] font-bold tracking-widest text-white uppercase shadow-xl transition-all hover:bg-black dark:bg-white dark:text-[#1b1b18]"
                             >
                                 <Wrench className="size-4" />
                                 {t('dash_edit_order') || 'Edit Order'}
@@ -180,7 +194,7 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                         <a
                             href={`/admin/invoice?type=service&id=${service.id}`}
                             target="_blank"
-                            className="flex h-12 items-center gap-2 rounded-2xl border border-[#1b1b18]/10 px-6 text-[10px] font-bold tracking-widest uppercase hover:bg-[#1b1b18]/5 transition-colors dark:border-white/10 dark:hover:bg-white/5"
+                            className="flex h-12 items-center gap-2 rounded-2xl border border-[#1b1b18]/10 px-6 text-[10px] font-bold tracking-widest uppercase transition-colors hover:bg-[#1b1b18]/5 dark:border-white/10 dark:hover:bg-white/5"
                         >
                             <Printer className="size-4" />
                             {t('dash_print_invoice')}
@@ -210,7 +224,8 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                         {t('dash_col_customer')}
                                     </span>
                                     <span className="text-sm font-bold text-[#1b1b18] dark:text-white">
-                                        {service.mobil?.pelanggan?.nama_pelanggan || '-'}
+                                        {service.mobil?.pelanggan
+                                            ?.nama_pelanggan || '-'}
                                     </span>
                                 </div>
                                 <div className="flex flex-col">
@@ -220,7 +235,8 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                     <div className="flex items-center gap-2">
                                         <Phone className="size-3 text-red-600" />
                                         <span className="text-sm font-medium text-[#1b1b18]/70 dark:text-white/70">
-                                            {service.mobil?.pelanggan?.no_telp || '-'}
+                                            {service.mobil?.pelanggan
+                                                ?.no_telp || '-'}
                                         </span>
                                     </div>
                                 </div>
@@ -231,7 +247,8 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                     <div className="flex items-start gap-2">
                                         <MapPin className="mt-1 size-3 text-red-600" />
                                         <span className="text-sm font-medium text-[#1b1b18]/70 dark:text-white/70">
-                                            {service.mobil?.pelanggan?.alamat || '-'}
+                                            {service.mobil?.pelanggan?.alamat ||
+                                                '-'}
                                         </span>
                                     </div>
                                 </div>
@@ -257,7 +274,8 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                         {t('dash_col_car')}
                                     </span>
                                     <span className="text-sm font-bold text-[#1b1b18] dark:text-white">
-                                        {service.mobil?.merk} {service.mobil?.model}
+                                        {service.mobil?.merk}{' '}
+                                        {service.mobil?.model}
                                     </span>
                                 </div>
                                 <div className="flex flex-col">
@@ -322,7 +340,8 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                     <div className="flex items-center gap-2">
                                         <Wrench className="size-4 text-[#1b1b18]/40 dark:text-white/40" />
                                         <span className="text-sm font-bold text-[#1b1b18] dark:text-white">
-                                            {service.mekanik?.nama_mekanik || '-'}
+                                            {service.mekanik?.nama_mekanik ||
+                                                '-'}
                                         </span>
                                     </div>
                                 </div>
@@ -333,7 +352,9 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                     <div className="flex items-center gap-2">
                                         <Calendar className="size-4 text-[#1b1b18]/40 dark:text-white/40" />
                                         <span className="text-sm font-bold text-[#1b1b18] dark:text-white">
-                                            {formatDate(service.tanggal_service)}
+                                            {formatDate(
+                                                service.tanggal_service,
+                                            )}
                                         </span>
                                     </div>
                                 </div>
@@ -420,7 +441,9 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                             {t('dash_subtotal')}
                                         </span>
                                         <span className="font-bold text-[#1b1b18] dark:text-white">
-                                            {formatCurrency(service.total_service)}
+                                            {formatCurrency(
+                                                service.total_service,
+                                            )}
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between text-sm">
@@ -438,7 +461,9 @@ export default function ServiceDetails({ service, mobils, mekaniks, spareparts, 
                                             {t('dash_grand_total')}
                                         </span>
                                         <span className="text-xl font-black tracking-tighter text-[#1b1b18] dark:text-white">
-                                            {formatCurrency(service.total_service)}
+                                            {formatCurrency(
+                                                service.total_service,
+                                            )}
                                         </span>
                                     </div>
                                 </div>
@@ -468,17 +493,18 @@ const DetailsLayout = (page: any) => {
     // If page is a React element, we can extract its props
     const props = page?.props || {};
     const role = props.auth?.user?.role;
-    
-    const breadcrumbs = role === 'customer'
-        ? [
-              { title: 'My Account', href: '/admin/my-account' },
-              { title: 'Details', href: '' },
-          ]
-        : [
-              { title: 'Dashboard', href: '/admin/dashboard' },
-              { title: 'Services', href: '/admin/services' },
-              { title: 'Details', href: '' },
-          ];
+
+    const breadcrumbs =
+        role === 'customer'
+            ? [
+                  { title: 'My Account', href: '/admin/my-account' },
+                  { title: 'Details', href: '' },
+              ]
+            : [
+                  { title: 'Dashboard', href: '/admin/dashboard' },
+                  { title: 'Services', href: '/admin/services' },
+                  { title: 'Details', href: '' },
+              ];
 
     return <AppLayout breadcrumbs={breadcrumbs}>{page}</AppLayout>;
 };

@@ -26,7 +26,12 @@ export function Modal({
 
     const handleClose = () => {
         if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
+            if (
+                window.confirm(
+                    t('confirm_unsaved_changes') ||
+                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
+                )
+            ) {
                 onClose();
             }
         } else {
@@ -52,7 +57,11 @@ export function Modal({
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+                        transition={{
+                            type: 'spring',
+                            damping: 25,
+                            stiffness: 350,
+                        }}
                         className={`custom-scrollbar relative max-h-[90vh] w-full ${maxWidthClassName} overflow-y-auto rounded-4xl bg-white p-8 shadow-2xl dark:bg-[#121212]`}
                     >
                         {/* Header */}
@@ -69,7 +78,7 @@ export function Modal({
                             </div>
                             <button
                                 onClick={handleClose}
-                                className="rounded-full p-2 text-[#1b1b18]/40 hover:bg-[#1b1b18]/5 dark:text-white/40 dark:hover:bg-white/5 transition-colors focus:outline-none"
+                                className="rounded-full p-2 text-[#1b1b18]/40 transition-colors hover:bg-[#1b1b18]/5 focus:outline-none dark:text-white/40 dark:hover:bg-white/5"
                             >
                                 <X className="size-6" />
                             </button>

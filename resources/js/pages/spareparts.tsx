@@ -95,7 +95,9 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                     // Without this, a validation error comes back as a redirect to an HTML page.
                     Accept: 'application/json',
                     'X-XSRF-TOKEN': decodeURIComponent(
-                        document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '',
+                        document.cookie.match(
+                            /(?:^|; )XSRF-TOKEN=([^;]*)/,
+                        )?.[1] ?? '',
                     ),
                 },
                 body: JSON.stringify({
@@ -115,7 +117,13 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
             if (data.success && data.wa_url) {
                 setSuccessUrl(data.wa_url);
             } else {
-                toast.error(t(response.status === 422 && data.errors ? orderErrorKey(data.errors) : 'order_err_failed'));
+                toast.error(
+                    t(
+                        response.status === 422 && data.errors
+                            ? orderErrorKey(data.errors)
+                            : 'order_err_failed',
+                    ),
+                );
             }
         } catch (error) {
             console.error('Failed to submit order:', error);
@@ -515,12 +523,21 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                                                 <div className="flex-1">
                                                     <SearchableSelect
                                                         value={row.partId}
-                                                        onChange={(val) => updateRow(row.id, val)}
-                                                        placeholder={t('select_sparepart')}
-                                                        options={spareparts.map((part) => ({
-                                                            value: part.id,
-                                                            label: part.nama_sparepart,
-                                                        }))}
+                                                        onChange={(val) =>
+                                                            updateRow(
+                                                                row.id,
+                                                                val,
+                                                            )
+                                                        }
+                                                        placeholder={t(
+                                                            'select_sparepart',
+                                                        )}
+                                                        options={spareparts.map(
+                                                            (part) => ({
+                                                                value: part.id,
+                                                                label: part.nama_sparepart,
+                                                            }),
+                                                        )}
                                                     />
                                                 </div>
 
@@ -587,7 +604,14 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                                 </div>
 
                                 <div className="space-y-2 pt-4">
-                                    <Turnstile ref={turnstileRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setTurnstileToken} />
+                                    <Turnstile
+                                        ref={turnstileRef}
+                                        siteKey={
+                                            import.meta.env
+                                                .VITE_TURNSTILE_SITE_KEY
+                                        }
+                                        onSuccess={setTurnstileToken}
+                                    />
                                 </div>
 
                                 <PrivacyNotice className="mt-6" />

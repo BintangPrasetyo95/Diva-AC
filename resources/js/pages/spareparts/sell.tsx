@@ -1,20 +1,25 @@
-import { Head,router } from '@inertiajs/react';
-import type {
-Variants
-} from 'framer-motion';
+import { Head, router } from '@inertiajs/react';
+import type { Variants } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
-m,
-LazyMotion,
-domAnimation,
-} from 'framer-motion';
-import { CheckCircle2,XCircle,Clock,Eye,Edit,Printer,Download,Share2 } from 'lucide-react';
+    CheckCircle2,
+    XCircle,
+    Clock,
+    Eye,
+    Edit,
+    Printer,
+    Download,
+    Share2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { OrderEditModal } from '@/components/admin/spareparts/OrderEditModal';
 import { OrderViewModal } from '@/components/admin/spareparts/OrderViewModal';
 import {
-DataTable,
-DataTableBody,DataTableHead,DataTableInner
+    DataTable,
+    DataTableBody,
+    DataTableHead,
+    DataTableInner,
 } from '@/components/ui/DataTable';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
@@ -79,7 +84,12 @@ const itemVariants: Variants = {
 };
 
 // No search/filter/sort on this page: the hook is used only for page changes.
-const LIST_FILTERS: ListFilters = { search: '', sort: '', dir: 'desc', filter: '' };
+const LIST_FILTERS: ListFilters = {
+    search: '',
+    sort: '',
+    dir: 'desc',
+    filter: '',
+};
 const LIST_ONLY = ['orders'];
 const LIST_DEFAULTS = { sort: '', dir: 'desc' } as const;
 
@@ -140,7 +150,6 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
     return (
         <LazyMotion features={domAnimation}>
             <Head title={t('sell_page_title')} />
-
             <m.div
                 initial="hidden"
                 animate="visible"
@@ -256,11 +265,14 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                                                     >
                                                         <Eye className="size-4" />
                                                     </button>
-                                                    {order.status === 'pending' && (
+                                                    {order.status ===
+                                                        'pending' && (
                                                         <>
                                                             <button
                                                                 onClick={() =>
-                                                                    openEdit(order)
+                                                                    openEdit(
+                                                                        order,
+                                                                    )
                                                                 }
                                                                 className="rounded-xl border border-blue-500/20 px-2 py-1.5 text-xs font-bold text-blue-500 transition-colors hover:bg-blue-500/10"
                                                                 title={t(
@@ -277,13 +289,21 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                                                                 }
                                                                 className="rounded-xl bg-green-500 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-green-600"
                                                             >
-                                                                {t('sell_verify')}
+                                                                {t(
+                                                                    'sell_verify',
+                                                                )}
                                                             </button>
                                                             <button
-                                                                onClick={() => cancelOrder(order.id)}
+                                                                onClick={() =>
+                                                                    cancelOrder(
+                                                                        order.id,
+                                                                    )
+                                                                }
                                                                 className="rounded-xl border border-red-500/20 px-3 py-1.5 text-xs font-bold text-red-500 transition-colors hover:bg-red-500/10"
                                                             >
-                                                                {t('sell_cancel')}
+                                                                {t(
+                                                                    'sell_cancel',
+                                                                )}
                                                             </button>
                                                         </>
                                                     )}
@@ -297,14 +317,37 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                                                     </a>
                                                     <button
                                                         onClick={async () => {
-                                                            toast.loading('Generating PDF...', { id: `pdf-${order.id}` });
+                                                            toast.loading(
+                                                                'Generating PDF...',
+                                                                {
+                                                                    id: `pdf-${order.id}`,
+                                                                },
+                                                            );
 
                                                             try {
-                                                                const { downloadInvoicePdf } = await import('@/lib/downloadInvoice');
-                                                                await downloadInvoicePdf('sparepart', toInvoiceData(order));
-                                                                toast.success('Invoice downloaded successfully!', { id: `pdf-${order.id}` });
+                                                                const {
+                                                                    downloadInvoicePdf,
+                                                                } =
+                                                                    await import('@/lib/downloadInvoice');
+                                                                await downloadInvoicePdf(
+                                                                    'sparepart',
+                                                                    toInvoiceData(
+                                                                        order,
+                                                                    ),
+                                                                );
+                                                                toast.success(
+                                                                    'Invoice downloaded successfully!',
+                                                                    {
+                                                                        id: `pdf-${order.id}`,
+                                                                    },
+                                                                );
                                                             } catch {
-                                                                toast.error('Failed to generate PDF', { id: `pdf-${order.id}` });
+                                                                toast.error(
+                                                                    'Failed to generate PDF',
+                                                                    {
+                                                                        id: `pdf-${order.id}`,
+                                                                    },
+                                                                );
                                                             }
                                                         }}
                                                         className="flex items-center gap-1 rounded-xl border border-gray-500/20 px-2 py-1.5 text-xs font-bold text-gray-500 transition-colors hover:bg-gray-500/10"
@@ -314,15 +357,51 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                                                     </button>
                                                     <button
                                                         onClick={() => {
-                                                            toast.loading('Preparing PDF for sharing...', { id: `share-${order.id}` });
-                                                            import('@/lib/downloadInvoice').then(({ shareInvoicePdf }) => {
-                                                                shareInvoicePdf('sparepart', toInvoiceData(order)).then(() => {
-                                                                    toast.success('Ready to share!', { id: `share-${order.id}` });
-                                                                }).catch((err) => {
-                                                                    console.error("Share Error:", err);
-                                                                    toast.error(err.message || 'Failed to share PDF', { id: `share-${order.id}` });
-                                                                });
-                                                            });
+                                                            toast.loading(
+                                                                'Preparing PDF for sharing...',
+                                                                {
+                                                                    id: `share-${order.id}`,
+                                                                },
+                                                            );
+                                                            import('@/lib/downloadInvoice').then(
+                                                                ({
+                                                                    shareInvoicePdf,
+                                                                }) => {
+                                                                    shareInvoicePdf(
+                                                                        'sparepart',
+                                                                        toInvoiceData(
+                                                                            order,
+                                                                        ),
+                                                                    )
+                                                                        .then(
+                                                                            () => {
+                                                                                toast.success(
+                                                                                    'Ready to share!',
+                                                                                    {
+                                                                                        id: `share-${order.id}`,
+                                                                                    },
+                                                                                );
+                                                                            },
+                                                                        )
+                                                                        .catch(
+                                                                            (
+                                                                                err,
+                                                                            ) => {
+                                                                                console.error(
+                                                                                    'Share Error:',
+                                                                                    err,
+                                                                                );
+                                                                                toast.error(
+                                                                                    err.message ||
+                                                                                        'Failed to share PDF',
+                                                                                    {
+                                                                                        id: `share-${order.id}`,
+                                                                                    },
+                                                                                );
+                                                                            },
+                                                                        );
+                                                                },
+                                                            );
                                                         }}
                                                         className="flex items-center gap-1 rounded-xl border border-gray-500/20 px-2 py-1.5 text-xs font-bold text-gray-500 transition-colors hover:bg-gray-500/10"
                                                         title="Share Invoice"
@@ -346,15 +425,18 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
-                        <PaginationBar paginator={orders} onPageChange={goToPage} />
+                        <PaginationBar
+                            paginator={orders}
+                            onPageChange={goToPage}
+                        />
                     </DataTable>
                 </m.div>
-            </m.div>            <OrderViewModal
+            </m.div>{' '}
+            <OrderViewModal
                 isOpen={!!viewOrder}
                 onClose={() => setViewOrder(null)}
                 order={viewOrder}
             />
-
             <OrderEditModal
                 isOpen={!!editOrder}
                 onClose={() => setEditOrder(null)}

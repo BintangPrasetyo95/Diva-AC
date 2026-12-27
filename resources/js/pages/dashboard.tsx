@@ -1,24 +1,17 @@
-import { Head,Link,router,usePage } from '@inertiajs/react';
-import type {
-Variants
-} from 'framer-motion';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import type { Variants } from 'framer-motion';
+import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
 import {
-m,
-LazyMotion,
-domAnimation,
-AnimatePresence,
-} from 'framer-motion';
-import {
-TrendingUp,
-Wrench,
-Package,
-Users,
-ArrowUpRight,
-ArrowDownRight,
-Clock,
-CheckCircle2,
-AlertCircle,
-Plus,
+    TrendingUp,
+    Wrench,
+    Package,
+    Users,
+    ArrowUpRight,
+    ArrowDownRight,
+    Clock,
+    CheckCircle2,
+    AlertCircle,
+    Plus,
 } from 'lucide-react';
 import React from 'react';
 import { useLanguage } from '@/hooks/use-language';
@@ -55,12 +48,12 @@ interface Props {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function formatRp(value: number): string {
     if (value >= 1_000_000) {
-return 'Rp ' + (value / 1_000_000).toFixed(1).replace('.', ',') + ' Jt';
-}
+        return 'Rp ' + (value / 1_000_000).toFixed(1).replace('.', ',') + ' Jt';
+    }
 
     if (value >= 1_000) {
-return 'Rp ' + (value / 1_000).toFixed(0) + ' Rb';
-}
+        return 'Rp ' + (value / 1_000).toFixed(0) + ' Rb';
+    }
 
     return 'Rp ' + value.toLocaleString('id-ID');
 }
@@ -150,48 +143,48 @@ export default function Dashboard({
 
     const statusColor = (s: string) => {
         if (s === 'selesai') {
-return 'bg-green-500/10 text-green-600';
-}
+            return 'bg-green-500/10 text-green-600';
+        }
 
         if (s === 'antri') {
-return 'bg-amber-500/10 text-amber-600';
-}
+            return 'bg-amber-500/10 text-amber-600';
+        }
 
         if (s === 'batal') {
-return 'bg-red-500/10 text-red-600';
-}
+            return 'bg-red-500/10 text-red-600';
+        }
 
         return 'bg-blue-500/10 text-blue-600'; // proses
     };
 
     const statusIcon = (s: string) => {
         if (s === 'selesai') {
-return <CheckCircle2 className="size-3" />;
-}
+            return <CheckCircle2 className="size-3" />;
+        }
 
         if (s === 'antri') {
-return <Clock className="size-3" />;
-}
+            return <Clock className="size-3" />;
+        }
 
         if (s === 'batal') {
-return <AlertCircle className="size-3" />;
-}
+            return <AlertCircle className="size-3" />;
+        }
 
         return <Wrench className="size-3" />;
     };
 
     const statusLabel = (s: string) => {
         if (s === 'selesai') {
-return t('dash_status_completed');
-}
+            return t('dash_status_completed');
+        }
 
         if (s === 'antri') {
-return t('dash_status_pending');
-}
+            return t('dash_status_pending');
+        }
 
         if (s === 'proses') {
-return t('dash_status_in_progress');
-}
+            return t('dash_status_in_progress');
+        }
 
         return s;
     };
@@ -249,34 +242,34 @@ return t('dash_status_in_progress');
                                                 : t('dash_store_closed')}
                                         </m.button>
                                     ) : (
-                                    <m.div
-                                        key="confirm-box"
-                                        initial={{ opacity: 0, x: 20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: 20 }}
-                                        className="flex items-center gap-2 rounded-full bg-[#1b1b18] p-1 dark:bg-white"
-                                    >
-                                        <span className="px-3 text-[10px] font-bold text-white uppercase dark:text-black">
-                                            {t('dash_confirm_q')}
-                                        </span>
-                                        <button
-                                            onClick={toggleStoreStatus}
-                                            className="rounded-full bg-red-600 px-4 py-1.5 text-[10px] font-black text-white hover:bg-red-700"
+                                        <m.div
+                                            key="confirm-box"
+                                            initial={{ opacity: 0, x: 20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
+                                            className="flex items-center gap-2 rounded-full bg-[#1b1b18] p-1 dark:bg-white"
                                         >
-                                            {t('dash_yes')}
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                setShowConfirm(false)
-                                            }
-                                            className="px-3 py-1.5 text-[10px] font-black text-white/50 hover:text-white dark:text-black/50 dark:hover:text-black"
-                                        >
-                                            {t('dash_no')}
-                                        </button>
-                                    </m.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
+                                            <span className="px-3 text-[10px] font-bold text-white uppercase dark:text-black">
+                                                {t('dash_confirm_q')}
+                                            </span>
+                                            <button
+                                                onClick={toggleStoreStatus}
+                                                className="rounded-full bg-red-600 px-4 py-1.5 text-[10px] font-black text-white hover:bg-red-700"
+                                            >
+                                                {t('dash_yes')}
+                                            </button>
+                                            <button
+                                                onClick={() =>
+                                                    setShowConfirm(false)
+                                                }
+                                                className="px-3 py-1.5 text-[10px] font-black text-white/50 hover:text-white dark:text-black/50 dark:hover:text-black"
+                                            >
+                                                {t('dash_no')}
+                                            </button>
+                                        </m.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
                         )}
 
                         <Link

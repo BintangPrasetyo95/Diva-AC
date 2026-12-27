@@ -27,7 +27,8 @@ export function CarFormModal({
         processing,
         errors,
         reset,
-        clearErrors, isDirty
+        clearErrors,
+        isDirty,
     } = useForm({
         merk: '',
         model: '',
@@ -46,7 +47,12 @@ export function CarFormModal({
 
     const handleClose = () => {
         if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
+            if (
+                window.confirm(
+                    t('confirm_unsaved_changes') ||
+                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
+                )
+            ) {
                 onClose();
             }
         } else {
@@ -58,8 +64,8 @@ export function CarFormModal({
         e.preventDefault();
 
         if (!targetCustomerForCar) {
-return;
-}
+            return;
+        }
 
         post(`/admin/customers/${targetCustomerForCar.id}/mobils`, {
             preserveScroll: true,
@@ -72,7 +78,12 @@ return;
     };
 
     return (
-        <ModalShell isDirty={isDirty} isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg">
+        <ModalShell
+            isDirty={isDirty}
+            isOpen={isOpen}
+            onClose={onClose}
+            maxWidth="max-w-lg"
+        >
             <div className="mb-6 flex items-center justify-between">
                 <div>
                     <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
@@ -94,7 +105,7 @@ return;
                 <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                                 Brand/Merk *
                             </label>
                             <Input
@@ -113,7 +124,7 @@ return;
                             )}
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                                 Model
                             </label>
                             <Input
@@ -133,7 +144,7 @@ return;
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                                 Plate Number *
                             </label>
                             <Input
@@ -152,7 +163,7 @@ return;
                             )}
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                                 Year
                             </label>
                             <Input
@@ -172,14 +183,12 @@ return;
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Color
                         </label>
                         <Input
                             value={data.warna}
-                            onChange={(e) =>
-                                setData('warna', e.target.value)
-                            }
+                            onChange={(e) => setData('warna', e.target.value)}
                             className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
                             placeholder="Black, White..."
                         />
@@ -190,7 +199,7 @@ return;
                         )}
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Notes
                         </label>
                         <textarea
@@ -198,7 +207,7 @@ return;
                             onChange={(e) =>
                                 setData('keterangan', e.target.value)
                             }
-                            className="flex min-h-[80px] w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
+                            className="flex min-h-[80px] w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
                             placeholder="Additional notes..."
                         />
                         {errors.keterangan && (

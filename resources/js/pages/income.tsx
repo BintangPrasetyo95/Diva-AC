@@ -215,12 +215,20 @@ export default function IncomePage({
                 >
                     <div>
                         <h1 className="text-3xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                            {t('income_title').split(' ').map((word, idx) => (
-                                <React.Fragment key={idx}>
-                                    {idx > 0 && ' '}
-                                    <span className={idx === 1 ? 'text-red-600' : ''}>{word}</span>
-                                </React.Fragment>
-                            ))}
+                            {t('income_title')
+                                .split(' ')
+                                .map((word, idx) => (
+                                    <React.Fragment key={idx}>
+                                        {idx > 0 && ' '}
+                                        <span
+                                            className={
+                                                idx === 1 ? 'text-red-600' : ''
+                                            }
+                                        >
+                                            {word}
+                                        </span>
+                                    </React.Fragment>
+                                ))}
                         </h1>
                         <p className="mt-1 text-sm text-[#1b1b18]/50 dark:text-white/50">
                             {t('income_subtitle')}
@@ -324,7 +332,11 @@ export default function IncomePage({
                         </div>
                     </div>
 
-                    <BarChart data={monthlyChart} activeMonth={month} months={months} />
+                    <BarChart
+                        data={monthlyChart}
+                        activeMonth={month}
+                        months={months}
+                    />
 
                     {/* Month pill buttons */}
                     <div className="mt-4 flex flex-wrap gap-2">
@@ -356,19 +368,19 @@ export default function IncomePage({
                 >
                     <div className="flex items-center justify-between border-b border-[#1b1b18]/5 px-6 py-4 dark:border-white/5">
                         <h2 className="text-lg font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                            {t('income_transactions_title')} — {months[month - 1]} {year}
+                            {t('income_transactions_title')} —{' '}
+                            {months[month - 1]} {year}
                         </h2>
                         <span className="rounded-full bg-[#1b1b18]/5 px-3 py-1 text-xs font-bold text-[#1b1b18]/60 dark:bg-white/5 dark:text-white/50">
-                            {transactions.length} {t('income_transactions_suffix')}
+                            {transactions.length}{' '}
+                            {t('income_transactions_suffix')}
                         </span>
                     </div>
 
                     {transactions.length === 0 ? (
                         <div className="flex flex-col items-center justify-center gap-3 py-20 text-[#1b1b18]/30 dark:text-white/30">
                             <TrendingUp className="size-12" />
-                            <p className="font-bold">
-                                {t('income_empty')}
-                            </p>
+                            <p className="font-bold">{t('income_empty')}</p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
@@ -430,7 +442,9 @@ export default function IncomePage({
                                                     )}
                                                     {tx.type === 'service'
                                                         ? t('category_service')
-                                                        : t('category_sparepart')}
+                                                        : t(
+                                                              'category_sparepart',
+                                                          )}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-right">

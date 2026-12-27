@@ -20,25 +20,37 @@ interface CarCreateModalProps {
     customers: CustomerOption[];
 }
 
-export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalProps) {
+export function CarCreateModal({
+    isOpen,
+    onClose,
+    customers,
+}: CarCreateModalProps) {
     const { t } = useLanguage();
     const [isNewUser, setIsNewUser] = useState(false);
 
-    const { data, setData, post, processing, errors, reset, clearErrors, isDirty } =
-        useForm({
-            id_pelanggan: '',
-            nama_pelanggan: '',
-            no_telp: '',
-            email: '',
-            jenis_kelamin: 'L',
-            alamat: '',
-            merk: '',
-            model: '',
-            tahun: '',
-            no_polisi: '',
-            warna: '',
-            keterangan: '',
-        });
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        reset,
+        clearErrors,
+        isDirty,
+    } = useForm({
+        id_pelanggan: '',
+        nama_pelanggan: '',
+        no_telp: '',
+        email: '',
+        jenis_kelamin: 'L',
+        alamat: '',
+        merk: '',
+        model: '',
+        tahun: '',
+        no_polisi: '',
+        warna: '',
+        keterangan: '',
+    });
 
     useEffect(() => {
         if (!isOpen) {
@@ -66,13 +78,16 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
             onSuccess: () => {
                 onClose();
                 reset();
-                toast.success(t('dash_car_created', 'Car successfully created'));
+                toast.success(
+                    t('dash_car_created', 'Car successfully created'),
+                );
             },
         });
     };
 
     return (
-        <Modal isDirty={isDirty}
+        <Modal
+            isDirty={isDirty}
             isOpen={isOpen}
             onClose={onClose}
             title={t('dash_create_new_car', 'Create New Car')}
@@ -100,11 +115,16 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
             <form onSubmit={handleSubmit} className="space-y-4">
                 {!isNewUser ? (
                     <div className="space-y-2">
-                        <Label>{t('dash_select_customer', 'Select Customer')}</Label>
+                        <Label>
+                            {t('dash_select_customer', 'Select Customer')}
+                        </Label>
                         <SearchableSelect
                             value={data.id_pelanggan}
                             onChange={(val) => setData('id_pelanggan', val)}
-                            placeholder={t('dash_select_existing_customer', 'Select an existing customer')}
+                            placeholder={t(
+                                'dash_select_existing_customer',
+                                'Select an existing customer',
+                            )}
                             options={customers?.map((c) => ({
                                 value: c.id.toString(),
                                 label: `${c.name} (${c.telp})`,
@@ -119,7 +139,9 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
                 ) : (
                     <div className="grid grid-cols-2 gap-4">
                         <div className="col-span-2 space-y-2 md:col-span-1">
-                            <Label>{t('dash_customer_name', 'Customer Name')}</Label>
+                            <Label>
+                                {t('dash_customer_name', 'Customer Name')}
+                            </Label>
                             <Input
                                 value={data.nama_pelanggan}
                                 onChange={(e) =>
@@ -134,7 +156,9 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
                             )}
                         </div>
                         <div className="col-span-2 space-y-2 md:col-span-1">
-                            <Label>{t('dash_phone_number', 'Phone Number')}</Label>
+                            <Label>
+                                {t('dash_phone_number', 'Phone Number')}
+                            </Label>
                             <Input
                                 value={data.no_telp}
                                 onChange={(e) =>
@@ -168,10 +192,24 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
                             <Label>{t('dash_gender', 'Gender')}</Label>
                             <SearchableSelect
                                 value={data.jenis_kelamin}
-                                onChange={(val) => setData('jenis_kelamin', val)}
+                                onChange={(val) =>
+                                    setData('jenis_kelamin', val)
+                                }
                                 options={[
-                                    { value: 'L', label: t('dash_male', 'Male (Laki-laki)') },
-                                    { value: 'P', label: t('dash_female', 'Female (Perempuan)') },
+                                    {
+                                        value: 'L',
+                                        label: t(
+                                            'dash_male',
+                                            'Male (Laki-laki)',
+                                        ),
+                                    },
+                                    {
+                                        value: 'P',
+                                        label: t(
+                                            'dash_female',
+                                            'Female (Perempuan)',
+                                        ),
+                                    },
                                 ]}
                             />
                             {errors.jenis_kelamin && (
@@ -236,7 +274,12 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label>{t('dash_license_plate', 'License Plate (No Polisi)')}</Label>
+                            <Label>
+                                {t(
+                                    'dash_license_plate',
+                                    'License Plate (No Polisi)',
+                                )}
+                            </Label>
                             <Input
                                 value={data.no_polisi}
                                 onChange={(e) =>
@@ -285,7 +328,9 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label>{t('dash_notes', 'Notes (Keterangan)')}</Label>
+                            <Label>
+                                {t('dash_notes', 'Notes (Keterangan)')}
+                            </Label>
                             <Input
                                 value={data.keterangan}
                                 onChange={(e) =>
@@ -308,7 +353,9 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
                         disabled={processing}
                         className="h-12 rounded-xl bg-[#1b1b18] px-8 font-bold tracking-widest text-white uppercase hover:bg-[#1b1b18]/80 dark:bg-white dark:text-[#1b1b18] dark:hover:bg-white/80"
                     >
-                        {processing ? t('dash_saving', 'Saving...') : t('dash_save_car', 'Save Car')}
+                        {processing
+                            ? t('dash_saving', 'Saving...')
+                            : t('dash_save_car', 'Save Car')}
                     </Button>
                 </div>
             </form>

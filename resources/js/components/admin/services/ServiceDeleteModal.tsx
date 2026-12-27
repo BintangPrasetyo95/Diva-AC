@@ -22,8 +22,8 @@ export function ServiceDeleteModal({
 
     const handleDelete = () => {
         if (!deletingService) {
-return;
-}
+            return;
+        }
 
         router.delete(`/admin/services/${deletingService.id}`, {
             preserveScroll: true,
@@ -65,7 +65,9 @@ return;
                             <span className="font-bold text-[#1b1b18] dark:text-white">
                                 SRV-{deletingService?.id}
                             </span>
-                            . This action cannot be undone. Note: Cannot delete a service that already has spareparts attached. Cancel it instead.
+                            . This action cannot be undone. Note: Cannot delete
+                            a service that already has spareparts attached.
+                            Cancel it instead.
                         </p>
                         <div className="flex gap-4">
                             <Button

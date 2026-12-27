@@ -44,7 +44,9 @@ export default function Profile({
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">{t('label_name') || 'Name'}</Label>
+                                <Label htmlFor="name">
+                                    {t('label_name') || 'Name'}
+                                </Label>
 
                                 <Input
                                     id="name"
@@ -53,7 +55,10 @@ export default function Profile({
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder={t('placeholder_full_name') || 'Full name'}
+                                    placeholder={
+                                        t('placeholder_full_name') ||
+                                        'Full name'
+                                    }
                                 />
 
                                 <InputError
@@ -63,12 +68,17 @@ export default function Profile({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="username">{t('auth_username')}</Label>
+                                <Label htmlFor="username">
+                                    {t('auth_username')}
+                                </Label>
 
                                 <Input
                                     id="username"
                                     className="mt-1 block w-full"
-                                    defaultValue={(auth.user.username as string | null) ?? ''}
+                                    defaultValue={
+                                        (auth.user.username as string | null) ??
+                                        ''
+                                    }
                                     name="username"
                                     required
                                 />
@@ -86,7 +96,10 @@ export default function Profile({
                                     id="no_telp"
                                     type="tel"
                                     className="mt-1 block w-full"
-                                    defaultValue={(auth.user.no_telp as string | null) ?? ''}
+                                    defaultValue={
+                                        (auth.user.no_telp as string | null) ??
+                                        ''
+                                    }
                                     name="no_telp"
                                     required
                                     autoComplete="tel"
@@ -99,7 +112,9 @@ export default function Profile({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('label_email') || 'Email address'}</Label>
+                                <Label htmlFor="email">
+                                    {t('label_email') || 'Email address'}
+                                </Label>
 
                                 <Input
                                     id="email"
@@ -109,7 +124,10 @@ export default function Profile({
                                     name="email"
                                     required
                                     autoComplete="email"
-                                    placeholder={t('placeholder_email') || 'Email address'}
+                                    placeholder={
+                                        t('placeholder_email') ||
+                                        'Email address'
+                                    }
                                 />
 
                                 <InputError
@@ -136,11 +154,13 @@ export default function Profile({
                                             <div className="mt-2 text-sm font-medium text-red-600">
                                                 {t('auth_verify_mail_failed')}
                                             </div>
-                                        ) : status ===
-                                            'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                {t('auth_verify_sent')}
-                                            </div>
+                                        ) : (
+                                            status ===
+                                                'verification-link-sent' && (
+                                                <div className="mt-2 text-sm font-medium text-green-600">
+                                                    {t('auth_verify_sent')}
+                                                </div>
+                                            )
                                         )}
                                     </div>
                                 )}

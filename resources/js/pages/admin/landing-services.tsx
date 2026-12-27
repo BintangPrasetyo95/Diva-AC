@@ -1,40 +1,42 @@
-import { Head,useForm } from '@inertiajs/react';
-import { Reorder,useDragControls } from 'framer-motion';
+import { Head, useForm } from '@inertiajs/react';
+import { Reorder, useDragControls } from 'framer-motion';
 import {
-Image as ImageIcon,Trash2,Upload,
-CheckCircle2,
-Loader2,Save,
-Wind,
-ShoppingCart,
-PenTool,
-Gauge,
-ShieldCheck,
-History,
-Wrench,
-Globe,
-Layout,
-ChevronDown,
-GripVertical,
-PlusCircle,
-Trash
+    Image as ImageIcon,
+    Trash2,
+    Upload,
+    CheckCircle2,
+    Loader2,
+    Save,
+    Wind,
+    ShoppingCart,
+    PenTool,
+    Gauge,
+    ShieldCheck,
+    History,
+    Wrench,
+    Globe,
+    Layout,
+    ChevronDown,
+    GripVertical,
+    PlusCircle,
+    Trash,
 } from 'lucide-react';
-import React,{ useState } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
-Dialog,
-DialogContent,
-DialogHeader,
-DialogTitle,
-DialogDescription,
-DialogFooter,
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Textarea } from '@/components/ui/textarea';
 import { useLanguage } from '@/hooks/use-language';
-
 
 interface ServiceItem {
     id: number | string;
@@ -181,11 +183,15 @@ const ServiceCard = ({
                                 </Label>
                                 <SearchableSelect
                                     value={service.icon}
-                                    onChange={(val) => onChange(index, 'icon', val)}
-                                    options={Object.keys(ICON_OPTIONS).map((icon) => ({
-                                        value: icon,
-                                        label: icon
-                                    }))}
+                                    onChange={(val) =>
+                                        onChange(index, 'icon', val)
+                                    }
+                                    options={Object.keys(ICON_OPTIONS).map(
+                                        (icon) => ({
+                                            value: icon,
+                                            label: icon,
+                                        }),
+                                    )}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -374,12 +380,12 @@ const ServiceCard = ({
                                             const file = e.target.files?.[0];
 
                                             if (file) {
-onChange(
+                                                onChange(
                                                     index,
                                                     'image_file',
                                                     file,
                                                 );
-}
+                                            }
                                         }}
                                     />
                                     <div className="flex size-12 items-center justify-center rounded-2xl bg-white text-[#1b1b18]/40 shadow-sm transition-transform group-hover:scale-110 dark:bg-white/5">
@@ -390,7 +396,10 @@ onChange(
                                             {t('dash_click_to_upload')}
                                         </p>
                                         <p className="mt-1 text-[10px] tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/70">
-                                            {t('dash_image_requirements', 'PNG, JPG up to 5MB')}
+                                            {t(
+                                                'dash_image_requirements',
+                                                'PNG, JPG up to 5MB',
+                                            )}
                                         </p>
                                     </div>
                                 </div>
@@ -419,7 +428,10 @@ onChange(
                                         <div className="flex h-full flex-col items-center justify-center text-[#1b1b18]/40 dark:text-white/60">
                                             <ImageIcon className="mb-2 size-10" />
                                             <span className="text-[10px] font-black tracking-widest uppercase">
-                                                {t('dash_no_image_selected', 'No image selected')}
+                                                {t(
+                                                    'dash_no_image_selected',
+                                                    'No image selected',
+                                                )}
                                             </span>
                                         </div>
                                     )}
@@ -436,7 +448,9 @@ onChange(
 export default function ServicesSettings({ services: initialServices }: Props) {
     const { t } = useLanguage();
     const [expandedId, setExpandedId] = useState<number | string | null>(null);
-    const [confirmRemoveId, setConfirmRemoveId] = useState<number | string | null>(null);
+    const [confirmRemoveId, setConfirmRemoveId] = useState<
+        number | string | null
+    >(null);
     const { data, setData, patch, processing, recentlySuccessful } = useForm({
         services: initialServices,
     });
@@ -496,15 +510,17 @@ export default function ServicesSettings({ services: initialServices }: Props) {
 
     const submit = (e?: React.FormEvent) => {
         if (e) {
-e.preventDefault();
-}
+            e.preventDefault();
+        }
 
         patch('/admin/landing-services', {
             onSuccess: () =>
                 toast.success(t('dash_services_settings') + ' updated'),
             onError: (errors) =>
                 toast.error(
-                    Object.keys(errors).some((key) => key.endsWith('image_file'))
+                    Object.keys(errors).some((key) =>
+                        key.endsWith('image_file'),
+                    )
                         ? t('dash_err_image_file')
                         : 'Failed to update services',
                 ),
@@ -599,18 +615,24 @@ e.preventDefault();
                 </div>
             </form>
 
-            <Dialog open={confirmRemoveId !== null} onOpenChange={() => setConfirmRemoveId(null)}>
+            <Dialog
+                open={confirmRemoveId !== null}
+                onOpenChange={() => setConfirmRemoveId(null)}
+            >
                 <DialogContent className="rounded-4xl border-none p-8 dark:bg-[#121212]">
                     <DialogHeader className="space-y-4">
                         <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-red-500/10 text-red-600">
                             <Trash2 className="size-10" />
                         </div>
                         <div className="space-y-2 text-center">
-                            <DialogTitle className="text-2xl font-black uppercase tracking-tight">
+                            <DialogTitle className="text-2xl font-black tracking-tight uppercase">
                                 {t('dash_confirm_delete') || 'Hapus Layanan?'}
                             </DialogTitle>
                             <DialogDescription className="text-sm font-medium text-[#1b1b18]/50 dark:text-white/50">
-                                Apakah Anda yakin ingin menghapus layanan ini? Tindakan ini hanya akan menghapus dari daftar sementara sebelum Anda menekan "Simpan Semua Perubahan".
+                                Apakah Anda yakin ingin menghapus layanan ini?
+                                Tindakan ini hanya akan menghapus dari daftar
+                                sementara sebelum Anda menekan "Simpan Semua
+                                Perubahan".
                             </DialogDescription>
                         </div>
                     </DialogHeader>
@@ -618,16 +640,21 @@ e.preventDefault();
                         <Button
                             variant="ghost"
                             onClick={() => setConfirmRemoveId(null)}
-                            className="h-12 flex-1 rounded-2xl font-bold uppercase tracking-widest"
+                            className="h-12 flex-1 rounded-2xl font-bold tracking-widest uppercase"
                         >
                             {t('dash_cancel') || 'Batal'}
                         </Button>
                         <Button
                             variant="destructive"
-                            onClick={() => confirmRemoveId && removeService(confirmRemoveId)}
-                            className="h-12 flex-1 rounded-2xl bg-red-600 font-black uppercase tracking-widest shadow-lg shadow-red-600/20 hover:bg-red-700"
+                            onClick={() =>
+                                confirmRemoveId &&
+                                removeService(confirmRemoveId)
+                            }
+                            className="h-12 flex-1 rounded-2xl bg-red-600 font-black tracking-widest uppercase shadow-lg shadow-red-600/20 hover:bg-red-700"
                         >
-                            {t('dash_confirm_delete') ? 'Ya, Hapus' : 'Ya, Hapus'}
+                            {t('dash_confirm_delete')
+                                ? 'Ya, Hapus'
+                                : 'Ya, Hapus'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

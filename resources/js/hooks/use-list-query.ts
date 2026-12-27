@@ -76,21 +76,39 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         visit({ search: debouncedSearch, sort, dir, filter, page: 1 });
     }, [debouncedSearch, sort, dir, filter, visit]);
 
-    const setSortConfig = (config: { key: string; direction: 'asc' | 'desc' }) => {
+    const setSortConfig = (config: {
+        key: string;
+        direction: 'asc' | 'desc';
+    }) => {
         setSort(config.key);
         setDir(config.direction);
-        visit({ search: appliedSearch.current, sort: config.key, dir: config.direction, filter, page: 1 });
+        visit({
+            search: appliedSearch.current,
+            sort: config.key,
+            dir: config.direction,
+            filter,
+            page: 1,
+        });
     };
 
     const toggleSort = (key: string) => {
-        setSortConfig({ key, direction: key === sort && dir === 'asc' ? 'desc' : 'asc' });
+        setSortConfig({
+            key,
+            direction: key === sort && dir === 'asc' ? 'desc' : 'asc',
+        });
     };
 
     const setFilter = (value: string) => {
         const next = value === 'All' ? '' : value;
 
         setFilterState(next);
-        visit({ search: appliedSearch.current, sort, dir, filter: next, page: 1 });
+        visit({
+            search: appliedSearch.current,
+            sort,
+            dir,
+            filter: next,
+            page: 1,
+        });
     };
 
     const goToPage = (page: number) => {

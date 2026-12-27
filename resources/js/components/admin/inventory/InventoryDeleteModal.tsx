@@ -22,8 +22,8 @@ export function InventoryDeleteModal({
 
     const handleDelete = () => {
         if (!deletingPart) {
-return;
-}
+            return;
+        }
 
         router.delete(`/admin/inventory/${deletingPart.id}`, {
             preserveScroll: true,

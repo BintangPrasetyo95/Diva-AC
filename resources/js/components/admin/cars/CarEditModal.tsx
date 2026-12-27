@@ -21,19 +21,32 @@ interface CarEditModalProps {
     editingCar: any;
 }
 
-export function CarEditModal({ isOpen, onClose, customers, editingCar }: CarEditModalProps) {
+export function CarEditModal({
+    isOpen,
+    onClose,
+    customers,
+    editingCar,
+}: CarEditModalProps) {
     const { t } = useLanguage();
 
-    const { data, setData, put, processing, errors, reset, clearErrors, isDirty } =
-        useForm({
-            id_pelanggan: '',
-            merk: '',
-            model: '',
-            tahun: '',
-            no_polisi: '',
-            warna: '',
-            keterangan: '',
-        });
+    const {
+        data,
+        setData,
+        put,
+        processing,
+        errors,
+        reset,
+        clearErrors,
+        isDirty,
+    } = useForm({
+        id_pelanggan: '',
+        merk: '',
+        model: '',
+        tahun: '',
+        no_polisi: '',
+        warna: '',
+        keterangan: '',
+    });
 
     useEffect(() => {
         if (isOpen && editingCar) {
@@ -55,22 +68,25 @@ export function CarEditModal({ isOpen, onClose, customers, editingCar }: CarEdit
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         if (!editingCar) {
-return;
-}
+            return;
+        }
 
         put(`/admin/cars/${editingCar.id}`, {
             onSuccess: () => {
                 onClose();
                 reset();
-                toast.success(t('dash_car_updated', 'Car successfully updated'));
+                toast.success(
+                    t('dash_car_updated', 'Car successfully updated'),
+                );
             },
         });
     };
 
     return (
-        <Modal isDirty={isDirty}
+        <Modal
+            isDirty={isDirty}
             isOpen={isOpen}
             onClose={onClose}
             title={t('dash_edit_car', 'Edit Car')}
@@ -82,7 +98,10 @@ return;
                     <SearchableSelect
                         value={data.id_pelanggan}
                         onChange={(val) => setData('id_pelanggan', val)}
-                        placeholder={t('dash_select_existing_customer', 'Select an existing customer')}
+                        placeholder={t(
+                            'dash_select_existing_customer',
+                            'Select an existing customer',
+                        )}
                         options={customers?.map((c) => ({
                             value: c.id.toString(),
                             label: `${c.name} (${c.telp})`,
@@ -133,7 +152,12 @@ return;
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label>{t('dash_license_plate', 'License Plate (No Polisi)')}</Label>
+                            <Label>
+                                {t(
+                                    'dash_license_plate',
+                                    'License Plate (No Polisi)',
+                                )}
+                            </Label>
                             <Input
                                 value={data.no_polisi}
                                 onChange={(e) =>
@@ -182,7 +206,9 @@ return;
                             )}
                         </div>
                         <div className="space-y-2">
-                            <Label>{t('dash_notes', 'Notes (Keterangan)')}</Label>
+                            <Label>
+                                {t('dash_notes', 'Notes (Keterangan)')}
+                            </Label>
                             <Input
                                 value={data.keterangan}
                                 onChange={(e) =>
@@ -205,7 +231,9 @@ return;
                         disabled={processing}
                         className="h-12 rounded-xl bg-[#1b1b18] px-8 font-bold tracking-widest text-white uppercase hover:bg-[#1b1b18]/80 dark:bg-white dark:text-[#1b1b18] dark:hover:bg-white/80"
                     >
-                        {processing ? t('dash_saving', 'Saving...') : t('dash_update_car', 'Update Car')}
+                        {processing
+                            ? t('dash_saving', 'Saving...')
+                            : t('dash_update_car', 'Update Car')}
                     </Button>
                 </div>
             </form>

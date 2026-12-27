@@ -8,7 +8,13 @@ import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
-export default function VerifyEmail({ status, mailFailed }: { status?: string; mailFailed: boolean }) {
+export default function VerifyEmail({
+    status,
+    mailFailed,
+}: {
+    status?: string;
+    mailFailed: boolean;
+}) {
     const { t } = useLanguage();
     const { auth } = usePage().props;
 
@@ -20,16 +26,20 @@ export default function VerifyEmail({ status, mailFailed }: { status?: string; m
                 <div className="mb-4 text-center text-sm font-medium text-red-600">
                     {t('auth_verify_mail_failed')}
                 </div>
-            ) : status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {t('auth_verify_sent')}
-                </div>
+            ) : (
+                status === 'verification-link-sent' && (
+                    <div className="mb-4 text-center text-sm font-medium text-green-600">
+                        {t('auth_verify_sent')}
+                    </div>
+                )
             )}
 
             <p className="mb-4 text-center text-sm">
                 {t('auth_verify_your_email')} <strong>{auth.user.email}</strong>
                 <br />
-                <TextLink href={edit()}>{t('auth_verify_change_email')}</TextLink>
+                <TextLink href={edit()}>
+                    {t('auth_verify_change_email')}
+                </TextLink>
             </p>
 
             <Form {...send.form()} className="space-y-6 text-center">

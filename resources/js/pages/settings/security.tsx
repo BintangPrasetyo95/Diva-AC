@@ -90,7 +90,10 @@ export default function Security({
                     {({ errors, processing }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="current_password">{t('label_current_password') || 'Current password'}</Label>
+                                <Label htmlFor="current_password">
+                                    {t('label_current_password') ||
+                                        'Current password'}
+                                </Label>
 
                                 <PasswordInput
                                     id="current_password"
@@ -98,14 +101,19 @@ export default function Security({
                                     name="current_password"
                                     className="mt-1 block w-full"
                                     autoComplete="current-password"
-                                    placeholder={t('placeholder_current_password') || 'Current password'}
+                                    placeholder={
+                                        t('placeholder_current_password') ||
+                                        'Current password'
+                                    }
                                 />
 
                                 <InputError message={errors.current_password} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">{t('label_new_password') || 'New password'}</Label>
+                                <Label htmlFor="password">
+                                    {t('label_new_password') || 'New password'}
+                                </Label>
 
                                 <PasswordInput
                                     id="password"
@@ -113,21 +121,30 @@ export default function Security({
                                     name="password"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
-                                    placeholder={t('placeholder_new_password') || 'New password'}
+                                    placeholder={
+                                        t('placeholder_new_password') ||
+                                        'New password'
+                                    }
                                 />
 
                                 <InputError message={errors.password} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">{t('label_confirm_password') || 'Confirm password'}</Label>
+                                <Label htmlFor="password_confirmation">
+                                    {t('label_confirm_password') ||
+                                        'Confirm password'}
+                                </Label>
 
                                 <PasswordInput
                                     id="password_confirmation"
                                     name="password_confirmation"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
-                                    placeholder={t('placeholder_confirm_password') || 'Confirm password'}
+                                    placeholder={
+                                        t('placeholder_confirm_password') ||
+                                        'Confirm password'
+                                    }
                                 />
 
                                 <InputError

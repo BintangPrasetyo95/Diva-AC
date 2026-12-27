@@ -54,7 +54,8 @@ export function OrderEditModal({
         reset,
         processing,
         errors,
-        clearErrors, isDirty
+        clearErrors,
+        isDirty,
     } = useForm({
         customer_name: '',
         customer_phone: '',
@@ -90,7 +91,12 @@ export function OrderEditModal({
 
     const handleClose = () => {
         if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
+            if (
+                window.confirm(
+                    t('confirm_unsaved_changes') ||
+                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
+                )
+            ) {
                 onClose();
             }
         } else {
@@ -154,7 +160,8 @@ export function OrderEditModal({
     };
 
     return (
-        <Modal isDirty={isDirty}
+        <Modal
+            isDirty={isDirty}
             isOpen={isOpen}
             onClose={onClose}
             title={t('sell_edit_title')}
@@ -225,10 +232,10 @@ export function OrderEditModal({
                         </button>
                     </div>
 
-                    <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
+                    <div className="max-h-[200px] space-y-2 overflow-y-auto pr-1">
                         {editData.items.map((item, idx) => (
                             <div key={idx} className="flex items-center gap-2">
-                                <div className="flex-1 w-full">
+                                <div className="w-full flex-1">
                                     <SearchableSelect
                                         value={item.id}
                                         onChange={(val) =>
@@ -248,7 +255,11 @@ export function OrderEditModal({
                                     max="1000"
                                     value={item.jumlah}
                                     onChange={(e) =>
-                                        updateItem(idx, 'jumlah', e.target.value)
+                                        updateItem(
+                                            idx,
+                                            'jumlah',
+                                            e.target.value,
+                                        )
                                     }
                                     className="w-20 rounded-xl border border-[#1b1b18]/20 bg-transparent px-3 py-2 text-sm text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white"
                                 />
@@ -267,7 +278,11 @@ export function OrderEditModal({
                             </div>
                         )}
                     </div>
-                    {lineError && <div className="text-xs text-red-600">{t(lineError)}</div>}
+                    {lineError && (
+                        <div className="text-xs text-red-600">
+                            {t(lineError)}
+                        </div>
+                    )}
                     <div className="flex justify-between border-t border-[#1b1b18]/10 pt-2 text-sm font-bold dark:border-white/10">
                         <span>Total:</span>
                         <span>
@@ -283,7 +298,7 @@ export function OrderEditModal({
                     </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-4 border-t border-[#1b1b18]/10 dark:border-white/10">
+                <div className="flex justify-end gap-2 border-t border-[#1b1b18]/10 pt-4 dark:border-white/10">
                     <button
                         type="button"
                         onClick={handleClose}

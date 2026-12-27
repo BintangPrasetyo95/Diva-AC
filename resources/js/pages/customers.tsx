@@ -1,27 +1,21 @@
 import { Head } from '@inertiajs/react';
-import type {
-Variants
-} from 'framer-motion';
+import type { Variants } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
-m,
-LazyMotion,
-domAnimation
-} from 'framer-motion';
-import {
-Users,
-Plus,
-Search,
-MoreHorizontal,
-Phone,
-Mail,
-Car,
-Edit3,
-Trash2,
-Filter,
-ArrowUpDown,
-UserPlus,
-Calendar,
-User
+    Users,
+    Plus,
+    Search,
+    MoreHorizontal,
+    Phone,
+    Mail,
+    Car,
+    Edit3,
+    Trash2,
+    Filter,
+    ArrowUpDown,
+    UserPlus,
+    Calendar,
+    User,
 } from 'lucide-react';
 import React from 'react';
 import { CarFormModal } from '@/components/admin/customers/CarFormModal';
@@ -30,15 +24,17 @@ import { CustomerFormModal } from '@/components/admin/customers/CustomerFormModa
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-DataTable,
-DataTableBody,DataTableHead,DataTableInner
+    DataTable,
+    DataTableBody,
+    DataTableHead,
+    DataTableInner,
 } from '@/components/ui/DataTable';
 import {
-DropdownMenu,
-DropdownMenuContent,
-DropdownMenuItem,
-DropdownMenuTrigger,
-DropdownMenuSeparator,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { PaginationBar } from '@/components/ui/pagination-bar';
@@ -68,7 +64,6 @@ interface Customer {
     mobils: Mobil[];
     created_at?: string;
 }
-
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -280,8 +275,8 @@ export default function CustomersPage({
                                     {genderFilter === 'All'
                                         ? t('dash_filter_all')
                                         : genderFilter === 'L'
-                                            ? t('dash_male')
-                                            : t('dash_female')}
+                                          ? t('dash_male')
+                                          : t('dash_female')}
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent
@@ -447,13 +442,13 @@ export default function CustomersPage({
                                                                     className="border-[#1b1b18]/10 px-1 py-0 text-[8px] tracking-tighter uppercase dark:border-white/10"
                                                                 >
                                                                     {customer.jenis_kelamin ===
-                                                                        'L'
+                                                                    'L'
                                                                         ? t(
-                                                                            'dash_male',
-                                                                        )
+                                                                              'dash_male',
+                                                                          )
                                                                         : t(
-                                                                            'dash_female',
-                                                                        )}
+                                                                              'dash_female',
+                                                                          )}
                                                                 </Badge>
                                                             </div>
                                                             <div className="mt-1 flex items-center gap-3">
@@ -465,7 +460,9 @@ export default function CustomersPage({
                                                                 </span>
                                                                 <span className="flex items-center gap-1 text-[10px] text-[#1b1b18]/40 dark:text-white/40">
                                                                     <Mail className="size-3" />
-                                                                    {customer.email}
+                                                                    {
+                                                                        customer.email
+                                                                    }
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -474,12 +471,14 @@ export default function CustomersPage({
                                                 <td className="px-6 py-5">
                                                     <div className="flex flex-col gap-1">
                                                         {customer.mobils &&
-                                                            customer.mobils.length >
+                                                        customer.mobils.length >
                                                             0 ? (
                                                             customer.mobils.map(
                                                                 (car, idx) => (
                                                                     <div
-                                                                        key={idx}
+                                                                        key={
+                                                                            idx
+                                                                        }
                                                                         className="flex items-center gap-2 text-[#1b1b18]/70 dark:text-white/70"
                                                                     >
                                                                         <Car className="size-3" />
@@ -511,14 +510,16 @@ export default function CustomersPage({
                                                         <span className="text-sm text-[#1b1b18]/70 dark:text-white/70">
                                                             {new Date(
                                                                 customer.created_at ||
-                                                                customer.tanggal_daftar ||
-                                                                '',
+                                                                    customer.tanggal_daftar ||
+                                                                    '',
                                                             ).toLocaleDateString(
                                                                 'id-ID',
                                                             )}
                                                         </span>
                                                         <span className="text-[10px] font-bold tracking-widest text-[#1b1b18]/30 uppercase dark:text-white/30">
-                                                            {t('dash_registration')}
+                                                            {t(
+                                                                'dash_registration',
+                                                            )}
                                                         </span>
                                                     </div>
                                                 </td>
@@ -596,7 +597,10 @@ export default function CustomersPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
-                        <PaginationBar paginator={customers} onPageChange={goToPage} />
+                        <PaginationBar
+                            paginator={customers}
+                            onPageChange={goToPage}
+                        />
                     </DataTable>
                 </m.div>
             </m.div>

@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
-import { m,AnimatePresence } from 'framer-motion';
-import { Banknote,XCircle,CheckCircle2 } from 'lucide-react';
+import { m, AnimatePresence } from 'framer-motion';
+import { Banknote, XCircle, CheckCircle2 } from 'lucide-react';
 import React from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -17,29 +17,36 @@ export function ServicePaymentModal({
     onClose,
     payingService,
 }: ServicePaymentModalProps) {
-    const isCurrentlyPaid = payingService ? Number(payingService.bayar_service || 0) >= Number(payingService.total_service || 0) : false;
+    const isCurrentlyPaid = payingService
+        ? Number(payingService.bayar_service || 0) >=
+          Number(payingService.total_service || 0)
+        : false;
     const [processing, setProcessing] = React.useState(false);
 
     const handleUpdatePayment = (isPaid: boolean) => {
         if (!payingService) {
-return;
-}
+            return;
+        }
 
         setProcessing(true);
 
-        router.patch(`/admin/services/${payingService.id}/pay`, {
-            is_paid: isPaid,
-        }, {
-            preserveScroll: true,
-            onSuccess: () => {
-                onClose();
-                toast.success('Status pembayaran berhasil diubah');
+        router.patch(
+            `/admin/services/${payingService.id}/pay`,
+            {
+                is_paid: isPaid,
             },
-            onError: () => {
-                toast.error('Gagal mengubah status pembayaran');
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    onClose();
+                    toast.success('Status pembayaran berhasil diubah');
+                },
+                onError: () => {
+                    toast.error('Gagal mengubah status pembayaran');
+                },
+                onFinish: () => setProcessing(false),
             },
-            onFinish: () => setProcessing(false),
-        });
+        );
     };
 
     const formatCurrency = (amount: number | string) => {
@@ -49,7 +56,6 @@ return;
             maximumFractionDigits: 0,
         }).format(Number(amount));
     };
-
 
     return (
         <AnimatePresence>
@@ -77,10 +83,12 @@ return;
                         <p className="mb-8 text-center text-sm text-[#1b1b18]/60 dark:text-white/60">
                             Total Tagihan:{' '}
                             <span className="font-bold text-[#1b1b18] dark:text-white">
-                                {formatCurrency(payingService?.total_service || 0)}
+                                {formatCurrency(
+                                    payingService?.total_service || 0,
+                                )}
                             </span>
                         </p>
-                        
+
                         <div className="flex flex-col gap-4">
                             {!isCurrentlyPaid ? (
                                 <Button
@@ -107,7 +115,7 @@ return;
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="h-12 w-full rounded-2xl text-[10px] font-bold tracking-widest uppercase mt-2"
+                                className="mt-2 h-12 w-full rounded-2xl text-[10px] font-bold tracking-widest uppercase"
                                 onClick={onClose}
                             >
                                 Batal

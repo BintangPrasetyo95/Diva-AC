@@ -139,9 +139,25 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Turnstile ref={turnstileRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setTurnstileToken} />
-                                <input type="hidden" name="cf-turnstile-response" value={turnstileToken} />
-                                <InputError message={errors['cf-turnstile-response'] as string} />
+                                <Turnstile
+                                    ref={turnstileRef}
+                                    siteKey={
+                                        import.meta.env.VITE_TURNSTILE_SITE_KEY
+                                    }
+                                    onSuccess={setTurnstileToken}
+                                />
+                                <input
+                                    type="hidden"
+                                    name="cf-turnstile-response"
+                                    value={turnstileToken}
+                                />
+                                <InputError
+                                    message={
+                                        errors[
+                                            'cf-turnstile-response'
+                                        ] as string
+                                    }
+                                />
                             </div>
 
                             <PrivacyNotice />

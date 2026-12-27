@@ -12,7 +12,6 @@ import {
 import { useLanguage } from '@/hooks/use-language';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types/navigation';
 
-
 type Props = {
     breadcrumbs?: BreadcrumbItemType[];
 };
@@ -34,10 +33,14 @@ export function Breadcrumbs({ breadcrumbs = [] }: Props) {
                         <React.Fragment key={`${item.title}-${index}`}>
                             <BreadcrumbItem>
                                 {isLast ? (
-                                    <BreadcrumbPage>{t(item.title)}</BreadcrumbPage>
+                                    <BreadcrumbPage>
+                                        {t(item.title)}
+                                    </BreadcrumbPage>
                                 ) : (
                                     <BreadcrumbLink asChild>
-                                        <Link href={item.href}>{t(item.title)}</Link>
+                                        <Link href={item.href}>
+                                            {t(item.title)}
+                                        </Link>
                                     </BreadcrumbLink>
                                 )}
                             </BreadcrumbItem>

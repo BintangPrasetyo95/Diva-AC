@@ -1,13 +1,15 @@
 import { Head } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
-import { m,LazyMotion,domAnimation } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
-Car,
-Search,Calendar,
-Wrench,
-ArrowUpDown,Plus,
-MoreHorizontal,
-Pencil
+    Car,
+    Search,
+    Calendar,
+    Wrench,
+    ArrowUpDown,
+    Plus,
+    MoreHorizontal,
+    Pencil,
 } from 'lucide-react';
 import React from 'react';
 import { CarCreateModal } from '@/components/admin/cars/CarCreateModal';
@@ -15,14 +17,16 @@ import { CarEditModal } from '@/components/admin/cars/CarEditModal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-DataTable,
-DataTableBody,DataTableHead,DataTableInner
+    DataTable,
+    DataTableBody,
+    DataTableHead,
+    DataTableInner,
 } from '@/components/ui/DataTable';
 import {
-DropdownMenu,
-DropdownMenuContent,
-DropdownMenuItem,
-DropdownMenuTrigger,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { PaginationBar } from '@/components/ui/pagination-bar';
@@ -206,7 +210,8 @@ export default function CarsPage({
                         </div>
                         <div>
                             <p className="text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                {t('dash_serviced_vehicles') || 'Serviced Vehicles'}
+                                {t('dash_serviced_vehicles') ||
+                                    'Serviced Vehicles'}
                             </p>
                             <p className="text-2xl font-black text-[#1b1b18] dark:text-white">
                                 {carsWithService}
@@ -230,7 +235,6 @@ export default function CarsPage({
                         />
                     </div>
                     <div className="flex items-center gap-2">
-
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button
@@ -295,21 +299,31 @@ export default function CarsPage({
                                             className="group cursor-pointer px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase transition-colors hover:bg-[#1b1b18]/5 dark:text-white/40"
                                         >
                                             <div className="flex items-center gap-2">
-                                                {t('dash_col_vehicle_info', 'Vehicle Info')} {getSortIcon('plate')}
+                                                {t(
+                                                    'dash_col_vehicle_info',
+                                                    'Vehicle Info',
+                                                )}{' '}
+                                                {getSortIcon('plate')}
                                             </div>
                                         </th>
                                         <th
-                                            onClick={() => handleSort('customer')}
+                                            onClick={() =>
+                                                handleSort('customer')
+                                            }
                                             className="group cursor-pointer px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase transition-colors hover:bg-[#1b1b18]/5 dark:text-white/40"
                                         >
                                             <div className="flex items-center gap-2">
-                                                {t('dash_col_owner', 'Owner')} {getSortIcon('customer')}
+                                                {t('dash_col_owner', 'Owner')}{' '}
+                                                {getSortIcon('customer')}
                                             </div>
                                         </th>
                                         <th className="px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                            {t('dash_col_service_history', 'Service History')}
+                                            {t(
+                                                'dash_col_service_history',
+                                                'Service History',
+                                            )}
                                         </th>
-                                        <th className="px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40 text-right">
+                                        <th className="px-6 py-5 text-right text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
                                             {t('dash_col_actions', 'Actions')}
                                         </th>
                                     </tr>
@@ -336,11 +350,15 @@ export default function CarsPage({
                                                                     variant="outline"
                                                                     className="border-red-600/20 font-mono text-[10px] text-red-600 uppercase"
                                                                 >
-                                                                    {car.no_polisi}
+                                                                    {
+                                                                        car.no_polisi
+                                                                    }
                                                                 </Badge>
                                                                 {car.tahun && (
                                                                     <span className="text-[10px] text-[#1b1b18]/40 dark:text-white/40">
-                                                                        {car.tahun}
+                                                                        {
+                                                                            car.tahun
+                                                                        }
                                                                     </span>
                                                                 )}
                                                             </div>
@@ -356,13 +374,16 @@ export default function CarsPage({
                                                             }
                                                         </span>
                                                         <span className="mt-1 text-[10px] text-[#1b1b18]/40 dark:text-white/40">
-                                                            {car.pelanggan.no_telp}
+                                                            {
+                                                                car.pelanggan
+                                                                    .no_telp
+                                                            }
                                                         </span>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-5">
                                                     {car.services &&
-                                                        car.services.length > 0 ? (
+                                                    car.services.length > 0 ? (
                                                         <div className="flex flex-col gap-3">
                                                             {car.services.map(
                                                                 (service) => (
@@ -384,12 +405,12 @@ export default function CarsPage({
                                                                             <Badge
                                                                                 className={
                                                                                     service.status_service ===
-                                                                                        'selesai'
+                                                                                    'selesai'
                                                                                         ? 'bg-green-500'
                                                                                         : service.status_service ===
                                                                                             'proses'
-                                                                                            ? 'bg-blue-500'
-                                                                                            : 'bg-orange-500'
+                                                                                          ? 'bg-blue-500'
+                                                                                          : 'bg-orange-500'
                                                                                 }
                                                                             >
                                                                                 {
@@ -412,6 +433,7 @@ export default function CarsPage({
                                                                                 {
                                                                                     service.catatan
                                                                                 }
+
                                                                                 "
                                                                             </p>
                                                                         )}
@@ -431,7 +453,8 @@ export default function CarsPage({
                                                         </div>
                                                     ) : (
                                                         <span className="text-[11px] font-medium text-[#1b1b18]/40 italic dark:text-white/40">
-                                                            No service history found
+                                                            No service history
+                                                            found
                                                         </span>
                                                     )}
                                                 </td>
@@ -450,13 +473,20 @@ export default function CarsPage({
                                                         >
                                                             <DropdownMenuItem
                                                                 onClick={() => {
-                                                                    setEditingCar(car);
-                                                                    setIsEditModalOpen(true);
+                                                                    setEditingCar(
+                                                                        car,
+                                                                    );
+                                                                    setIsEditModalOpen(
+                                                                        true,
+                                                                    );
                                                                 }}
                                                                 className="cursor-pointer gap-2 p-3 text-xs font-medium"
                                                             >
                                                                 <Pencil className="size-3.5" />
-                                                                {t('dash_edit_car', 'Edit Car')}
+                                                                {t(
+                                                                    'dash_edit_car',
+                                                                    'Edit Car',
+                                                                )}
                                                             </DropdownMenuItem>
                                                         </DropdownMenuContent>
                                                     </DropdownMenu>
@@ -481,7 +511,10 @@ export default function CarsPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
-                        <PaginationBar paginator={cars} onPageChange={goToPage} />
+                        <PaginationBar
+                            paginator={cars}
+                            onPageChange={goToPage}
+                        />
                     </DataTable>
                 </m.div>
                 <CarCreateModal

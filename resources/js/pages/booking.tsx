@@ -1,27 +1,27 @@
-import { Head,Link,usePage,useForm } from '@inertiajs/react';
+import { Head, Link, usePage, useForm } from '@inertiajs/react';
 import { Turnstile } from '@marsidev/react-turnstile';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
-import { LazyMotion,domAnimation,m,AnimatePresence } from 'framer-motion';
+import { LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
 import {
-ArrowLeft,
-Calendar,
-Clock,
-Car,
-Phone,
-User,
-PenTool,
-Menu,
-Loader2,
-CheckCircle2
+    ArrowLeft,
+    Calendar,
+    Clock,
+    Car,
+    Phone,
+    User,
+    PenTool,
+    Menu,
+    Loader2,
+    CheckCircle2,
 } from 'lucide-react';
-import React,{ useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import PrivacyNotice from '@/components/privacy-notice';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
-import { login,register } from '@/routes';
+import { login, register } from '@/routes';
 
 export default function Booking() {
     const { t, language, setLanguage } = useLanguage();
@@ -29,7 +29,7 @@ export default function Booking() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDesktopMenuOpen, setIsDesktopMenuOpen] = useState(false);
     const turnstileRef = useRef<TurnstileInstance>(null);
-    
+
     const { data, setData, post, processing, errors, reset } = useForm({
         customer_name: '',
         customer_phone: '',
@@ -46,7 +46,9 @@ export default function Booking() {
         post('/booking', {
             onSuccess: () => {
                 reset();
-                toast.success(t('booking_success') || 'Booking submitted successfully!');
+                toast.success(
+                    t('booking_success') || 'Booking submitted successfully!',
+                );
             },
             // A token works once, so get a new one for the next attempt.
             onFinish: () => {
@@ -276,7 +278,12 @@ export default function Booking() {
                                     <input
                                         type="text"
                                         value={data.customer_name}
-                                        onChange={(e) => setData('customer_name', e.target.value)}
+                                        onChange={(e) =>
+                                            setData(
+                                                'customer_name',
+                                                e.target.value,
+                                            )
+                                        }
                                         required
                                         className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] placeholder:text-[#1b1b18]/30 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white dark:placeholder:text-white/30"
                                         placeholder={
@@ -284,7 +291,11 @@ export default function Booking() {
                                             'Your Name'
                                         }
                                     />
-                                    {errors.customer_name && <p className="text-xs text-red-600">{errors.customer_name}</p>}
+                                    {errors.customer_name && (
+                                        <p className="text-xs text-red-600">
+                                            {errors.customer_name}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* Phone */}
@@ -298,7 +309,12 @@ export default function Booking() {
                                     <input
                                         type="tel"
                                         value={data.customer_phone}
-                                        onChange={(e) => setData('customer_phone', e.target.value)}
+                                        onChange={(e) =>
+                                            setData(
+                                                'customer_phone',
+                                                e.target.value,
+                                            )
+                                        }
                                         required
                                         className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] placeholder:text-[#1b1b18]/30 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white dark:placeholder:text-white/30"
                                         placeholder={
@@ -306,7 +322,11 @@ export default function Booking() {
                                             'Your Phone / WhatsApp'
                                         }
                                     />
-                                    {errors.customer_phone && <p className="text-xs text-red-600">{errors.customer_phone}</p>}
+                                    {errors.customer_phone && (
+                                        <p className="text-xs text-red-600">
+                                            {errors.customer_phone}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -321,7 +341,9 @@ export default function Booking() {
                                 <input
                                     type="text"
                                     value={data.car_model}
-                                    onChange={(e) => setData('car_model', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('car_model', e.target.value)
+                                    }
                                     required
                                     className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] placeholder:text-[#1b1b18]/30 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white dark:placeholder:text-white/30"
                                     placeholder={
@@ -329,7 +351,11 @@ export default function Booking() {
                                         'e.g. Daihatsu Ayla 2022'
                                     }
                                 />
-                                {errors.car_model && <p className="text-xs text-red-600">{errors.car_model}</p>}
+                                {errors.car_model && (
+                                    <p className="text-xs text-red-600">
+                                        {errors.car_model}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -344,11 +370,20 @@ export default function Booking() {
                                     <input
                                         type="date"
                                         value={data.booking_date}
-                                        onChange={(e) => setData('booking_date', e.target.value)}
+                                        onChange={(e) =>
+                                            setData(
+                                                'booking_date',
+                                                e.target.value,
+                                            )
+                                        }
                                         required
                                         className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white [&::-webkit-calendar-picker-indicator]:dark:invert"
                                     />
-                                    {errors.booking_date && <p className="text-xs text-red-600">{errors.booking_date}</p>}
+                                    {errors.booking_date && (
+                                        <p className="text-xs text-red-600">
+                                            {errors.booking_date}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* Time */}
@@ -362,11 +397,20 @@ export default function Booking() {
                                     <input
                                         type="time"
                                         value={data.booking_time}
-                                        onChange={(e) => setData('booking_time', e.target.value)}
+                                        onChange={(e) =>
+                                            setData(
+                                                'booking_time',
+                                                e.target.value,
+                                            )
+                                        }
                                         required
                                         className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white [&::-webkit-calendar-picker-indicator]:dark:invert"
                                     />
-                                    {errors.booking_time && <p className="text-xs text-red-600">{errors.booking_time}</p>}
+                                    {errors.booking_time && (
+                                        <p className="text-xs text-red-600">
+                                            {errors.booking_time}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -380,16 +424,47 @@ export default function Booking() {
                                 </label>
                                 <SearchableSelect
                                     value={data.service_type}
-                                    onChange={(val) => setData('service_type', val)}
+                                    onChange={(val) =>
+                                        setData('service_type', val)
+                                    }
                                     options={[
-                                        { value: 'inspection', label: t('service_opt_inspection') || 'Inspection' },
-                                        { value: 'cleaning', label: t('service_opt_cleaning') || 'AC Cleaning' },
-                                        { value: 'freon', label: t('service_opt_freon') || 'Freon Refill' },
-                                        { value: 'repair', label: t('service_opt_repair') || 'Major Repair' },
-                                        { value: 'other', label: t('service_opt_other') || 'Other' },
+                                        {
+                                            value: 'inspection',
+                                            label:
+                                                t('service_opt_inspection') ||
+                                                'Inspection',
+                                        },
+                                        {
+                                            value: 'cleaning',
+                                            label:
+                                                t('service_opt_cleaning') ||
+                                                'AC Cleaning',
+                                        },
+                                        {
+                                            value: 'freon',
+                                            label:
+                                                t('service_opt_freon') ||
+                                                'Freon Refill',
+                                        },
+                                        {
+                                            value: 'repair',
+                                            label:
+                                                t('service_opt_repair') ||
+                                                'Major Repair',
+                                        },
+                                        {
+                                            value: 'other',
+                                            label:
+                                                t('service_opt_other') ||
+                                                'Other',
+                                        },
                                     ]}
                                 />
-                                {errors.service_type && <p className="text-xs text-red-600">{errors.service_type}</p>}
+                                {errors.service_type && (
+                                    <p className="text-xs text-red-600">
+                                        {errors.service_type}
+                                    </p>
+                                )}
                             </div>
 
                             {/* Notes */}
@@ -403,19 +478,37 @@ export default function Booking() {
                                     rows={4}
                                     maxLength={1000}
                                     value={data.notes}
-                                    onChange={(e) => setData('notes', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('notes', e.target.value)
+                                    }
                                     className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] placeholder:text-[#1b1b18]/30 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white dark:placeholder:text-white/30"
                                     placeholder={
                                         t('booking_placeholder_notes') ||
                                         'Additional Notes'
                                     }
                                 ></textarea>
-                                {errors.notes && <p className="text-xs text-red-600">{errors.notes}</p>}
+                                {errors.notes && (
+                                    <p className="text-xs text-red-600">
+                                        {errors.notes}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="space-y-2">
-                                <Turnstile ref={turnstileRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={(token) => setData('cf-turnstile-response', token)} />
-                                {errors['cf-turnstile-response'] && <p className="text-xs text-red-600">{errors['cf-turnstile-response']}</p>}
+                                <Turnstile
+                                    ref={turnstileRef}
+                                    siteKey={
+                                        import.meta.env.VITE_TURNSTILE_SITE_KEY
+                                    }
+                                    onSuccess={(token) =>
+                                        setData('cf-turnstile-response', token)
+                                    }
+                                />
+                                {errors['cf-turnstile-response'] && (
+                                    <p className="text-xs text-red-600">
+                                        {errors['cf-turnstile-response']}
+                                    </p>
+                                )}
                             </div>
 
                             <PrivacyNotice className="mt-4" />
@@ -432,7 +525,8 @@ export default function Booking() {
                                 ) : (
                                     <>
                                         <CheckCircle2 className="size-5" />
-                                        {t('submit_booking') || 'Confirm Booking'}
+                                        {t('submit_booking') ||
+                                            'Confirm Booking'}
                                     </>
                                 )}
                             </m.button>

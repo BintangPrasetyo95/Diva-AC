@@ -225,10 +225,13 @@ export default function FluidBubblesScene() {
 
     return (
         <div
-            className={`absolute inset-0 w-full h-full ${activeIsDark ? 'bg-[#050505]' : 'bg-[#f8f9fa]'}`}
+            className={`absolute inset-0 h-full w-full ${activeIsDark ? 'bg-[#050505]' : 'bg-[#f8f9fa]'}`}
         >
             <Canvas camera={{ position: [0, 0, 18], fov: 45 }}>
-                <color attach="background" args={[activeIsDark ? '#050505' : '#f8f9fa']} />
+                <color
+                    attach="background"
+                    args={[activeIsDark ? '#050505' : '#f8f9fa']}
+                />
                 {activeIsDark ? (
                     <fog attach="fog" args={['#050505', 10, 30]} />
                 ) : (

@@ -1,17 +1,18 @@
-import { Head,useForm } from '@inertiajs/react';
-import { m,LazyMotion,domAnimation,AnimatePresence } from 'framer-motion';
+import { Head, useForm } from '@inertiajs/react';
+import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
 import {
-UserPlus,
-Shield,Mail,
-Trash2,
-Edit2,
-X,
-CheckCircle2,
-Loader2,
-KeyRound,
-User as UserIcon
+    UserPlus,
+    Shield,
+    Mail,
+    Trash2,
+    Edit2,
+    X,
+    CheckCircle2,
+    Loader2,
+    KeyRound,
+    User as UserIcon,
 } from 'lucide-react';
-import React,{ useState } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/use-language';
 
@@ -308,7 +309,10 @@ export default function UserManagement({ users }: Props) {
                                                     )
                                                 }
                                                 className="h-14 w-full rounded-2xl border-none bg-[#1b1b18]/5 pr-4 pl-12 text-sm font-bold focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                placeholder={t('placeholder_name') || 'e.g. John Doe'}
+                                                placeholder={
+                                                    t('placeholder_name') ||
+                                                    'e.g. John Doe'
+                                                }
                                             />
                                         </div>
                                         {errors.name && (
@@ -335,7 +339,11 @@ export default function UserManagement({ users }: Props) {
                                                         )
                                                     }
                                                     className="h-14 w-full rounded-2xl border-none bg-[#1b1b18]/5 pr-4 pl-12 text-sm font-bold focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                    placeholder={t('placeholder_email') || 'john@example.com'}
+                                                    placeholder={
+                                                        t(
+                                                            'placeholder_email',
+                                                        ) || 'john@example.com'
+                                                    }
                                                 />
                                             </div>
                                             {errors.email && (
@@ -361,7 +369,11 @@ export default function UserManagement({ users }: Props) {
                                                         )
                                                     }
                                                     className="h-14 w-full rounded-2xl border-none bg-[#1b1b18]/5 pr-4 pl-10 text-sm font-bold focus:ring-2 focus:ring-red-600/20 dark:bg-white/5"
-                                                    placeholder={t('placeholder_username') || 'johndoe'}
+                                                    placeholder={
+                                                        t(
+                                                            'placeholder_username',
+                                                        ) || 'johndoe'
+                                                    }
                                                 />
                                             </div>
                                             {errors.username && (
@@ -378,10 +390,7 @@ export default function UserManagement({ users }: Props) {
                                         </label>
                                         <div className="grid grid-cols-2 gap-3">
                                             {(
-                                                [
-                                                    'admin',
-                                                    'mekanik',
-                                                ] as const
+                                                ['admin', 'mekanik'] as const
                                             ).map((role) => (
                                                 <button
                                                     key={role}

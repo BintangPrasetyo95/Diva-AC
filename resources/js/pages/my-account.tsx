@@ -106,46 +106,46 @@ const item: Variants = {
 // ── Status helpers ─────────────────────────────────────────────────────────────
 const svcStatusColor = (s: string) => {
     if (s === 'selesai') {
-return 'bg-emerald-500/10 text-emerald-600';
-}
+        return 'bg-emerald-500/10 text-emerald-600';
+    }
 
     if (s === 'antri') {
-return 'bg-amber-500/10 text-amber-600';
-}
+        return 'bg-amber-500/10 text-amber-600';
+    }
 
     if (s === 'batal') {
-return 'bg-red-500/10 text-red-600';
-}
+        return 'bg-red-500/10 text-red-600';
+    }
 
     return 'bg-blue-500/10 text-blue-600';
 };
 const svcStatusIcon = (s: string) => {
     if (s === 'selesai') {
-return <CheckCircle2 className="size-3" />;
-}
+        return <CheckCircle2 className="size-3" />;
+    }
 
     if (s === 'antri') {
-return <Clock className="size-3" />;
-}
+        return <Clock className="size-3" />;
+    }
 
     if (s === 'batal') {
-return <XCircle className="size-3" />;
-}
+        return <XCircle className="size-3" />;
+    }
 
     return <Wrench className="size-3" />;
 };
 const orderStatusColor = (s: string) => {
     if (s === 'selesai') {
-return 'bg-emerald-500/10 text-emerald-600';
-}
+        return 'bg-emerald-500/10 text-emerald-600';
+    }
 
     if (s === 'pending') {
-return 'bg-amber-500/10 text-amber-600';
-}
+        return 'bg-amber-500/10 text-amber-600';
+    }
 
     if (s === 'batal') {
-return 'bg-red-500/10 text-red-600';
-}
+        return 'bg-red-500/10 text-red-600';
+    }
 
     return 'bg-blue-500/10 text-blue-600';
 };
@@ -162,11 +162,27 @@ export default function MyAccount({
 }: Props) {
     const { t } = useLanguage();
 
-    const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-        { id: 'profile', label: t('acct_profile') || 'Profil Saya', icon: User },
+    const TABS: {
+        id: Tab;
+        label: string;
+        icon: React.ComponentType<{ className?: string }>;
+    }[] = [
+        {
+            id: 'profile',
+            label: t('acct_profile') || 'Profil Saya',
+            icon: User,
+        },
         { id: 'cars', label: t('acct_cars') || 'Kendaraan', icon: Car },
-        { id: 'services', label: t('acct_history') || 'Riwayat Servis', icon: Wrench },
-        { id: 'spareparts', label: t('acct_purchases') || 'Pembelian', icon: ShoppingBag },
+        {
+            id: 'services',
+            label: t('acct_history') || 'Riwayat Servis',
+            icon: Wrench,
+        },
+        {
+            id: 'spareparts',
+            label: t('acct_purchases') || 'Pembelian',
+            icon: ShoppingBag,
+        },
     ];
     const [activeTab, setActiveTab] = React.useState<Tab>('profile');
 
@@ -179,7 +195,7 @@ export default function MyAccount({
 
     return (
         <LazyMotion features={domAnimation}>
-            <Head title={t("acct_title") || "Akun Saya"} />
+            <Head title={t('acct_title') || 'Akun Saya'} />
 
             <m.div
                 initial="hidden"
@@ -228,7 +244,10 @@ export default function MyAccount({
                         <div className="flex gap-4">
                             {[
                                 {
-                                    label: t('acct_cars') || t('acct_cars') || 'Kendaraan',
+                                    label:
+                                        t('acct_cars') ||
+                                        t('acct_cars') ||
+                                        'Kendaraan',
                                     value: cars.length,
                                     icon: Car,
                                 },
@@ -238,7 +257,10 @@ export default function MyAccount({
                                     icon: Wrench,
                                 },
                                 {
-                                    label: t('acct_purchases') || t('acct_purchases') || 'Pembelian',
+                                    label:
+                                        t('acct_purchases') ||
+                                        t('acct_purchases') ||
+                                        'Pembelian',
                                     value: sparepartOrders.length,
                                     icon: ShoppingBag,
                                 },
@@ -329,7 +351,8 @@ export default function MyAccount({
                             },
                             {
                                 icon: Calendar,
-                                label: t('acct_register_date') || 'Tanggal Daftar',
+                                label:
+                                    t('acct_register_date') || 'Tanggal Daftar',
                                 value: fmt(profile.tanggal_daftar),
                             },
                         ].map((f) => (
@@ -362,7 +385,10 @@ export default function MyAccount({
                         {cars.length === 0 ? (
                             <EmptyState
                                 icon={Car}
-                                label={t('acct_no_cars') || 'Belum ada kendaraan terdaftar'}
+                                label={
+                                    t('acct_no_cars') ||
+                                    'Belum ada kendaraan terdaftar'
+                                }
                             />
                         ) : (
                             cars.map((car) => (
@@ -399,7 +425,8 @@ export default function MyAccount({
                                     <div className="mt-4 flex items-center justify-between border-t border-[#1b1b18]/5 pt-4 dark:border-white/5">
                                         <div>
                                             <p className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
-                                                {t('acct_plate') || 'No. Polisi'}
+                                                {t('acct_plate') ||
+                                                    'No. Polisi'}
                                             </p>
                                             <p className="font-black tracking-widest text-[#1b1b18] dark:text-white">
                                                 {car.no_polisi}
@@ -407,7 +434,9 @@ export default function MyAccount({
                                         </div>
                                         <div className="flex items-center gap-1 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-600">
                                             <Wrench className="size-3" />
-                                            {car.service_count}{t('acct_times_service') || 'x servis'}
+                                            {car.service_count}
+                                            {t('acct_times_service') ||
+                                                'x servis'}
                                         </div>
                                     </div>
 
@@ -431,7 +460,10 @@ export default function MyAccount({
                         {services.length === 0 ? (
                             <EmptyState
                                 icon={Wrench}
-                                label={t('acct_no_services') || 'Belum ada riwayat servis'}
+                                label={
+                                    t('acct_no_services') ||
+                                    'Belum ada riwayat servis'
+                                }
                             />
                         ) : (
                             <div className="overflow-x-auto">
@@ -506,7 +538,11 @@ export default function MyAccount({
                                                             title="Lihat Detail"
                                                         >
                                                             <Eye className="size-3.5" />
-                                                            <span className="hidden sm:inline">{t('dash_user_details') || 'Detail'}</span>
+                                                            <span className="hidden sm:inline">
+                                                                {t(
+                                                                    'dash_user_details',
+                                                                ) || 'Detail'}
+                                                            </span>
                                                         </Link>
                                                         <a
                                                             href={`/admin/invoice?type=service&id=${svc.id}`}
@@ -516,7 +552,11 @@ export default function MyAccount({
                                                             title="Cetak Invoice"
                                                         >
                                                             <Printer className="size-3.5" />
-                                                            <span className="hidden sm:inline">{t('dash_print_invoice') || 'Invoice'}</span>
+                                                            <span className="hidden sm:inline">
+                                                                {t(
+                                                                    'dash_print_invoice',
+                                                                ) || 'Invoice'}
+                                                            </span>
                                                         </a>
                                                     </div>
                                                 </td>
@@ -538,7 +578,10 @@ export default function MyAccount({
                         {sparepartOrders.length === 0 ? (
                             <EmptyState
                                 icon={ShoppingBag}
-                                label={t('acct_no_purchases') || 'Belum ada pembelian sparepart'}
+                                label={
+                                    t('acct_no_purchases') ||
+                                    'Belum ada pembelian sparepart'
+                                }
                             />
                         ) : (
                             sparepartOrders.map((order) => (
@@ -636,7 +679,10 @@ export default function MyAccount({
                                                 title="Cetak Invoice"
                                             >
                                                 <Printer className="size-3.5" />
-                                                <span className="hidden sm:inline">{t('dash_print_invoice') || 'Invoice'}</span>
+                                                <span className="hidden sm:inline">
+                                                    {t('dash_print_invoice') ||
+                                                        'Invoice'}
+                                                </span>
                                             </a>
                                             <div>
                                                 <p className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">

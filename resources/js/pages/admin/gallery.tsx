@@ -74,8 +74,8 @@ export default function GalleryManager({ images }: Props) {
         e.preventDefault();
 
         if (!editingImage) {
-return;
-}
+            return;
+        }
 
         patch(`/admin/gallery/${editingImage.id}`, {
             onSuccess: () => {
@@ -285,7 +285,10 @@ return;
                                             setData('title', e.target.value)
                                         }
                                         className="w-full rounded-2xl border border-[#1b1b18]/10 bg-[#1b1b18]/5 px-4 py-3 text-sm font-bold focus:border-red-600 focus:ring-0 dark:border-white/10 dark:bg-white/5"
-                                        placeholder={t('placeholder_gallery') || 'e.g. Workshop Front View'}
+                                        placeholder={
+                                            t('placeholder_gallery') ||
+                                            'e.g. Workshop Front View'
+                                        }
                                     />
                                 </div>
 
@@ -340,7 +343,9 @@ return;
 
                             <form onSubmit={handleUpdate} className="space-y-6">
                                 <div className="space-y-2">
-                                    <label>{t('label_preview') || 'Preview'}</label>
+                                    <label>
+                                        {t('label_preview') || 'Preview'}
+                                    </label>
                                     <div className="aspect-video overflow-hidden rounded-3xl bg-[#1b1b18]/5 dark:bg-white/5">
                                         <img
                                             src={editingImage.image_url}
@@ -361,7 +366,10 @@ return;
                                             setData('title', e.target.value)
                                         }
                                         className="w-full rounded-2xl border border-[#1b1b18]/10 bg-[#1b1b18]/5 px-4 py-3 text-sm font-bold focus:border-red-600 focus:ring-0 dark:border-white/10 dark:bg-white/5"
-                                        placeholder={t('placeholder_gallery') || 'e.g. Workshop Front View'}
+                                        placeholder={
+                                            t('placeholder_gallery') ||
+                                            'e.g. Workshop Front View'
+                                        }
                                     />
                                 </div>
 

@@ -22,8 +22,8 @@ export function CustomerDeleteModal({
 
     const handleDelete = () => {
         if (!deletingCustomer) {
-return;
-}
+            return;
+        }
 
         router.delete(`/admin/customers/${deletingCustomer.id}`, {
             preserveScroll: true,
@@ -65,7 +65,8 @@ return;
                             <span className="font-bold text-[#1b1b18] dark:text-white">
                                 {deletingCustomer?.nama_pelanggan}
                             </span>
-                            . This action cannot be undone and will delete all associated cars.
+                            . This action cannot be undone and will delete all
+                            associated cars.
                         </p>
                         <div className="flex gap-4">
                             <Button

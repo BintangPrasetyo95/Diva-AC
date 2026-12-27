@@ -28,14 +28,19 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('label_email') || 'Email address'}</Label>
+                                <Label htmlFor="email">
+                                    {t('label_email') || 'Email address'}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
                                     name="email"
                                     autoComplete="off"
                                     autoFocus
-                                    placeholder={t('placeholder_email') || 'email@example.com'}
+                                    placeholder={
+                                        t('placeholder_email') ||
+                                        'email@example.com'
+                                    }
                                 />
 
                                 <InputError message={errors.email} />
@@ -50,7 +55,8 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <LoaderCircle className="h-4 w-4 animate-spin" />
                                     )}
-                                    {t('btn_email_reset_link') || 'Email password reset link'}
+                                    {t('btn_email_reset_link') ||
+                                        'Email password reset link'}
                                 </Button>
                             </div>
                         </>

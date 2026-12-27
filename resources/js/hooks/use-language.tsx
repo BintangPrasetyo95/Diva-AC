@@ -19,9 +19,18 @@ export const translations: Translations = {
     acct_male: { id: 'Laki-laki', en: 'Male' },
     acct_female: { id: 'Perempuan', en: 'Female' },
     acct_register_date: { id: 'Tanggal Daftar', en: 'Registration Date' },
-    acct_no_cars: { id: 'Belum ada kendaraan terdaftar', en: 'No registered vehicles yet' },
-    acct_no_services: { id: 'Belum ada riwayat servis', en: 'No service history yet' },
-    acct_no_purchases: { id: 'Belum ada pembelian sparepart', en: 'No sparepart purchases yet' },
+    acct_no_cars: {
+        id: 'Belum ada kendaraan terdaftar',
+        en: 'No registered vehicles yet',
+    },
+    acct_no_services: {
+        id: 'Belum ada riwayat servis',
+        en: 'No service history yet',
+    },
+    acct_no_purchases: {
+        id: 'Belum ada pembelian sparepart',
+        en: 'No sparepart purchases yet',
+    },
     acct_plate: { id: 'No. Polisi', en: 'License Plate' },
     acct_times_service: { id: 'x servis', en: 'x service' },
     acct_mechanic: { id: 'Mekanik', en: 'Mechanic' },
@@ -35,38 +44,74 @@ export const translations: Translations = {
     acct_vehicle: { id: 'Kendaraan', en: 'Vehicle' },
 
     auth_logout: { id: 'Keluar', en: 'Log out' },
-    placeholder_gallery: { id: 'Contoh: Tampak Depan Bengkel', en: 'e.g. Workshop Front View' },
+    placeholder_gallery: {
+        id: 'Contoh: Tampak Depan Bengkel',
+        en: 'e.g. Workshop Front View',
+    },
     placeholder_name: { id: 'Contoh: Budi Santoso', en: 'e.g. John Doe' },
     placeholder_email: { id: 'budi@example.com', en: 'john@example.com' },
     placeholder_username: { id: 'budisantoso', en: 'johndoe' },
-    placeholder_map: { id: 'https://goo.gl/maps/...', en: 'https://goo.gl/maps/...' },
+    placeholder_map: {
+        id: 'https://goo.gl/maps/...',
+        en: 'https://goo.gl/maps/...',
+    },
     placeholder_phone: { id: '08123456789', en: '628123456789' },
     placeholder_password: { id: 'Kata Sandi', en: 'Password' },
-    placeholder_confirm_password: { id: 'Konfirmasi kata sandi', en: 'Confirm password' },
-    placeholder_recovery_code: { id: 'Masukkan kode pemulihan', en: 'Enter recovery code' },
+    placeholder_confirm_password: {
+        id: 'Konfirmasi kata sandi',
+        en: 'Confirm password',
+    },
+    placeholder_recovery_code: {
+        id: 'Masukkan kode pemulihan',
+        en: 'Enter recovery code',
+    },
     placeholder_full_name: { id: 'Nama lengkap', en: 'Full name' },
-    placeholder_current_password: { id: 'Kata sandi saat ini', en: 'Current password' },
+    placeholder_current_password: {
+        id: 'Kata sandi saat ini',
+        en: 'Current password',
+    },
     placeholder_new_password: { id: 'Kata sandi baru', en: 'New password' },
     label_password: { id: 'Kata Sandi', en: 'Password' },
     label_email: { id: 'Alamat Email', en: 'Email address' },
-    label_confirm_password: { id: 'Konfirmasi kata sandi', en: 'Confirm password' },
+    label_confirm_password: {
+        id: 'Konfirmasi kata sandi',
+        en: 'Confirm password',
+    },
     label_name: { id: 'Nama', en: 'Name' },
-    label_current_password: { id: 'Kata sandi saat ini', en: 'Current password' },
+    label_current_password: {
+        id: 'Kata sandi saat ini',
+        en: 'Current password',
+    },
     label_new_password: { id: 'Kata sandi baru', en: 'New password' },
     label_preview: { id: 'Pratinjau', en: 'Preview' },
     label_instagram: { id: 'Instagram', en: 'Instagram' },
     label_facebook: { id: 'Facebook', en: 'Facebook' },
     label_tiktok: { id: 'TikTok', en: 'TikTok' },
-    btn_email_reset_link: { id: 'Kirim tautan reset kata sandi', en: 'Email password reset link' },
+    btn_email_reset_link: {
+        id: 'Kirim tautan reset kata sandi',
+        en: 'Email password reset link',
+    },
     text_or_return_to: { id: 'Atau, kembali ke', en: 'Or, return to' },
-    dash_booking_desc: { id: 'Monitor antrean booking dan atur jadwal pelanggan secara visual.', en: 'Monitor booking queue and manage customer schedules visually.' },
-    dash_create_booking_desc: { id: 'Isi formulir di bawah untuk menambahkan pesanan booking ke antrean.', en: 'Fill out the form below to add a booking order to the queue.' },
+    dash_booking_desc: {
+        id: 'Monitor antrean booking dan atur jadwal pelanggan secara visual.',
+        en: 'Monitor booking queue and manage customer schedules visually.',
+    },
+    dash_create_booking_desc: {
+        id: 'Isi formulir di bawah untuk menambahkan pesanan booking ke antrean.',
+        en: 'Fill out the form below to add a booking order to the queue.',
+    },
     dash_cancel_booking: { id: 'Batalkan Booking?', en: 'Cancel Booking?' },
-    dash_cancel_booking_desc: { id: 'Apakah Anda yakin ingin membatalkan booking ini? Tindakan ini tidak dapat dibatalkan.', en: 'Are you sure you want to cancel this booking? This action cannot be undone.' },
+    dash_cancel_booking_desc: {
+        id: 'Apakah Anda yakin ingin membatalkan booking ini? Tindakan ini tidak dapat dibatalkan.',
+        en: 'Are you sure you want to cancel this booking? This action cannot be undone.',
+    },
     dash_no_bookings: { id: 'Tidak Ada Booking', en: 'No Bookings' },
     dash_paid: { id: 'LUNAS', en: 'PAID' },
     dash_unpaid: { id: 'BELUM LUNAS', en: 'UNPAID' },
-    dash_serviced_vehicles: { id: 'Kendaraan Diservis', en: 'Serviced Vehicles' },
+    dash_serviced_vehicles: {
+        id: 'Kendaraan Diservis',
+        en: 'Serviced Vehicles',
+    },
     dash_my_account: { id: 'Akun Saya', en: 'My Account' },
     confirm_unsaved_changes: {
         id: 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
@@ -526,10 +571,19 @@ export const translations: Translations = {
         id: 'Email verifikasi belum bisa dikirim. Akun Anda tetap tersimpan. Silakan coba lagi nanti.',
         en: 'The verification email could not be sent. Your account is saved. Please try again later.',
     },
-    auth_verify_resend: { id: 'Kirim email verifikasi', en: 'Send verification email' },
+    auth_verify_resend: {
+        id: 'Kirim email verifikasi',
+        en: 'Send verification email',
+    },
     auth_verify_your_email: { id: 'Email Anda:', en: 'Your email:' },
-    auth_verify_change_email: { id: 'Alamat salah? Ubah di sini', en: 'Wrong address? Change it here' },
-    profile_unverified: { id: 'Email Anda belum diverifikasi.', en: 'Your email address is unverified.' },
+    auth_verify_change_email: {
+        id: 'Alamat salah? Ubah di sini',
+        en: 'Wrong address? Change it here',
+    },
+    profile_unverified: {
+        id: 'Email Anda belum diverifikasi.',
+        en: 'Your email address is unverified.',
+    },
     // Auth - Shared fields
     dash_logout: {
         id: 'Keluar',
@@ -1562,26 +1616,38 @@ export const translations: Translations = {
         en: 'Saving...',
     },
     // Breadcrumbs
-    'Dashboard': { id: 'Dashboard', en: 'Dashboard' },
-    'Customers': { id: 'Pelanggan', en: 'Customers' },
-    'Cars': { id: 'Mobil', en: 'Cars' },
+    Dashboard: { id: 'Dashboard', en: 'Dashboard' },
+    Customers: { id: 'Pelanggan', en: 'Customers' },
+    Cars: { id: 'Mobil', en: 'Cars' },
     'Laporan Pendapatan': { id: 'Laporan Pendapatan', en: 'Income Report' },
-    'Inventory': { id: 'Inventaris', en: 'Inventory' },
+    Inventory: { id: 'Inventaris', en: 'Inventory' },
     'Akun Saya': { id: 'Akun Saya', en: 'My Account' },
-    'Services': { id: 'Layanan', en: 'Services' },
+    Services: { id: 'Layanan', en: 'Services' },
     'Workshop Identity': { id: 'Identitas Bengkel', en: 'Workshop Identity' },
     'My Account': { id: 'Akun Saya', en: 'My Account' },
-    'Details': { id: 'Detail', en: 'Details' },
+    Details: { id: 'Detail', en: 'Details' },
     'Sparepart Orders': { id: 'Pesanan Sparepart', en: 'Sparepart Orders' },
 
     // Service Form Modal Translations
-    msg_service_req: { id: 'Tipe Service wajib diisi (Minimal 1 Jasa)', en: 'Service Type is required (Min. 1 Service)' },
-    dash_service_updated: { id: 'Service updated successfully', en: 'Service updated successfully' },
-    dash_service_created: { id: 'Service created successfully', en: 'Service created successfully' },
+    msg_service_req: {
+        id: 'Tipe Service wajib diisi (Minimal 1 Jasa)',
+        en: 'Service Type is required (Min. 1 Service)',
+    },
+    dash_service_updated: {
+        id: 'Service updated successfully',
+        en: 'Service updated successfully',
+    },
+    dash_service_created: {
+        id: 'Service created successfully',
+        en: 'Service created successfully',
+    },
     dash_select_car: { id: 'Pilih Mobil', en: 'Select Car' },
     dash_new_car: { id: 'Mobil Baru', en: 'New Car' },
     dash_customer: { id: 'Pelanggan', en: 'Customer' },
-    dash_phone_optional: { id: 'No. Telepon (Opsional)', en: 'Phone No. (Optional)' },
+    dash_phone_optional: {
+        id: 'No. Telepon (Opsional)',
+        en: 'Phone No. (Optional)',
+    },
     dash_car_type: { id: 'Tipe Mobil', en: 'Car Type' },
     dash_color_optional: { id: 'Warna (Opsional)', en: 'Color (Optional)' },
     dash_car: { id: 'Mobil', en: 'Car' },
@@ -1591,17 +1657,26 @@ export const translations: Translations = {
     dash_status: { id: 'Status', en: 'Status' },
     dash_additional_notes: { id: 'Catatan Tambahan', en: 'Additional Notes' },
     dash_optional: { id: 'Opsional', en: 'Optional' },
-    dash_invoice_items: { id: 'Invoice & Item Service', en: 'Invoice & Service Items' },
+    dash_invoice_items: {
+        id: 'Invoice & Item Service',
+        en: 'Invoice & Service Items',
+    },
     dash_jasa: { id: 'Jasa', en: 'Service' },
     dash_sparepart: { id: 'Sparepart', en: 'Sparepart' },
     dash_item: { id: 'Item', en: 'Item' },
     dash_unit_price: { id: 'Harga Satuan', en: 'Unit Price' },
     dash_total: { id: 'Total', en: 'Total' },
     dash_jasa_name: { id: 'Nama Jasa...', en: 'Service Name...' },
-    dash_choose_sparepart: { id: '- Pilih Sparepart -', en: '- Choose Sparepart -' },
+    dash_choose_sparepart: {
+        id: '- Pilih Sparepart -',
+        en: '- Choose Sparepart -',
+    },
     dash_part: { id: 'Part', en: 'Part' },
     dash_qty: { id: 'Qty:', en: 'Qty:' },
-    dash_no_items: { id: 'Belum ada item yang ditambahkan.', en: 'No items added yet.' },
+    dash_no_items: {
+        id: 'Belum ada item yang ditambahkan.',
+        en: 'No items added yet.',
+    },
     dash_click: { id: 'Klik', en: 'Click' },
     dash_add_jasa: { id: '+ Jasa', en: '+ Service' },
     dash_or: { id: 'atau', en: 'or' },
@@ -1622,19 +1697,34 @@ export const translations: Translations = {
     dash_col_price: { id: 'Harga', en: 'Price' },
     dash_col_stock_status: { id: 'Stok', en: 'Stock' },
     dash_notes: { id: 'Catatan', en: 'Notes' },
-    dash_form_item_image: { id: 'Gambar Item (Opsional)', en: 'Item Image (Optional)' },
+    dash_form_item_image: {
+        id: 'Gambar Item (Opsional)',
+        en: 'Item Image (Optional)',
+    },
     dash_click_to_change: { id: 'Klik untuk mengubah', en: 'Click to change' },
-    dash_click_to_upload: { id: 'Klik untuk mengunggah gambar', en: 'Click to upload image' },
+    dash_click_to_upload: {
+        id: 'Klik untuk mengunggah gambar',
+        en: 'Click to upload image',
+    },
     dash_make_public: { id: 'Jadikan Publik', en: 'Make Public' },
-    dash_make_public_desc: { id: 'Izinkan pelanggan untuk melihat item ini di katalog publik.', en: 'Allow customers to view this item on the public catalog.' },
+    dash_make_public_desc: {
+        id: 'Izinkan pelanggan untuk melihat item ini di katalog publik.',
+        en: 'Allow customers to view this item on the public catalog.',
+    },
 
     // Car Form Modals Translations
     dash_create_new_car: { id: 'Tambah Mobil Baru', en: 'Create New Car' },
-    dash_create_new_car_sub: { id: 'Tambahkan mobil baru ke database. Anda dapat menghubungkannya dengan pelanggan lama atau membuat pelanggan baru.', en: 'Add a new car to the database. You can assign it to an existing customer or create a new one.' },
+    dash_create_new_car_sub: {
+        id: 'Tambahkan mobil baru ke database. Anda dapat menghubungkannya dengan pelanggan lama atau membuat pelanggan baru.',
+        en: 'Add a new car to the database. You can assign it to an existing customer or create a new one.',
+    },
     dash_existing_customer: { id: 'Pelanggan Lama', en: 'Existing Customer' },
     dash_new_customer: { id: 'Pelanggan Baru', en: 'New Customer' },
     dash_select_customer: { id: 'Pilih Pelanggan', en: 'Select Customer' },
-    dash_select_existing_customer: { id: 'Pilih pelanggan yang sudah ada', en: 'Select an existing customer' },
+    dash_select_existing_customer: {
+        id: 'Pilih pelanggan yang sudah ada',
+        en: 'Select an existing customer',
+    },
     dash_customer_name: { id: 'Nama Pelanggan', en: 'Customer Name' },
     dash_phone_number: { id: 'Nomor Telepon', en: 'Phone Number' },
     dash_email: { id: 'Email', en: 'Email' },
@@ -1651,18 +1741,36 @@ export const translations: Translations = {
     dash_saving: { id: 'Menyimpan...', en: 'Saving...' },
     dash_save_car: { id: 'Simpan Mobil', en: 'Save Car' },
     dash_edit_car: { id: 'Edit Mobil', en: 'Edit Car' },
-    dash_edit_car_sub: { id: 'Perbarui detail mobil atau ubah pemiliknya.', en: 'Update car details or change the owner.' },
+    dash_edit_car_sub: {
+        id: 'Perbarui detail mobil atau ubah pemiliknya.',
+        en: 'Update car details or change the owner.',
+    },
     dash_update_car: { id: 'Perbarui Mobil', en: 'Update Car' },
     dash_select_owner: { id: 'Pilih Pemilik', en: 'Select Owner' },
-    dash_car_created: { id: 'Mobil berhasil ditambahkan', en: 'Car successfully created' },
-    dash_car_updated: { id: 'Mobil berhasil diperbarui', en: 'Car successfully updated' },
+    dash_car_created: {
+        id: 'Mobil berhasil ditambahkan',
+        en: 'Car successfully created',
+    },
+    dash_car_updated: {
+        id: 'Mobil berhasil diperbarui',
+        en: 'Car successfully updated',
+    },
     dash_col_vehicle_info: { id: 'Info Kendaraan', en: 'Vehicle Info' },
     dash_col_owner: { id: 'Pemilik', en: 'Owner' },
     dash_col_service_history: { id: 'Riwayat Service', en: 'Service History' },
     dash_col_actions: { id: 'Aksi', en: 'Actions' },
-    dash_image_requirements: { id: 'PNG, JPG maksimal 5MB', en: 'PNG, JPG up to 5MB' },
-    dash_err_image_file: { id: 'Gambar harus berupa file PNG, JPG, GIF, atau WebP, maksimal 5MB', en: 'The image must be a PNG, JPG, GIF or WebP file of up to 5MB' },
-    dash_no_image_selected: { id: 'Tidak ada gambar dipilih', en: 'No image selected' },
+    dash_image_requirements: {
+        id: 'PNG, JPG maksimal 5MB',
+        en: 'PNG, JPG up to 5MB',
+    },
+    dash_err_image_file: {
+        id: 'Gambar harus berupa file PNG, JPG, GIF, atau WebP, maksimal 5MB',
+        en: 'The image must be a PNG, JPG, GIF or WebP file of up to 5MB',
+    },
+    dash_no_image_selected: {
+        id: 'Tidak ada gambar dipilih',
+        en: 'No image selected',
+    },
     dash_upload_new_image: { id: 'Unggah Gambar Baru', en: 'Upload New Image' },
     dash_current_preview: { id: 'Pratinjau Saat Ini', en: 'Current Preview' },
 };
@@ -1718,7 +1826,11 @@ const setLanguage = (language: Language): void => {
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
     // The server always renders the default language, and hydration starts from it too.
-    const language = useSyncExternalStore(subscribe, getLanguage, () => DEFAULT_LANGUAGE);
+    const language = useSyncExternalStore(
+        subscribe,
+        getLanguage,
+        () => DEFAULT_LANGUAGE,
+    );
 
     const t = (key: string, fallback?: string) => {
         return translations[key]?.[language] || fallback || key;

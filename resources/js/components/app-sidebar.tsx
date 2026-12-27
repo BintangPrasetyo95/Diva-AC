@@ -1,28 +1,29 @@
-import { Link,usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
-LayoutGrid,
-Wrench,
-Package,
-Users,
-Settings,Image as ImageIcon,
-ShieldCheck,
-Store,
-CircleUserRound,
-Calendar
+    LayoutGrid,
+    Wrench,
+    Package,
+    Users,
+    Settings,
+    Image as ImageIcon,
+    ShieldCheck,
+    Store,
+    CircleUserRound,
+    Calendar,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
-Sidebar,
-SidebarContent,
-SidebarFooter,
-SidebarHeader,
-SidebarMenu,
-SidebarMenuButton,
-SidebarMenuItem,
-SidebarGroup,
-SidebarGroupLabel,
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarGroup,
+    SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { useLanguage } from '@/hooks/use-language';
 import type { NavItem } from '@/types';
@@ -40,7 +41,14 @@ export function AppSidebar() {
                       href: '/admin/dashboard',
                       icon: LayoutGrid,
                       ...(role === 'admin'
-                          ? { items: [{ title: t('dash_income'), href: '/admin/income' }] }
+                          ? {
+                                items: [
+                                    {
+                                        title: t('dash_income'),
+                                        href: '/admin/income',
+                                    },
+                                ],
+                            }
                           : {}),
                   },
                   {
@@ -58,7 +66,14 @@ export function AppSidebar() {
                       href: '/admin/inventory',
                       icon: Package,
                       ...(role === 'admin'
-                          ? { items: [{ title: t('dash_sparepart_sell'), href: '/admin/spareparts/sell' }] }
+                          ? {
+                                items: [
+                                    {
+                                        title: t('dash_sparepart_sell'),
+                                        href: '/admin/spareparts/sell',
+                                    },
+                                ],
+                            }
                           : {}),
                   },
                   ...(role === 'admin' || role === 'mekanik'

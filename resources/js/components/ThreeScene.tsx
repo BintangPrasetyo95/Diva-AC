@@ -143,13 +143,15 @@ export default function ThreeScene() {
     if (!hydrated) {
         return (
             <div
-                className={`w-full h-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}
+                className={`h-full w-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}
             />
         );
     }
 
     return (
-        <div className={`w-full h-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}>
+        <div
+            className={`h-full w-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}
+        >
             <Canvas
                 shadows="percentage"
                 dpr={[1, 2]}
@@ -162,7 +164,10 @@ export default function ThreeScene() {
                     fov: isMobile ? 65 : 45,
                 }}
             >
-                <color attach="background" args={[activeIsDark ? '#080808' : '#ffffff']} />
+                <color
+                    attach="background"
+                    args={[activeIsDark ? '#080808' : '#ffffff']}
+                />
                 {activeIsDark && (
                     <fogExp2 attach="fog" args={['#080808', 0.05]} />
                 )}

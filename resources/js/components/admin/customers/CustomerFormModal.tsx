@@ -28,7 +28,8 @@ export function CustomerFormModal({
         processing,
         errors,
         reset,
-        clearErrors, isDirty
+        clearErrors,
+        isDirty,
     } = useForm({
         nama_pelanggan: '',
         username: '',
@@ -63,7 +64,12 @@ export function CustomerFormModal({
 
     const handleClose = () => {
         if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
+            if (
+                window.confirm(
+                    t('confirm_unsaved_changes') ||
+                        'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?',
+                )
+            ) {
                 onClose();
             }
         } else {
@@ -96,12 +102,15 @@ export function CustomerFormModal({
     };
 
     return (
-        <ModalShell isDirty={isDirty} isOpen={isOpen} onClose={onClose} maxWidth="max-w-md">
+        <ModalShell
+            isDirty={isDirty}
+            isOpen={isOpen}
+            onClose={onClose}
+            maxWidth="max-w-md"
+        >
             <div className="mb-6 flex items-center justify-between">
                 <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                    {editingCustomer
-                        ? t('dash_edit_user')
-                        : t('dash_add_user')}
+                    {editingCustomer ? t('dash_edit_user') : t('dash_add_user')}
                 </h2>
                 <button
                     onClick={handleClose}
@@ -114,7 +123,7 @@ export function CustomerFormModal({
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Full Name
                         </label>
                         <Input
@@ -132,7 +141,7 @@ export function CustomerFormModal({
                         )}
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Username
                         </label>
                         <Input
@@ -151,8 +160,10 @@ export function CustomerFormModal({
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                {editingCustomer ? 'Password (Optional)' : 'Password'}
+                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
+                                {editingCustomer
+                                    ? 'Password (Optional)'
+                                    : 'Password'}
                             </label>
                             <Input
                                 type="password"
@@ -169,28 +180,29 @@ export function CustomerFormModal({
                             )}
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                                 Confirm Password
                             </label>
                             <Input
                                 type="password"
                                 value={data.password_confirmation}
                                 onChange={(e) =>
-                                    setData('password_confirmation', e.target.value)
+                                    setData(
+                                        'password_confirmation',
+                                        e.target.value,
+                                    )
                                 }
                                 className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
                             />
                         </div>
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Phone Number
                         </label>
                         <Input
                             value={data.no_telp}
-                            onChange={(e) =>
-                                setData('no_telp', e.target.value)
-                            }
+                            onChange={(e) => setData('no_telp', e.target.value)}
                             className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
                             placeholder="08123456789"
                         />
@@ -201,15 +213,13 @@ export function CustomerFormModal({
                         )}
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Email Address
                         </label>
                         <Input
                             type="email"
                             value={data.email}
-                            onChange={(e) =>
-                                setData('email', e.target.value)
-                            }
+                            onChange={(e) => setData('email', e.target.value)}
                             className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
                             placeholder="john@example.com"
                         />
@@ -220,7 +230,7 @@ export function CustomerFormModal({
                         )}
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Gender
                         </label>
                         <select
@@ -228,10 +238,10 @@ export function CustomerFormModal({
                             onChange={(e) =>
                                 setData(
                                     'jenis_kelamin',
-                                    e.target.value as 'L' | 'P'
+                                    e.target.value as 'L' | 'P',
                                 )
                             }
-                            className="flex h-12 w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
+                            className="flex h-12 w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
                         >
                             <option value="L">Laki-laki (Male)</option>
                             <option value="P">Perempuan (Female)</option>
@@ -243,15 +253,13 @@ export function CustomerFormModal({
                         )}
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
+                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/60">
                             Address
                         </label>
                         <textarea
                             value={data.alamat}
-                            onChange={(e) =>
-                                setData('alamat', e.target.value)
-                            }
-                            className="flex min-h-[80px] w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
+                            onChange={(e) => setData('alamat', e.target.value)}
+                            className="flex min-h-[80px] w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
                             placeholder="Full address"
                         />
                         {errors.alamat && (

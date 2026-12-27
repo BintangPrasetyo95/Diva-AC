@@ -1,25 +1,19 @@
 import { Head } from '@inertiajs/react';
-import type {
-Variants
-} from 'framer-motion';
+import type { Variants } from 'framer-motion';
+import { m, LazyMotion, domAnimation } from 'framer-motion';
 import {
-m,
-LazyMotion,
-domAnimation
-} from 'framer-motion';
-import {
-Package,
-Plus,
-Search,
-MoreHorizontal,
-AlertTriangle,
-ArrowUpDown,
-Filter,
-Layers,
-Tag,
-History,
-Edit3,
-Trash2
+    Package,
+    Plus,
+    Search,
+    MoreHorizontal,
+    AlertTriangle,
+    ArrowUpDown,
+    Filter,
+    Layers,
+    Tag,
+    History,
+    Edit3,
+    Trash2,
 } from 'lucide-react';
 import React from 'react';
 import { InventoryDeleteModal } from '@/components/admin/inventory/InventoryDeleteModal';
@@ -27,15 +21,17 @@ import { InventoryFormModal } from '@/components/admin/inventory/InventoryFormMo
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-DataTable,
-DataTableBody,DataTableHead,DataTableInner
+    DataTable,
+    DataTableBody,
+    DataTableHead,
+    DataTableInner,
 } from '@/components/ui/DataTable';
 import {
-DropdownMenu,
-DropdownMenuContent,
-DropdownMenuItem,
-DropdownMenuTrigger,
-DropdownMenuSeparator,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { ImageLightbox } from '@/components/ui/image-lightbox';
 import { Input } from '@/components/ui/input';
@@ -43,7 +39,6 @@ import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
 import { useListQuery } from '@/hooks/use-list-query';
 import type { ListFilters, Paginated } from '@/types/pagination';
-
 
 interface Sparepart {
     id: number;
@@ -58,7 +53,6 @@ interface Sparepart {
     created_at?: string;
     updated_at?: string;
 }
-
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -455,7 +449,9 @@ export default function InventoryPage({
                                             </div>
                                         </th>
                                         <th
-                                            onClick={() => handleSort('category')}
+                                            onClick={() =>
+                                                handleSort('category')
+                                            }
                                             className="group cursor-pointer px-6 py-5 text-xs font-bold tracking-widest text-[#1b1b18]/40 uppercase transition-colors hover:bg-[#1b1b18]/5 dark:text-white/40"
                                         >
                                             <div className="flex items-center gap-2">
@@ -502,9 +498,18 @@ export default function InventoryPage({
                                                 <td className="px-6 py-5">
                                                     <div className="flex items-center gap-3">
                                                         {item.image_url ? (
-                                                            <ImageLightbox src={item.image_url} alt={item.nama_sparepart}>
+                                                            <ImageLightbox
+                                                                src={
+                                                                    item.image_url
+                                                                }
+                                                                alt={
+                                                                    item.nama_sparepart
+                                                                }
+                                                            >
                                                                 <img
-                                                                    src={item.image_url}
+                                                                    src={
+                                                                        item.image_url
+                                                                    }
                                                                     alt={
                                                                         item.nama_sparepart
                                                                     }
@@ -554,11 +559,11 @@ export default function InventoryPage({
                                                     >
                                                         {item.is_public
                                                             ? t(
-                                                                'dash_show_in_public',
-                                                            )
+                                                                  'dash_show_in_public',
+                                                              )
                                                             : t(
-                                                                'dash_hide_from_public',
-                                                            )}
+                                                                  'dash_hide_from_public',
+                                                              )}
                                                     </Badge>
                                                 </td>
                                                 <td className="px-6 py-5 text-right">
@@ -624,7 +629,10 @@ export default function InventoryPage({
                                 </DataTableBody>
                             </table>
                         </DataTableInner>
-                        <PaginationBar paginator={spareparts} onPageChange={goToPage} />
+                        <PaginationBar
+                            paginator={spareparts}
+                            onPageChange={goToPage}
+                        />
                     </DataTable>
                 </m.div>
             </m.div>

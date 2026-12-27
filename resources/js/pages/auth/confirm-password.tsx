@@ -18,11 +18,15 @@ export default function ConfirmPassword() {
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('label_password') || 'Password'}</Label>
+                            <Label htmlFor="password">
+                                {t('label_password') || 'Password'}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder={t('placeholder_password') || 'Password'}
+                                placeholder={
+                                    t('placeholder_password') || 'Password'
+                                }
                                 autoComplete="current-password"
                                 autoFocus
                             />

@@ -1,12 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import type {
-    Variants} from 'framer-motion';
-import {
-    m,
-    LazyMotion,
-    domAnimation,
-    AnimatePresence,
-} from 'framer-motion';
+import type { Variants } from 'framer-motion';
+import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
 import {
     ArrowLeft,
     CheckCircle2,
