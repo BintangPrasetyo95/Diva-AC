@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useSyncExternalStore } from 'react';
 
 type Language = 'id' | 'en';
 
@@ -512,6 +512,24 @@ export const translations: Translations = {
         id: 'Masuk',
         en: 'Log in',
     },
+    // Auth - Verify email
+    auth_verify_title: { id: 'Verifikasi email Anda', en: 'Verify your email' },
+    auth_verify_description: {
+        id: 'Klik tautan di email verifikasi dari kami untuk membuka akun Anda. Belum menerimanya? Periksa folder spam, atau minta tautan baru di bawah.',
+        en: 'Click the link in our verification email to open your account. No email? Check your spam folder, or request a new link below.',
+    },
+    auth_verify_sent: {
+        id: 'Tautan verifikasi baru sudah dikirim ke email Anda.',
+        en: 'A new verification link has been sent to your email address.',
+    },
+    auth_verify_mail_failed: {
+        id: 'Email verifikasi belum bisa dikirim. Akun Anda tetap tersimpan. Silakan coba lagi nanti.',
+        en: 'The verification email could not be sent. Your account is saved. Please try again later.',
+    },
+    auth_verify_resend: { id: 'Kirim email verifikasi', en: 'Send verification email' },
+    auth_verify_your_email: { id: 'Email Anda:', en: 'Your email:' },
+    auth_verify_change_email: { id: 'Alamat salah? Ubah di sini', en: 'Wrong address? Change it here' },
+    profile_unverified: { id: 'Email Anda belum diverifikasi.', en: 'Your email address is unverified.' },
     // Auth - Shared fields
     dash_logout: {
         id: 'Keluar',
@@ -1308,6 +1326,38 @@ export const translations: Translations = {
     },
     order_open_wa: { id: 'Buka WhatsApp', en: 'Open WhatsApp' },
     order_close: { id: 'Tutup', en: 'Close' },
+    order_err_empty: {
+        id: 'Pilih minimal satu suku cadang.',
+        en: 'Please select at least one sparepart.',
+    },
+    order_err_part: {
+        id: 'Salah satu suku cadang sudah tidak tersedia. Muat ulang halaman ini, lalu pilih lagi.',
+        en: 'One of the spareparts is no longer available. Reload this page and choose again.',
+    },
+    order_err_quantity: {
+        id: 'Periksa pesanan Anda: jumlah tiap suku cadang 1 sampai 1000, dan maksimal 50 baris. Untuk pesanan lebih besar, hubungi kami lewat WhatsApp.',
+        en: 'Check your order: 1 to 1000 of each sparepart, and at most 50 lines. For a larger order, contact us on WhatsApp.',
+    },
+    order_err_bot_check: {
+        id: 'Pemeriksaan keamanan belum berhasil. Tunggu sebentar, lalu coba lagi.',
+        en: 'The security check did not succeed. Wait a moment, then try again.',
+    },
+    order_err_details: {
+        id: 'Periksa nama, nomor telepon, dan alamat Anda. Isinya mungkin kosong atau terlalu panjang.',
+        en: 'Check your name, phone number and address. One may be empty or too long.',
+    },
+    order_err_failed: {
+        id: 'Pesanan gagal dikirim. Silakan coba lagi.',
+        en: 'Failed to submit order. Please try again.',
+    },
+    err_line_limits: {
+        id: 'Periksa setiap baris: nama terisi, jumlah 1 sampai 1000, maksimal 50 baris, dan harga atau total tidak terlalu besar.',
+        en: 'Check every line: a name, a quantity from 1 to 1000, at most 50 lines, and no price or total that is too large.',
+    },
+    booking_err_reschedule: {
+        id: 'Booking tidak dapat dipindahkan ke tanggal yang sudah lewat.',
+        en: 'A booking cannot be moved to a past date.',
+    },
     // Sparepart Sell Admin page
     sell_page_title: { id: 'Pesanan Sparepart', en: 'Sparepart Orders' },
     sell_page_subtitle: {
@@ -1611,6 +1661,7 @@ export const translations: Translations = {
     dash_col_service_history: { id: 'Riwayat Service', en: 'Service History' },
     dash_col_actions: { id: 'Aksi', en: 'Actions' },
     dash_image_requirements: { id: 'PNG, JPG maksimal 5MB', en: 'PNG, JPG up to 5MB' },
+    dash_err_image_file: { id: 'Gambar harus berupa file PNG, JPG, GIF, atau WebP, maksimal 5MB', en: 'The image must be a PNG, JPG, GIF or WebP file of up to 5MB' },
     dash_no_image_selected: { id: 'Tidak ada gambar dipilih', en: 'No image selected' },
     dash_upload_new_image: { id: 'Unggah Gambar Baru', en: 'Upload New Image' },
     dash_current_preview: { id: 'Pratinjau Saat Ini', en: 'Current Preview' },
@@ -1626,29 +1677,48 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
     undefined,
 );
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-    // Start with a fixed default language to avoid hydration mismatch
-    const [language, setLanguage] = useState<Language>('id');
-    const [isHydrated, setIsHydrated] = useState(false);
+const DEFAULT_LANGUAGE: Language = 'id';
+const listeners = new Set<() => void>();
+let currentLanguage: Language | null = null; // null until read from localStorage
 
-    useEffect(() => {
-        // Sync with localStorage after mount
-        if (typeof window !== 'undefined') {
+const subscribe = (callback: () => void) => {
+    listeners.add(callback);
+
+    return () => listeners.delete(callback);
+};
+
+const getLanguage = (): Language => {
+    if (currentLanguage === null) {
+        currentLanguage = DEFAULT_LANGUAGE;
+
+        try {
             const saved = window.localStorage.getItem('language');
 
-            if (saved && (saved === 'id' || saved === 'en')) {
-                setLanguage(saved as Language);
+            if (saved === 'id' || saved === 'en') {
+                currentLanguage = saved;
             }
-
-            setIsHydrated(true);
+        } catch {
+            // The browser blocks storage: use the default.
         }
-    }, []);
+    }
 
-    useEffect(() => {
-        if (isHydrated && typeof window !== 'undefined') {
-            window.localStorage.setItem('language', language);
-        }
-    }, [language, isHydrated]);
+    return currentLanguage;
+};
+
+const setLanguage = (language: Language): void => {
+    currentLanguage = language;
+    listeners.forEach((listener) => listener());
+
+    try {
+        window.localStorage.setItem('language', language);
+    } catch {
+        // The browser blocks storage: the choice lasts until the page is reloaded.
+    }
+};
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+    // The server always renders the default language, and hydration starts from it too.
+    const language = useSyncExternalStore(subscribe, getLanguage, () => DEFAULT_LANGUAGE);
 
     const t = (key: string, fallback?: string) => {
         return translations[key]?.[language] || fallback || key;

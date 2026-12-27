@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\UploadImageAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DriveImageController extends Controller
 {
-    /** Folders UploadImageAction writes to; nothing else in the Drive folder is served. */
-    private const ALLOWED_FOLDERS = ['gallery', 'spareparts', 'branding', 'services'];
-
     private const TTL_DAYS = 7;
 
     /**
@@ -25,14 +23,12 @@ class DriveImageController extends Controller
     {
         $segments = explode('/', $path);
 
-        if (! in_array($segments[0], self::ALLOWED_FOLDERS, true) || in_array('..', $segments, true)) {
+        if (! in_array($segments[0], UploadImageAction::FOLDERS, true) || in_array('..', $segments, true)) {
             abort(404);
         }
 
-        $hash = sha1($path);
         $local = Storage::disk('local');
-        $file = "drive-cache/{$hash}";
-        $mimeKey = "drive-image-mime:{$hash}";
+        [$file, $mimeKey] = self::cacheKeys($path);
 
         $mimeType = Cache::get($mimeKey);
 
@@ -58,5 +54,22 @@ class DriveImageController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'public, max-age='.(self::TTL_DAYS * 86400).', immutable',
         ]);
+    }
+
+    /** Drop the local copy of a deleted image, which would otherwise stay public. */
+    public static function forget(string $path): void
+    {
+        [$file, $mimeKey] = self::cacheKeys($path);
+
+        Cache::forget($mimeKey);
+        Storage::disk('local')->delete($file);
+    }
+
+    /** @return array{string, string} the local file and the cache key of its MIME type */
+    private static function cacheKeys(string $path): array
+    {
+        $hash = sha1($path);
+
+        return ["drive-cache/{$hash}", "drive-image-mime:{$hash}"];
     }
 }

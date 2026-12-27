@@ -47,6 +47,15 @@ interface Order {
     items: OrderItem[];
 }
 
+/** The invoice template reads the lines the way the invoice page gets them: as parts with a pivot. */
+const toInvoiceData = (order: Order) => ({
+    ...order,
+    spareparts: order.items.map(({ nama_sparepart, jumlah, harga_satuan }) => ({
+        nama_sparepart,
+        pivot: { jumlah, harga_satuan },
+    })),
+});
+
 interface Props {
     orders: Paginated<Order>;
     spareparts: Sparepart[];
@@ -292,7 +301,7 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
 
                                                             try {
                                                                 const { downloadInvoicePdf } = await import('@/lib/downloadInvoice');
-                                                                await downloadInvoicePdf('sparepart', order);
+                                                                await downloadInvoicePdf('sparepart', toInvoiceData(order));
                                                                 toast.success('Invoice downloaded successfully!', { id: `pdf-${order.id}` });
                                                             } catch {
                                                                 toast.error('Failed to generate PDF', { id: `pdf-${order.id}` });
@@ -307,7 +316,7 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                                                         onClick={() => {
                                                             toast.loading('Preparing PDF for sharing...', { id: `share-${order.id}` });
                                                             import('@/lib/downloadInvoice').then(({ shareInvoicePdf }) => {
-                                                                shareInvoicePdf('sparepart', order).then(() => {
+                                                                shareInvoicePdf('sparepart', toInvoiceData(order)).then(() => {
                                                                     toast.success('Ready to share!', { id: `share-${order.id}` });
                                                                 }).catch((err) => {
                                                                     console.error("Share Error:", err);

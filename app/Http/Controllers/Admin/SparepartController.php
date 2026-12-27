@@ -88,13 +88,18 @@ class SparepartController extends Controller
 
         if ($request->hasFile('image_file')) {
             $action = new UploadImageAction;
-            $path = $action->execute($request->file('image_file'), 'spareparts', $sparepart->image);
+            $path = $action->execute($request->file('image_file'), 'spareparts');
             $validated['image'] = $path;
         }
 
         unset($validated['image_file']);
 
+        $oldImage = $sparepart->image;
         $sparepart->update($validated);
+
+        if ($sparepart->wasChanged('image')) {
+            (new UploadImageAction)->delete($oldImage);
+        }
 
         return back()->with('success', 'Sparepart updated successfully');
     }

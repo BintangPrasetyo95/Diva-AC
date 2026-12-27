@@ -11,6 +11,8 @@ import { Canvas } from '@react-three/fiber';
 import React, { Suspense } from 'react';
 import * as THREE from 'three';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 function CarModel() {
     const { scene, animations } = useGLTF('/models/car.glb');
@@ -128,23 +130,17 @@ export default function ThreeScene() {
     const { resolvedAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
 
-    const [isMobile, setIsMobile] = React.useState(false);
-    const [mounted, setMounted] = React.useState(false);
+    const isMobile = useIsMobile();
+    const hydrated = useHydrated();
 
     React.useEffect(() => {
-        setMounted(true);
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        handleResize();
-        window.addEventListener('resize', handleResize);
         useGLTF.preload('/models/car.glb');
-
-        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const activeIsDark = mounted ? isDark : false;
+    const activeIsDark = hydrated ? isDark : false;
 
     // SSR Guard: Never render Three.js content on the server to avoid Suspense/Canvas errors
-    if (!mounted) {
+    if (!hydrated) {
         return (
             <div
                 className={`w-full h-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}

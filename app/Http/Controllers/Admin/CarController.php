@@ -82,6 +82,8 @@ class CarController extends Controller
      */
     public function storeWithNewUser(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             // Customer fields
             'nama_pelanggan' => 'required|string|max:100',

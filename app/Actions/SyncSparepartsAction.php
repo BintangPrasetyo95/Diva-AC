@@ -9,6 +9,14 @@ use Illuminate\Validation\ValidationException;
 
 class SyncSparepartsAction
 {
+    /** Limits for the validation rules of every endpoint that saves part lines. */
+    public const MAX_LINES = 50;
+
+    public const MAX_QUANTITY = 1000;
+
+    /** The largest amount a decimal(12, 2) column can hold. */
+    public const MAX_AMOUNT = 9999999999.99;
+
     /**
      * Syncs spareparts to a model (Service or PenjualanSparepart) and returns the total price.
      *
@@ -19,7 +27,7 @@ class SyncSparepartsAction
      *                             It can optionally contain 'harga_satuan', but if missing, it will fetch from DB.
      * @return float The total price of the synced spareparts.
      *
-     * @throws ValidationException When the same part is given with two different prices.
+     * @throws ValidationException When the same part is given with two different prices, or the total is too large to store.
      */
     public function execute(Model $model, ?array $items): float
     {
@@ -55,8 +63,19 @@ class SyncSparepartsAction
             ];
         }
 
+        $total = array_sum(array_map(fn ($line) => $line['jumlah'] * $line['harga_satuan'], $syncData));
+        self::ensureStorable($total, $model instanceof Service ? 'spareparts' : 'items');
+
         $model->spareparts()->sync($syncData);
 
-        return array_sum(array_map(fn ($line) => $line['jumlah'] * $line['harga_satuan'], $syncData));
+        return $total;
+    }
+
+    /** Each line can be within its limits while their total still overflows the column. */
+    public static function ensureStorable(float $total, string $field): void
+    {
+        if ($total > self::MAX_AMOUNT) {
+            throw ValidationException::withMessages([$field => 'The total amount is too large.']);
+        }
     }
 }

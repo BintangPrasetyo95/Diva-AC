@@ -9,6 +9,7 @@ use App\Models\StoreSetting;
 use App\Rules\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class SparepartOrderController extends Controller
 {
@@ -17,16 +18,22 @@ class SparepartOrderController extends Controller
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:50',
-            'address' => 'required|string',
-            'items' => 'required|array|min:1',
-            'items.*.partId' => 'required|exists:sparepart,id',
-            'items.*.jumlah' => 'nullable|integer|min:1',
+            'address' => 'required|string|max:1000',
+            'items' => 'required|array|min:1|max:'.SyncSparepartsAction::MAX_LINES,
+            'items.*.partId' => [
+                'required',
+                'integer',
+                Rule::exists('sparepart', 'id')->where(fn ($query) => $query->where('is_public', true)->whereNull('deleted_at')),
+            ],
+            'items.*.jumlah' => 'nullable|integer|min:1|max:'.SyncSparepartsAction::MAX_QUANTITY,
             'cf-turnstile-response' => ['required', 'string', new Turnstile],
         ]);
 
-        return DB::transaction(function () use ($validated) {
+        return DB::transaction(function () use ($request, $validated) {
             // Create Order
             $order = PenjualanSparepart::create([
+                // Shows the order in the customer's account. Staff who order for someone else are not the buyer.
+                'id_user' => $request->user()?->isCustomer() ? $request->user()->id : null,
                 'customer_name' => $validated['customer_name'],
                 'customer_phone' => $validated['customer_phone'],
                 'address' => $validated['address'],

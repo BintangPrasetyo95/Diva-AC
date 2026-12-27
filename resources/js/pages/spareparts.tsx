@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { Turnstile } from '@marsidev/react-turnstile';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
 import {
     ArrowLeft,
@@ -11,7 +12,8 @@ import {
     Trash2,
     CheckCircle2,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import PrivacyNotice from '@/components/privacy-notice';
@@ -33,6 +35,23 @@ interface Sparepart {
     image_url: string | null;
 }
 
+/** Translation key for a refused order. The server's own messages are English only. */
+const orderErrorKey = (errors: Record<string, string[]>): string => {
+    const fields = Object.keys(errors);
+
+    if (fields.some((field) => /^items\.\d+\.partId$/.test(field))) {
+        return 'order_err_part';
+    }
+
+    if (fields.some((field) => field.startsWith('items'))) {
+        return 'order_err_quantity';
+    }
+
+    return fields.includes('cf-turnstile-response')
+        ? 'order_err_bot_check'
+        : 'order_err_details';
+};
+
 interface Props {
     auth: any;
     spareparts: Sparepart[];
@@ -50,6 +69,7 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [successUrl, setSuccessUrl] = useState<string | null>(null);
     const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+    const turnstileRef = useRef<TurnstileInstance>(null);
     const [rows, setRows] = useState(() => [
         { id: '1', partId: '', jumlah: 1 },
     ]);
@@ -60,7 +80,7 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
         const validRows = rows.filter((r) => r.partId !== '');
 
         if (validRows.length === 0) {
-            alert('Please select at least one sparepart.');
+            toast.error(t('order_err_empty'));
 
             return;
         }
@@ -72,12 +92,11 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN':
-                        (
-                            document.querySelector(
-                                'meta[name="csrf-token"]',
-                            ) as HTMLMetaElement
-                        )?.content || '',
+                    // Without this, a validation error comes back as a redirect to an HTML page.
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': decodeURIComponent(
+                        document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '',
+                    ),
                 },
                 body: JSON.stringify({
                     customer_name: customerName,
@@ -96,12 +115,15 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
             if (data.success && data.wa_url) {
                 setSuccessUrl(data.wa_url);
             } else {
-                alert('Failed to submit order. Please try again.');
+                toast.error(t(response.status === 422 && data.errors ? orderErrorKey(data.errors) : 'order_err_failed'));
             }
         } catch (error) {
             console.error('Failed to submit order:', error);
-            alert('Failed to submit order. Please try again.');
+            toast.error(t('order_err_failed'));
         } finally {
+            // A token works once, so get a new one for the next attempt.
+            turnstileRef.current?.reset();
+            setTurnstileToken(null);
             setIsSubmitting(false);
         }
     };
@@ -505,6 +527,7 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                                                 <input
                                                     type="number"
                                                     min="1"
+                                                    max="1000"
                                                     required
                                                     value={row.jumlah}
                                                     onChange={(e) =>
@@ -553,6 +576,7 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                                     <textarea
                                         required
                                         rows={3}
+                                        maxLength={1000}
                                         className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] placeholder:text-[#1b1b18]/30 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white dark:placeholder:text-white/30"
                                         placeholder={t('address_placeholder')}
                                         value={address}
@@ -563,7 +587,7 @@ export default function Spareparts({ auth, spareparts = [] }: Props) {
                                 </div>
 
                                 <div className="space-y-2 pt-4">
-                                    <Turnstile siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setTurnstileToken} />
+                                    <Turnstile ref={turnstileRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setTurnstileToken} />
                                 </div>
 
                                 <PrivacyNotice className="mt-6" />

@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Mobil;
 use App\Models\Pelanggan;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -20,7 +21,7 @@ class CreateCustomerAndCarAction
         return DB::transaction(function () use ($data) {
             $user = Pelanggan::create([
                 'name' => $data['nama_pelanggan'],
-                'username' => strtolower(str_replace(' ', '', $data['nama_pelanggan'])).rand(100, 999),
+                'username' => $this->freeUsername($data['nama_pelanggan']),
                 'email' => $data['email'] ?? null,
                 'no_telp' => $data['no_telp'],
                 'alamat' => $data['alamat'] ?? null,
@@ -41,5 +42,18 @@ class CreateCustomerAndCarAction
                 'keterangan' => $data['keterangan'] ?? null,
             ]);
         });
+    }
+
+    /** The name plus a number that no account has, not even a deleted one: the unique index covers those too. */
+    private function freeUsername(string $name): string
+    {
+        $base = Str::substr(Str::lower(str_replace(' ', '', $name)), 0, 230); // leaves room for the number
+        $max = 999;
+
+        while (User::withTrashed()->where('username', $username = $base.random_int(100, $max))->exists()) {
+            $max = min($max * 10, 999999999); // a common name: draw from a wider range
+        }
+
+        return $username;
     }
 }

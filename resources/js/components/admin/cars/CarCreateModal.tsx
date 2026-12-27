@@ -44,9 +44,19 @@ export function CarCreateModal({ isOpen, onClose, customers }: CarCreateModalPro
         if (!isOpen) {
             reset();
             clearErrors();
-            setIsNewUser(false);
         }
     }, [isOpen]);
+
+    // Start from "existing customer" again after closing.
+    const [wasOpen, setWasOpen] = useState(isOpen);
+
+    if (isOpen !== wasOpen) {
+        setWasOpen(isOpen);
+
+        if (!isOpen) {
+            setIsNewUser(false);
+        }
+    }
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

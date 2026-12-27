@@ -9,6 +9,7 @@ use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,12 +54,14 @@ class CustomerController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             'nama_pelanggan' => 'required|string|max:100',
             'username' => 'nullable|string|max:255|unique:users,username',
             'no_telp' => 'required|string|max:20',
             'email' => 'required|email|max:100|unique:users,email',
-            'password' => 'nullable|string|min:8|confirmed',
+            'password' => ['nullable', 'string', Password::default(), 'confirmed'],
             'jenis_kelamin' => 'required|in:L,P',
             'alamat' => 'required|string|max:255',
         ]);
@@ -76,12 +79,14 @@ class CustomerController extends Controller
 
     public function update(Request $request, Pelanggan $customer): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             'nama_pelanggan' => 'required|string|max:100',
             'username' => 'nullable|string|max:255|unique:users,username,'.$customer->id,
             'no_telp' => 'required|string|max:20',
             'email' => 'required|email|max:100|unique:users,email,'.$customer->id,
-            'password' => 'nullable|string|min:8|confirmed',
+            'password' => ['nullable', 'string', Password::default(), 'confirmed'],
             'jenis_kelamin' => 'required|in:L,P',
             'alamat' => 'required|string|max:255',
         ]);
@@ -92,7 +97,9 @@ class CustomerController extends Controller
             unset($validated['password']);
         }
 
-        $customer->update($validated);
+        $customer->fill($validated);
+        $customer->unverifyChangedEmail();
+        $customer->save();
 
         return back()->with('success', 'Customer updated successfully');
     }

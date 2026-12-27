@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { Modal } from '@/components/Modal';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
+import { lineErrorKey } from '@/lib/line-error';
 
 interface OrderItem {
     id_sparepart: number;
@@ -84,6 +85,8 @@ export function OrderEditModal({
             clearErrors();
         }
     }, [isOpen, order]);
+
+    const lineError = lineErrorKey(errors, 'items');
 
     const handleClose = () => {
         if (isDirty) {
@@ -242,6 +245,7 @@ export function OrderEditModal({
                                 <input
                                     type="number"
                                     min="1"
+                                    max="1000"
                                     value={item.jumlah}
                                     onChange={(e) =>
                                         updateItem(idx, 'jumlah', e.target.value)
@@ -263,7 +267,7 @@ export function OrderEditModal({
                             </div>
                         )}
                     </div>
-                    {errors.items && <div className="text-xs text-red-600">{t('err_part_two_prices', errors.items)}</div>}
+                    {lineError && <div className="text-xs text-red-600">{t(lineError)}</div>}
                     <div className="flex justify-between border-t border-[#1b1b18]/10 pt-2 text-sm font-bold dark:border-white/10">
                         <span>Total:</span>
                         <span>

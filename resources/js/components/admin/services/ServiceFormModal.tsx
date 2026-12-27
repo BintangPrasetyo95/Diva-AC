@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ModalShell } from '@/components/ui/ModalShell';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { useLanguage } from '@/hooks/use-language';
+import { lineErrorKey } from '@/lib/line-error';
 import type { Service,Mobil,Mekanik,Sparepart,User } from '@/types/admin';
 
 interface ServiceFormModalProps {
@@ -25,6 +26,63 @@ type LineItem = {
     qty: number | string;
     price: number | string;
 };
+
+/** The lines of a saved service, as the form edits them. */
+function linesOf(editingService: Service): LineItem[] {
+    const initialLines: LineItem[] = [];
+
+    if (editingService.jasas && editingService.jasas.length > 0) {
+        editingService.jasas.forEach((j: any) => {
+            initialLines.push({
+                type: 'jasa',
+                name: j.nama_jasa,
+                qty: j.jumlah ?? 1,
+                price: Number(j.harga_jasa)
+            });
+        });
+    } else if (editingService.tipe_service) {
+        const parts = editingService.tipe_service.split(',').map(s => s.trim()).filter(Boolean);
+
+        if (parts.length > 0) {
+            initialLines.push({
+                type: 'jasa',
+                name: parts[0],
+                qty: 1,
+                price: Number(editingService.harga_service || 0)
+            });
+
+            for (let i = 1; i < parts.length; i++) {
+                initialLines.push({
+                    type: 'jasa',
+                    name: parts[i],
+                    qty: 1,
+                    price: 0
+                });
+            }
+        } else {
+            initialLines.push({
+                type: 'jasa',
+                name: editingService.tipe_service,
+                qty: 1,
+                price: Number(editingService.harga_service || 0)
+            });
+        }
+    }
+
+    if (editingService.spareparts) {
+        editingService.spareparts.forEach(sp => {
+            initialLines.push({
+                type: 'sparepart',
+                id: sp.id,
+                name: sp.nama_sparepart,
+                qty: sp.pivot?.jumlah || 1,
+                price: Number(sp.pivot?.harga_satuan || sp.harga_sparepart)
+            });
+        });
+    }
+
+    return initialLines;
+}
 
 export function ServiceFormModal({
     isOpen,
@@ -60,67 +118,24 @@ export function ServiceFormModal({
         jasas: [] as any[],
     });
 
+    // Start with the lines of the opened service. This happens before the effects below, so the
+    // new lines are copied into the form after the effect that fills the other fields.
+    const [shown, setShown] = useState<{ isOpen: boolean; service: Service | null }>({ isOpen: false, service: null });
+
+    if (shown.isOpen !== isOpen || shown.service !== editingService) {
+        setShown({ isOpen, service: editingService });
+
+        if (isOpen) {
+            setActiveTab('existing');
+            setLineItems(editingService ? linesOf(editingService) : []);
+        }
+    }
+
     useEffect(() => {
         if (isOpen) {
             clearErrors();
 
             if (editingService) {
-                setActiveTab('existing');
-                
-                const initialLines: LineItem[] = [];
-
-                if (editingService.jasas && editingService.jasas.length > 0) {
-                    editingService.jasas.forEach((j: any) => {
-                        initialLines.push({
-                            type: 'jasa',
-                            name: j.nama_jasa,
-                            qty: j.jumlah ?? 1,
-                            price: Number(j.harga_jasa)
-                        });
-                    });
-                } else if (editingService.tipe_service) {
-                    const parts = editingService.tipe_service.split(',').map(s => s.trim()).filter(Boolean);
-
-                    if (parts.length > 0) {
-                        initialLines.push({
-                            type: 'jasa',
-                            name: parts[0],
-                            qty: 1,
-                            price: Number(editingService.harga_service || 0)
-                        });
-
-                        for (let i = 1; i < parts.length; i++) {
-                            initialLines.push({
-                                type: 'jasa',
-                                name: parts[i],
-                                qty: 1,
-                                price: 0
-                            });
-                        }
-                    } else {
-                        initialLines.push({
-                            type: 'jasa',
-                            name: editingService.tipe_service,
-                            qty: 1,
-                            price: Number(editingService.harga_service || 0)
-                        });
-                    }
-                }
-
-                if (editingService.spareparts) {
-                    editingService.spareparts.forEach(sp => {
-                        initialLines.push({
-                            type: 'sparepart',
-                            id: sp.id,
-                            name: sp.nama_sparepart,
-                            qty: sp.pivot?.jumlah || 1,
-                            price: Number(sp.pivot?.harga_satuan || sp.harga_sparepart)
-                        });
-                    });
-                }
-                
-                setLineItems(initialLines);
-
                 setData({
                     id_mobil: editingService.id_mobil.toString(),
                     id_pelanggan: 'new',
@@ -141,12 +156,12 @@ export function ServiceFormModal({
                     jasas: []
                 });
             } else {
-                setActiveTab('existing');
-                setLineItems([]);
                 reset();
             }
         }
     }, [isOpen, editingService]);
+
+    const lineError = lineErrorKey(errors, 'spareparts');
 
     const handleClose = () => {
         if (isDirty) {
@@ -185,7 +200,7 @@ export function ServiceFormModal({
             spareparts: mappedSpareparts,
             jasas: mappedJasas
         }));
-    }, [lineItems]);
+    }, [lineItems, setData]);
 
     const addJasa = () => {
         setLineItems([...lineItems, { type: 'jasa', name: '', qty: 1, price: '' }]);
@@ -542,6 +557,7 @@ export function ServiceFormModal({
                                                                     <Input
                                                                         type="number"
                                                                         min="1"
+                                                                        max="1000"
                                                                         required
                                                                         value={item.qty}
                                                                         onChange={(e) => updateLineItem(idx, 'qty', e.target.value)}
@@ -568,6 +584,7 @@ export function ServiceFormModal({
                                                                     <Input
                                                                         type="number"
                                                                         min="1"
+                                                                        max="1000"
                                                                         value={item.qty}
                                                                         onChange={(e) => updateLineItem(idx, 'qty', e.target.value)}
                                                                         className="h-7 w-16 text-xs px-2 py-0 rounded-lg border-transparent bg-white dark:bg-[#121212] shadow-sm"
@@ -627,7 +644,7 @@ export function ServiceFormModal({
                             </div>
                             
                             {errors.tipe_service && <div className="mt-2 text-xs text-red-600">{errors.tipe_service}</div>}
-                            {errors.spareparts && <div className="mt-2 text-xs text-red-600">{t('err_part_two_prices', errors.spareparts)}</div>}
+                            {lineError && <div className="mt-2 text-xs text-red-600">{t(lineError)}</div>}
 
                             <div className="mt-8">
                                 <button

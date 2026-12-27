@@ -96,6 +96,7 @@ export default function BookingQueue({ bookings }: Props) {
         }, {
             preserveScroll: true,
             onSuccess: () => toast.success('Booking moved'),
+            onError: () => toast.error(t('booking_err_reschedule')),
         });
     };
 
@@ -103,7 +104,7 @@ export default function BookingQueue({ bookings }: Props) {
         customer_name: '',
         customer_phone: '',
         car_model: '',
-        booking_date: new Date().toISOString().split('T')[0],
+        booking_date: format(new Date(), 'yyyy-MM-dd'),
         booking_time: '09:00',
         service_type: 'inspection',
         notes: '',
@@ -111,7 +112,7 @@ export default function BookingQueue({ bookings }: Props) {
 
     const handleCreateBooking = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/booking', {
+        post('/admin/booking-queue', {
             preserveScroll: true,
             onSuccess: () => {
                 reset();

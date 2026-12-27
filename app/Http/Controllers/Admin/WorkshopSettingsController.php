@@ -66,13 +66,18 @@ class WorkshopSettingsController extends Controller
 
         if ($request->hasFile('logo')) {
             $action = new UploadImageAction;
-            $path = $action->execute($request->file('logo'), 'branding', $settings->logo_path);
+            $path = $action->execute($request->file('logo'), 'branding');
             $validated['logo_path'] = $path;
         }
 
         unset($validated['logo']);
 
+        $oldLogo = $settings->logo_path;
         $settings->update($validated);
+
+        if ($settings->wasChanged('logo_path')) {
+            (new UploadImageAction)->delete($oldLogo);
+        }
 
         return back()->with('status', 'workshop-settings-updated');
     }

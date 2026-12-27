@@ -121,11 +121,11 @@ class PenjualanSparepartController extends Controller
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:50',
-            'address' => 'required|string',
-            'items' => 'required|array|min:1',
-            'items.*.id' => 'required|exists:sparepart,id',
-            'items.*.jumlah' => 'required|integer|min:1',
-            'items.*.harga_satuan' => 'required|numeric|min:0',
+            'address' => 'required|string|max:1000',
+            'items' => 'required|array|min:1|max:'.SyncSparepartsAction::MAX_LINES,
+            'items.*.id' => 'required|integer|exists:sparepart,id',
+            'items.*.jumlah' => 'required|integer|min:1|max:'.SyncSparepartsAction::MAX_QUANTITY,
+            'items.*.harga_satuan' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
         ]);
 
         return DB::transaction(function () use ($validated, $id) {

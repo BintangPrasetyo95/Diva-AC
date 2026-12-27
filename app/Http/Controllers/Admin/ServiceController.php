@@ -16,6 +16,7 @@ use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -90,18 +91,10 @@ class ServiceController extends Controller
             'id_mekanik' => 'required|exists:mekanik,id',
             'tanggal_service' => 'required|date',
             'tipe_service' => 'required|string|max:255',
-            'harga_service' => 'required|numeric|min:0',
+            'harga_service' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
             'status_service' => 'required|in:antri,proses,selesai,batal',
-            'bayar_service' => 'nullable|numeric|min:0',
-            'catatan' => 'nullable|string',
-            'spareparts' => 'nullable|array',
-            'spareparts.*.id' => 'required|exists:sparepart,id',
-            'spareparts.*.jumlah' => 'required|integer|min:1',
-            'spareparts.*.harga_satuan' => 'required|numeric|min:0',
-            'jasas' => 'nullable|array',
-            'jasas.*.nama_jasa' => 'required|string|max:255',
-            'jasas.*.harga_jasa' => 'required|numeric|min:0',
-            'jasas.*.jumlah' => 'nullable|integer|min:1',
+            'bayar_service' => 'nullable|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
+            ...self::lineRules(),
         ]);
 
         return DB::transaction(function () use ($validated) {
@@ -116,30 +109,27 @@ class ServiceController extends Controller
 
     public function storeWithNewCar(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request, 'customer_email');
+
         $validated = $request->validate([
-            'id_pelanggan' => 'required', // Can be 'new' or numeric ID
+            'id_pelanggan' => ['required', Rule::unless($request->input('id_pelanggan') === 'new', [
+                'integer',
+                Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'customer')->whereNull('deleted_at')),
+            ])],
             'customer_name' => 'required_if:id_pelanggan,new|nullable|string|max:255',
-            'customer_email' => 'required_if:id_pelanggan,new|nullable|email|unique:users,email',
+            'customer_email' => 'required_if:id_pelanggan,new|nullable|email|max:255|unique:users,email',
             'customer_phone' => 'nullable|string|max:20',
             'no_polisi' => 'required|string|max:20|unique:mobil,no_polisi',
-            'merk' => 'required|string|max:100',
-            'tipe' => 'required|string|max:100',
-            'warna' => 'nullable|string|max:50',
+            'merk' => 'required|string|max:50',
+            'tipe' => 'required|string|max:50',
+            'warna' => 'nullable|string|max:30',
             'id_mekanik' => 'required|exists:mekanik,id',
             'tanggal_service' => 'required|date',
             'tipe_service' => 'required|string|max:255',
-            'harga_service' => 'required|numeric|min:0',
+            'harga_service' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
             'status_service' => 'required|in:antri,proses,selesai,batal',
-            'bayar_service' => 'nullable|numeric|min:0',
-            'catatan' => 'nullable|string',
-            'spareparts' => 'nullable|array',
-            'spareparts.*.id' => 'required|exists:sparepart,id',
-            'spareparts.*.jumlah' => 'required|integer|min:1',
-            'spareparts.*.harga_satuan' => 'required|numeric|min:0',
-            'jasas' => 'nullable|array',
-            'jasas.*.nama_jasa' => 'required|string|max:255',
-            'jasas.*.harga_jasa' => 'required|numeric|min:0',
-            'jasas.*.jumlah' => 'nullable|integer|min:1',
+            'bayar_service' => 'nullable|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
+            ...self::lineRules(),
         ]);
 
         return DB::transaction(function () use ($validated) {
@@ -214,18 +204,10 @@ class ServiceController extends Controller
             'id_mekanik' => 'required|exists:mekanik,id',
             'tanggal_service' => 'required|date',
             'tipe_service' => 'required|string|max:255',
-            'harga_service' => 'required|numeric|min:0',
+            'harga_service' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
             'status_service' => 'required|in:antri,proses,selesai,batal',
-            'bayar_service' => 'nullable|numeric|min:0',
-            'catatan' => 'nullable|string',
-            'spareparts' => 'nullable|array',
-            'spareparts.*.id' => 'required|exists:sparepart,id',
-            'spareparts.*.jumlah' => 'required|integer|min:1',
-            'spareparts.*.harga_satuan' => 'required|numeric|min:0',
-            'jasas' => 'nullable|array',
-            'jasas.*.nama_jasa' => 'required|string|max:255',
-            'jasas.*.harga_jasa' => 'required|numeric|min:0',
-            'jasas.*.jumlah' => 'nullable|integer|min:1',
+            'bayar_service' => 'nullable|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
+            ...self::lineRules(),
         ]);
 
         return DB::transaction(function () use ($validated, $service) {
@@ -269,6 +251,26 @@ class ServiceController extends Controller
     }
 
     /**
+     * Rules for the note and the part and labour lines. The limits keep every value within its column.
+     *
+     * @return array<string, string>
+     */
+    private static function lineRules(): array
+    {
+        return [
+            'catatan' => 'nullable|string|max:5000',
+            'spareparts' => 'nullable|array|max:'.SyncSparepartsAction::MAX_LINES,
+            'spareparts.*.id' => 'required|integer|exists:sparepart,id',
+            'spareparts.*.jumlah' => 'required|integer|min:1|max:'.SyncSparepartsAction::MAX_QUANTITY,
+            'spareparts.*.harga_satuan' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
+            'jasas' => 'nullable|array|max:'.SyncSparepartsAction::MAX_LINES,
+            'jasas.*.nama_jasa' => 'required|string|max:255',
+            'jasas.*.harga_jasa' => 'required|numeric|min:0|max:2147483647', // an integer column
+            'jasas.*.jumlah' => 'nullable|integer|min:1|max:'.SyncSparepartsAction::MAX_QUANTITY,
+        ];
+    }
+
+    /**
      * Save the part and labour lines, then set the totals from them so an
      * invoice always adds up. Only a service without labour lines uses the
      * submitted harga_service.
@@ -279,6 +281,8 @@ class ServiceController extends Controller
         $totalJasa = (new SyncJasasAction)->execute($service, $validated['jasas'] ?? []);
 
         $hargaService = empty($validated['jasas']) ? $validated['harga_service'] : $totalJasa;
+
+        SyncSparepartsAction::ensureStorable($hargaService + $totalSparepart, 'harga_service');
 
         $service->update([
             'harga_service' => $hargaService,

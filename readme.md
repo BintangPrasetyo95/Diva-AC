@@ -78,6 +78,7 @@ Your application should now be accessible at [http://localhost:8000](http://loca
 - Node.js 22.12+ to build the frontend.
 - The dump tool of your database, for the backups: `pg_dump` (PostgreSQL; the same major version as the server or newer), `mysqldump` (MySQL) or `sqlite3`. If `pg_dump` is not on the PATH, set `DB_DUMP_BINARY_PATH`. On Windows, leaving it out means Laragon's folder; set it to your own, or to nothing (`DB_DUMP_BINARY_PATH=`) to use the PATH.
 - A CA certificate bundle that PHP can find (`curl.cainfo` in `php.ini`), otherwise Google Drive and Turnstile calls fail. Most Linux systems have one already; Windows usually does not.
+- `upload_max_filesize` of at least `5M` and a larger `post_max_size` in `php.ini`, because the landing page services accept images of up to 5 MB. PHP's default is 2 MB.
 - The web root must be the `public/` folder, never the project folder: that would expose `.env`.
 - The web server user needs write access to `storage/` and `bootstrap/cache/`.
 
@@ -91,14 +92,30 @@ Start from `.env.example`, which explains each setting, and change at least thes
 | `APP_DEBUG` | `false` |
 | `APP_KEY` | Created in step 3 on a new install. Never change it later: two-factor secrets are encrypted with it. |
 | `APP_URL` | The exact `https://` address. If the host is wrong, every request returns a 400 error. |
+| `TRUSTED_PROXIES` | Only if visitors reach the app through a proxy: see [below](#behind-a-proxy-or-cloudflare). |
 | `SESSION_SECURE_COOKIE` | `true` |
 | `DB_*` | Your database |
-| `MAIL_*` | A real mail server. The default `log` sends nothing, so password resets and backup alerts would never arrive. |
+| `MAIL_*` | A real mail server. The default `log` sends nothing, so new customers could not verify their email and get into their account, and password resets and backup alerts would never arrive. |
 | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Your own keys. Set the site key **before** building the frontend. |
 | `GOOGLE_DRIVE_*` | Drive credentials. Read the note about `GOOGLE_DRIVE_FOLDER_ID` before touching it. |
 | `BACKUP_ARCHIVE_PASSWORD` | A long random password |
 | `BACKUP_NOTIFICATION_EMAIL` | Who receives backup alerts |
 | `LOG_STACK`, `LOG_LEVEL` | `daily` and `warning` |
+
+#### Behind a proxy or Cloudflare
+
+If a proxy handles HTTPS and passes requests on over plain HTTP, the app does not know that the visitor uses HTTPS. Email verification links then fail with a 403 error. Every visitor also seems to have the proxy's IP address, so login limits hit everyone at once. Set `TRUSTED_PROXIES` to the address the requests come **from**, as this server sees it:
+
+| Setup | `TRUSTED_PROXIES` |
+| --- | --- |
+| No proxy | Empty |
+| nginx, Caddy or a Cloudflare Tunnel (`cloudflared`) on the same server that passes requests on over HTTP | `127.0.0.1` |
+| Load balancer or proxy on another server | Its IP address or range, such as `10.0.0.0/8` |
+| Cloudflare (orange cloud) directly in front of this server | All ranges on [cloudflare.com/ips](https://www.cloudflare.com/ips/), separated by commas. Check them now and then, because they can change. |
+
+- `*` trusts whoever connects. Use it only if the firewall lets nobody but the proxy reach this server; otherwise anyone can fake their IP address.
+- The proxy must send `X-Forwarded-For` and `X-Forwarded-Proto` (Cloudflare does), and pass on the original `Host`. The app ignores `X-Forwarded-Host` and `X-Forwarded-Prefix` on purpose, because they could be used to put another site's address in links.
+- With several proxies in a row, list all of them.
 
 ### 3. Install or update
 
@@ -117,6 +134,7 @@ php artisan config:cache
 php artisan route:cache
 ```
 
+- `npm run build` reads the table structure of the database in `.env`. It changes nothing there, and it also works if the database is empty or cannot be reached.
 - `npm ci` must include the dev packages, because the build uses them. Do not set `NODE_ENV=production` for it.
 - Back up the database before migrating an existing install.
 - After any change to `.env`, run `php artisan config:cache` again. After changing a `VITE_` setting, also run `npm run build`.
@@ -125,6 +143,9 @@ php artisan route:cache
 
 - **New install:** `php artisan admin:create` asks for the details of the first admin.
 - **Existing install:** `php artisan accounts:reset-default-passwords` lists accounts that still have a default password and changes nothing. Run it again with `--apply` to reset the customers on the list. Staff accounts are only listed; change those yourself.
+- **Existing install, once:** `php artisan orders:fix-unpaid` lists part orders that were verified before the app recorded their payment, so they are missing from the income page. It changes nothing. Check the list, then run it again with `--apply` to mark them as fully paid, or give only the right ids: `php artisan orders:fix-unpaid 12 15 --apply`. It also lists completed services with 0 paid. Those are never changed; check them against the receipts.
+
+Customers must verify their email before they can open their account. This includes customers who signed up before this rule: they see a page with a button that sends the link. Setting a new password through "forgot password" also counts as verifying. Staff accounts (`admin`, `mekanik`) are exempt.
 
 ### 5. Scheduler and queue
 
@@ -165,6 +186,12 @@ After deploying, run `php artisan backup:run` and `php artisan backup:monitor` o
    ```
    PostgreSQL errors about a missing role are harmless here; other errors are not.
 4. Check that recent services and customers are there, then delete the test database and the extracted files.
+
+## ✅ Checks
+
+GitHub runs these on every pull request and every push to `main` (`.github/workflows/ci.yml`): the tests on SQLite, MySQL and PostgreSQL, Pint, the type check, ESLint, Prettier, the build, and the audits of the PHP and npm packages.
+
+To run them yourself: `php artisan test`, `vendor/bin/pint --test`, `npm run types:check`, `npm run lint:check`, `npm run format:check`, `npm run build`, `composer audit` and `npm audit`. The tests need a finished build. On your own computer they always use a temporary SQLite database.
 
 ## 🛠️ Tech Stack
 

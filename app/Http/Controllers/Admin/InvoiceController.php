@@ -15,6 +15,9 @@ class InvoiceController extends Controller
         $type = $request->query('type');
         $id = $request->query('id');
 
+        // PostgreSQL refuses to compare an id column with anything but a number.
+        abort_unless(is_string($id) && preg_match('/^[0-9]{1,18}$/D', $id), 404);
+
         if ($type === 'service') {
             $data = Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas'])->findOrFail($id);
 

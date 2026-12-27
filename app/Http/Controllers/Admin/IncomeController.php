@@ -41,7 +41,8 @@ class IncomeController extends Controller
             ]);
 
         // ── Sparepart sales income (bayar) ───────────────────────────────
-        $spareRows = PenjualanSparepart::whereBetween('tanggal_penjualan', [$monthStart, $monthEnd])
+        $spareRows = PenjualanSparepart::with('user')
+            ->whereBetween('tanggal_penjualan', [$monthStart, $monthEnd])
             ->whereNotNull('bayar')
             ->where('bayar', '>', 0)
             ->orderByDesc('tanggal_penjualan')
@@ -50,7 +51,7 @@ class IncomeController extends Controller
                 'id' => $p->id,
                 'date' => $p->tanggal_penjualan,
                 'label' => 'Penjualan Sparepart',
-                'customer' => optional($p->user)->name ?? '-',
+                'customer' => $p->customer_name ?: ($p->user->name ?? '-'),
                 'amount' => (float) $p->bayar,
                 'type' => 'sparepart',
             ]);

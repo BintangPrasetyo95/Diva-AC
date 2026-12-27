@@ -77,6 +77,24 @@ class AdminReportsTest extends TestCase
             );
     }
 
+    public function test_income_shows_who_placed_a_public_order(): void
+    {
+        $sale = fn (string $date, array $attrs) => $this->sale($date, 25)->update($attrs);
+        $sale('2025-03-10', ['id_user' => null, 'customer_name' => 'Budi']);
+        $sale('2025-03-09', ['customer_name' => 'Siti']);
+        $sale('2025-03-08', []);
+        $sale('2025-03-07', ['id_user' => null]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.income', ['year' => 2025, 'month' => 3]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transactions.0.customer', 'Budi')
+                ->where('transactions.1.customer', 'Siti')
+                ->where('transactions.2.customer', $this->admin->name)
+                ->where('transactions.3.customer', '-')
+            );
+    }
+
     public function test_dashboard_revenue_uses_current_and_previous_month_ranges(): void
     {
         $this->travelTo(now()->setDate(2025, 3, 31)->setTime(12, 0));

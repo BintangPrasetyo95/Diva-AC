@@ -502,7 +502,12 @@ e.preventDefault();
         patch('/admin/landing-services', {
             onSuccess: () =>
                 toast.success(t('dash_services_settings') + ' updated'),
-            onError: () => toast.error('Failed to update services'),
+            onError: (errors) =>
+                toast.error(
+                    Object.keys(errors).some((key) => key.endsWith('image_file'))
+                        ? t('dash_err_image_file')
+                        : 'Failed to update services',
+                ),
         });
     };
 

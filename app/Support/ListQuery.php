@@ -55,10 +55,11 @@ final class ListQuery
         }
 
         $like = self::likePattern($term);
+        $driver = $query->getConnection()->getDriverName();
 
-        return $query->where(function (Builder $group) use ($columns, $like, $extra) {
+        return $query->where(function (Builder $group) use ($columns, $like, $driver, $extra) {
             foreach ($columns as $column) {
-                $group->orWhereRaw($column === 'id' ? self::castLike('id') : self::lowerLike($column), [$like]);
+                $group->orWhereRaw($column === 'id' ? self::castLike('id', $driver) : self::lowerLike($column), [$like]);
             }
 
             if ($extra) {
@@ -82,9 +83,12 @@ final class ListQuery
         return "LOWER({$column}) LIKE ? ESCAPE '".self::LIKE_ESCAPE."'";
     }
 
-    private static function castLike(string $column): string
+    private static function castLike(string $column, string $driver): string
     {
-        return "CAST({$column} AS VARCHAR(20)) LIKE ? ESCAPE '".self::LIKE_ESCAPE."'";
+        // MySQL cannot cast to VARCHAR, and PostgreSQL pads CHAR(20) with spaces.
+        $type = in_array($driver, ['mysql', 'mariadb'], true) ? 'CHAR(20)' : 'VARCHAR(20)';
+
+        return "CAST({$column} AS {$type}) LIKE ? ESCAPE '".self::LIKE_ESCAPE."'";
     }
 
     /** A query-string value as a string; arrays (`?sort[]=a`) and missing values become ''. */

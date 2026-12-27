@@ -1,5 +1,6 @@
 import { Head,Link,usePage,useForm } from '@inertiajs/react';
 import { Turnstile } from '@marsidev/react-turnstile';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import { LazyMotion,domAnimation,m,AnimatePresence } from 'framer-motion';
 import {
 ArrowLeft,
@@ -13,7 +14,7 @@ Menu,
 Loader2,
 CheckCircle2
 } from 'lucide-react';
-import React,{ useState } from 'react';
+import React,{ useRef, useState } from 'react';
 import { toast } from 'sonner';
 import AppLogo from '@/components/app-logo';
 import AppearanceToggleTab from '@/components/appearance-tabs';
@@ -27,6 +28,7 @@ export default function Booking() {
     const { auth } = usePage().props;
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDesktopMenuOpen, setIsDesktopMenuOpen] = useState(false);
+    const turnstileRef = useRef<TurnstileInstance>(null);
     
     const { data, setData, post, processing, errors, reset } = useForm({
         customer_name: '',
@@ -45,6 +47,11 @@ export default function Booking() {
             onSuccess: () => {
                 reset();
                 toast.success(t('booking_success') || 'Booking submitted successfully!');
+            },
+            // A token works once, so get a new one for the next attempt.
+            onFinish: () => {
+                turnstileRef.current?.reset();
+                setData('cf-turnstile-response', '');
             },
         });
     };
@@ -394,6 +401,7 @@ export default function Booking() {
                                 </label>
                                 <textarea
                                     rows={4}
+                                    maxLength={1000}
                                     value={data.notes}
                                     onChange={(e) => setData('notes', e.target.value)}
                                     className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-3 text-[#1b1b18] placeholder:text-[#1b1b18]/30 focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white dark:placeholder:text-white/30"
@@ -406,7 +414,7 @@ export default function Booking() {
                             </div>
 
                             <div className="space-y-2">
-                                <Turnstile siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={(token) => setData('cf-turnstile-response', token)} />
+                                <Turnstile ref={turnstileRef} siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={(token) => setData('cf-turnstile-response', token)} />
                                 {errors['cf-turnstile-response'] && <p className="text-xs text-red-600">{errors['cf-turnstile-response']}</p>}
                             </div>
 
