@@ -28,7 +28,7 @@ try {
     $client->refreshToken(env('GOOGLE_DRIVE_REFRESH_TOKEN'));
 
     $httpClient = new GuzzleHttp\Client([
-        'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4],
+        'force_ip_resolve' => 'v4',
     ]);
     $client->setHttpClient($httpClient);
 

@@ -60,12 +60,14 @@ class AppServiceProvider extends ServiceProvider
     /**
      * HTTP client for Google Drive. Certificates are verified (Guzzle's default); if that fails,
      * point curl.cainfo in php.ini at a CA bundle instead of turning verification off.
+     * Tests pass a handler to stay off the network.
      */
-    public static function googleHttpClient(): HttpClient
+    public static function googleHttpClient(?callable $handler = null): HttpClient
     {
         return new HttpClient([
             // Force IPv4 to prevent hanging on Windows/certain networks
-            'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4],
+            'force_ip_resolve' => 'v4',
+            'handler' => $handler,
         ]);
     }
 
