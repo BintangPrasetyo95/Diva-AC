@@ -169,7 +169,7 @@ Bars are plain elements, no chart library: `IncomeBars.tsx` (income page and das
 </ListPage>
 ```
 
-`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`. A list that is complete on the page, such as the transactions of one month, filters and sorts in the browser and can leave the search out.
+`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`. A list that is complete on the page, such as the transactions of one month, searches, filters and sorts in the browser with `matchesSearch` (`lib/utils.ts`). Both kinds of search look for every word separately, so "budi avanza" finds Budi's Avanza. For a date range, add `ListQuery::dates` to the filters and `ListQuery::between` to the query, and pass `dates` and `reset` of `useListQuery` to `ListTools`. Without `sort` there is no sort field. With `dates`, phones show only the search and a button that opens the rest.
 
 ```tsx
 <DataList

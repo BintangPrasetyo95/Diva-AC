@@ -2,11 +2,14 @@ import { Head, Link } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
 import { m, LazyMotion, domAnimation } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import React from 'react';
 import { Field } from '@/components/admin/ui/Field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/hooks/use-language';
+import { rescueFocus } from '@/lib/save-guard';
+import { cn } from '@/lib/utils';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -178,19 +181,26 @@ interface Choice {
 }
 
 interface ListToolsProps {
-    /** Leave the three search props out for a short list without search. */
-    search?: string;
-    onSearch?: (value: string) => void;
+    search: string;
+    onSearch: (value: string) => void;
     /** Says what can be searched: "Cari nama atau kategori". */
-    searchLabel?: string;
+    searchLabel: string;
     /** The first option is "All". */
     filter?: Choice;
-    sort: {
+    /** Date range, both days included. */
+    dates?: {
+        from: string;
+        to: string;
+        onChange: (side: 'from' | 'to', value: string) => void;
+    };
+    sort?: {
         config: { key: string; direction: 'asc' | 'desc' };
         onChange: (config: { key: string; direction: 'asc' | 'desc' }) => void;
         /** "column:direction". Cards have no headings: list every sort of the table. */
         options: Choice['options'];
     };
+    /** Clears search, filter and dates; the button shows only when one is in use. */
+    onReset?: () => void;
 }
 
 /** Search, filter and sort above a list. */
@@ -199,19 +209,28 @@ export function ListTools({
     onSearch,
     searchLabel,
     filter,
+    dates,
     sort,
+    onReset,
 }: ListToolsProps) {
     const { t } = useLanguage();
+    // Five fields would push the list off a phone: there, only the search is always open.
+    const [isOpen, setIsOpen] = React.useState(false);
+    const folded = dates && !isOpen ? '@max-2xl:hidden' : undefined;
+    const isInUse =
+        search !== '' ||
+        (filter && filter.value !== 'All') ||
+        Boolean(dates?.from || dates?.to);
 
     return (
-        <div
-            className={`grid gap-3 @2xl:grid-cols-2 @2xl:gap-x-4 ${!onSearch ? '@min-[340px]:grid-cols-2' : filter ? '@min-[340px]:grid-cols-2 @min-[62.5rem]:grid-cols-[1fr_16rem_18rem]' : '@min-[62.5rem]:grid-cols-[1fr_18rem]'}`}
-        >
-            {onSearch && (
+        <div className="flex flex-col gap-3">
+            <div
+                className={`grid gap-3 @2xl:grid-cols-2 @2xl:gap-x-4 ${filter && sort ? '@min-[340px]:grid-cols-2 @min-[62.5rem]:grid-cols-[1fr_16rem_18rem]' : '@min-[62.5rem]:grid-cols-[1fr_18rem]'}`}
+            >
                 <Field
-                    label={searchLabel ?? ''}
+                    label={searchLabel}
                     className={
-                        filter
+                        filter && sort
                             ? '@min-[340px]:col-span-2 @min-[62.5rem]:col-span-1'
                             : undefined
                     }
@@ -226,32 +245,96 @@ export function ListTools({
                         />
                     )}
                 </Field>
+                {dates && (
+                    <Button
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        aria-expanded={isOpen}
+                        className="@min-[340px]:col-span-2 @2xl:hidden"
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <SlidersHorizontal aria-hidden="true" />
+                        {t(isOpen ? 'ui_filters_close' : 'ui_filters_open')}
+                    </Button>
+                )}
+                {filter && (
+                    <ChoiceField
+                        label={t('ui_show')}
+                        className={folded}
+                        {...filter}
+                    />
+                )}
+                {sort && (
+                    <ChoiceField
+                        label={t('dash_sort')}
+                        className={folded}
+                        value={`${sort.config.key}:${sort.config.direction}`}
+                        onChange={(value) => {
+                            const [key, direction] = value.split(':');
+                            sort.onChange({
+                                key,
+                                direction: direction as 'asc' | 'desc',
+                            });
+                        }}
+                        options={sort.options}
+                    />
+                )}
+            </div>
+            {(dates || (onReset && isInUse)) && (
+                <div className="flex flex-wrap items-end gap-3 @2xl:gap-x-4">
+                    {dates &&
+                        (['from', 'to'] as const).map((side) => (
+                            <Field
+                                key={side}
+                                label={t(`ui_date_${side}`)}
+                                className={cn(
+                                    'min-w-36 flex-1 @2xl:max-w-56',
+                                    folded,
+                                )}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        type="date"
+                                        value={dates[side]}
+                                        onChange={(e) =>
+                                            dates.onChange(side, e.target.value)
+                                        }
+                                    />
+                                )}
+                            </Field>
+                        ))}
+                    {onReset && isInUse && (
+                        <Button
+                            type="button"
+                            variant="quiet"
+                            size="touch"
+                            className="max-sm:w-full"
+                            onClick={() => {
+                                onReset();
+                                rescueFocus(); // the button disappears
+                            }}
+                        >
+                            <X aria-hidden="true" />
+                            {t('ui_reset_filters')}
+                        </Button>
+                    )}
+                </div>
             )}
-            {filter && <ChoiceField label={t('ui_show')} {...filter} />}
-            <ChoiceField
-                label={t('dash_sort')}
-                value={`${sort.config.key}:${sort.config.direction}`}
-                onChange={(value) => {
-                    const [key, direction] = value.split(':');
-                    sort.onChange({
-                        key,
-                        direction: direction as 'asc' | 'desc',
-                    });
-                }}
-                options={sort.options}
-            />
         </div>
     );
 }
 
 function ChoiceField({
     label,
+    className,
     value,
     onChange,
     options,
-}: Choice & { label: string }) {
+}: Choice & { label: string; className?: string }) {
     return (
-        <Field label={label}>
+        <Field label={label} className={className}>
             {(control) => (
                 <select
                     {...control}

@@ -21,14 +21,14 @@ import { DayStrip } from '@/components/admin/bookings/DayStrip';
 import { confirmAction } from '@/components/admin/ui/confirm-action';
 import { RowActions } from '@/components/admin/ui/DataList';
 import type { RowAction } from '@/components/admin/ui/DataList';
-import { ListPage } from '@/components/admin/ui/ListPage';
+import { ListPage, ListTools } from '@/components/admin/ui/ListPage';
 import { Facts } from '@/components/admin/ui/Panel';
 import { StatusBadge } from '@/components/admin/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
 import { useIsSaving } from '@/hooks/use-save-guard';
 import { rescueFocus } from '@/lib/save-guard';
-import { fill, formatDate } from '@/lib/utils';
+import { fill, formatDate, matchesSearch } from '@/lib/utils';
 
 interface Booking {
     id: number;
@@ -80,28 +80,53 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
     /** Dates whose bookings are folded away. */
     const [closed, setClosed] = useState<string[]>([]);
 
+    const [search, setSearch] = useState('');
+    const [status, setStatusFilter] = useState('All');
+    /** Shows the matches of every day instead of the 7 days. */
+    const isSearching = search.trim() !== '' || status !== 'All';
+
+    const jobOf = ({ service_type: type }: Booking) =>
+        t(`service_opt_${type}`, type);
+
+    const found = bookings.filter(
+        (booking) =>
+            (status === 'All' || booking.status === status) &&
+            matchesSearch(search, [
+                booking.customer_name,
+                booking.customer_phone,
+                booking.car_model,
+                jobOf(booking),
+                booking.notes,
+            ]),
+    );
+
     const showFrom = (offset: number) => {
         setStart(offset);
         setChosen(offset);
     };
 
+    const first = isSearching ? 0 : start;
     const days = Array.from(
-        { length: Math.min(7, LAST_DAY - start + 1) },
+        {
+            length: isSearching
+                ? LAST_DAY + 1
+                : Math.min(7, LAST_DAY - start + 1),
+        },
         (_, index) => {
-            const date = dayOf(start + index);
-            const ofDay = bookings
+            const date = dayOf(first + index);
+            const ofDay = found
                 .filter((booking) => booking.booking_date === date)
                 .sort((a, b) => a.queue_order - b.queue_order);
 
             return {
-                offset: start + index,
+                offset: first + index,
                 date,
                 bookings: ofDay,
                 count: ofDay.filter(({ status }) => status !== 'cancelled')
                     .length,
             };
         },
-    );
+    ).filter((day) => !isSearching || day.bookings.length > 0);
 
     const datesWithBookings = days
         .filter((day) => day.bookings.length > 0)
@@ -122,8 +147,8 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
         language === 'id' ? 'id-ID' : 'en-GB',
         { day: 'numeric', month: 'long', year: 'numeric' },
     ).formatRange(
-        new Date(`${days[0].date}T00:00`),
-        new Date(`${days[days.length - 1].date}T00:00`),
+        new Date(`${dayOf(start)}T00:00`),
+        new Date(`${dayOf(Math.min(start + 6, LAST_DAY))}T00:00`),
     );
 
     /** Date as text; T00:00 makes it a local date. */
@@ -280,58 +305,93 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
                     onClick: () => setIsCreateOpen(true),
                 }}
             >
-                <div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center @4xl:justify-between">
-                    <div aria-live="polite">
-                        <h2 className="text-xl font-bold">{range}</h2>
-                        <p className="text-ink-soft">
-                            {t(`bkg_range_${start}`)}
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 max-sm:*:px-3 sm:flex">
-                        <Button
-                            type="button"
-                            variant="quiet"
-                            size="touch"
-                            disabled={start === 0}
-                            onClick={() => showFrom(start - 7)}
-                        >
-                            <ChevronLeft aria-hidden="true" />
-                            {t('bkg_previous')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="quiet"
-                            size="touch"
-                            className="max-sm:order-last max-sm:col-span-2"
-                            onClick={() => showFrom(0)}
-                        >
-                            {t('bkg_go_today')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="quiet"
-                            size="touch"
-                            disabled={start + 7 > LAST_DAY}
-                            onClick={() => showFrom(start + 7)}
-                        >
-                            {t(
-                                start + 7 === LAST_DAY
-                                    ? 'bkg_next_last'
-                                    : 'bkg_next',
-                            )}
-                            <ChevronRight aria-hidden="true" />
-                        </Button>
-                    </div>
-                </div>
-
-                <DayStrip
-                    days={days}
-                    chosen={chosen}
-                    onChoose={choose}
-                    describe={({ date, count }) =>
-                        `${written(date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${countOf(count)}`
-                    }
+                <ListTools
+                    search={search}
+                    onSearch={setSearch}
+                    searchLabel={t('bkg_search')}
+                    filter={{
+                        value: status,
+                        onChange: setStatusFilter,
+                        options: [
+                            ['All', t('dash_filter_all')],
+                            ...(Object.keys(TONES) as Booking['status'][]).map(
+                                (option): [string, string] => [
+                                    option,
+                                    t(`bkg_status_${option}`),
+                                ],
+                            ),
+                        ],
+                    }}
+                    onReset={() => {
+                        setSearch('');
+                        setStatusFilter('All');
+                    }}
                 />
+
+                {isSearching && (
+                    <p aria-live="polite" className="text-lg font-bold">
+                        {found.length === 0
+                            ? t('bkg_not_found')
+                            : fill(t('bkg_found'), { count: found.length })}
+                    </p>
+                )}
+
+                {!isSearching && (
+                    <>
+                        <div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center @4xl:justify-between">
+                            <div aria-live="polite">
+                                <h2 className="text-xl font-bold">{range}</h2>
+                                <p className="text-ink-soft">
+                                    {t(`bkg_range_${start}`)}
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 max-sm:*:px-3 sm:flex">
+                                <Button
+                                    type="button"
+                                    variant="quiet"
+                                    size="touch"
+                                    disabled={start === 0}
+                                    onClick={() => showFrom(start - 7)}
+                                >
+                                    <ChevronLeft aria-hidden="true" />
+                                    {t('bkg_previous')}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="quiet"
+                                    size="touch"
+                                    className="max-sm:order-last max-sm:col-span-2"
+                                    onClick={() => showFrom(0)}
+                                >
+                                    {t('bkg_go_today')}
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="quiet"
+                                    size="touch"
+                                    disabled={start + 7 > LAST_DAY}
+                                    onClick={() => showFrom(start + 7)}
+                                >
+                                    {t(
+                                        start + 7 === LAST_DAY
+                                            ? 'bkg_next_last'
+                                            : 'bkg_next',
+                                    )}
+                                    <ChevronRight aria-hidden="true" />
+                                </Button>
+                            </div>
+                        </div>
+
+                        <DayStrip
+                            days={days}
+                            chosen={chosen}
+                            onChoose={choose}
+                            describe={({ date, count }) =>
+                                `${written(date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${countOf(count)}`
+                            }
+                        />
+                    </>
+                )}
 
                 {datesWithBookings.length > 0 && (
                     <Button
@@ -356,7 +416,7 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
                     <section
                         key={date}
                         id={`day-${offset}`}
-                        className={`flex scroll-mt-4 flex-col gap-3 border-t-2 border-line pt-3 @4xl:flex ${offset === chosen ? '' : 'hidden'}`}
+                        className={`flex scroll-mt-4 flex-col gap-3 border-t-2 border-line pt-3 @4xl:flex ${isSearching || offset === chosen ? '' : 'hidden'}`}
                     >
                         <h2 className="text-lg font-bold">
                             <DayHeading
@@ -380,8 +440,11 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
                                     </StatusBadge>
                                 )}
                                 <span className="text-base font-normal text-ink-soft">
-                                    {countOf(count)}
-                                    {ofDay.length > count &&
+                                    {countOf(
+                                        isSearching ? ofDay.length : count,
+                                    )}
+                                    {!isSearching &&
+                                        ofDay.length > count &&
                                         `, ${fill(t('bkg_count_cancelled'), { count: ofDay.length - count })}`}
                                 </span>
                             </DayHeading>
@@ -423,13 +486,7 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
                                                     t('dash_col_car'),
                                                     booking.car_model,
                                                 ],
-                                                [
-                                                    t('svc_job'),
-                                                    t(
-                                                        `service_opt_${booking.service_type}`,
-                                                        booking.service_type,
-                                                    ),
-                                                ],
+                                                [t('svc_job'), jobOf(booking)],
                                                 [
                                                     t('bkg_phone'),
                                                     booking.customer_phone,

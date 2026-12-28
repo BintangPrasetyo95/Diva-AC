@@ -7,7 +7,7 @@ import { OrderViewModal } from '@/components/admin/spareparts/OrderViewModal';
 import { confirmAction } from '@/components/admin/ui/confirm-action';
 import { DataList } from '@/components/admin/ui/DataList';
 import type { Column, RowAction } from '@/components/admin/ui/DataList';
-import { ListPage } from '@/components/admin/ui/ListPage';
+import { ListPage, ListTools } from '@/components/admin/ui/ListPage';
 import { StatusBadge } from '@/components/admin/ui/StatusBadge';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useLanguage } from '@/hooks/use-language';
@@ -54,24 +54,43 @@ const toInvoiceData = (order: Order) => ({
 
 interface Props {
     orders: Paginated<Order>;
+    filters: ListFilters;
     spareparts: Sparepart[];
 }
 
-// No search/filter/sort on this page: the hook is used only for page changes.
-const LIST_FILTERS: ListFilters = {
-    search: '',
-    sort: '',
-    dir: 'desc',
-    filter: '',
-};
-const LIST_ONLY = ['orders'];
-const LIST_DEFAULTS = { sort: '', dir: 'desc' } as const;
+const LIST_ONLY = ['orders', 'filters'];
+const LIST_DEFAULTS = { sort: 'date', dir: 'desc' } as const;
 
-export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
+/** Values of the sort menu, "column:direction"; the labels are sort_*. */
+const SORTS = [
+    'date:desc',
+    'date:asc',
+    'customer:asc',
+    'customer:desc',
+    'total:desc',
+    'total:asc',
+];
+
+export default function SparepartSellPage({
+    orders,
+    filters,
+    spareparts = [],
+}: Props) {
     const { t, language } = useLanguage();
-    const { goToPage } = useListQuery({
+    const {
+        search,
+        setSearch,
+        sortConfig,
+        setSortConfig,
+        toggleSort,
+        filter,
+        setFilter,
+        dates,
+        reset,
+        goToPage,
+    } = useListQuery({
         path: '/admin/spareparts/sell',
-        filters: LIST_FILTERS,
+        filters,
         only: LIST_ONLY,
         defaults: LIST_DEFAULTS,
     });
@@ -132,6 +151,7 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
         {
             key: 'customer',
             header: t('sell_col_customer'),
+            sortKey: 'customer',
             isTitle: true,
             cell: (order) => (
                 <>
@@ -173,6 +193,7 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
         {
             key: 'total',
             header: t('sell_col_total'),
+            sortKey: 'total',
             nowrap: true,
             cell: (order) => (
                 <span className="font-semibold">
@@ -247,8 +268,34 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
     return (
         <>
             <ListPage title={t('sell_title')} description={t('sell_desc')}>
+                <ListTools
+                    search={search}
+                    onSearch={setSearch}
+                    searchLabel={t('sell_search')}
+                    filter={{
+                        value: filter || 'All',
+                        onChange: setFilter,
+                        options: [
+                            ['All', t('dash_filter_all')],
+                            ['pending', t('sell_status_pending')],
+                            ['selesai', t('sell_status_selesai')],
+                            ['batal', t('svc_status_batal')],
+                        ],
+                    }}
+                    dates={dates}
+                    onReset={reset}
+                    sort={{
+                        config: sortConfig,
+                        onChange: setSortConfig,
+                        options: SORTS.map((value) => [
+                            value,
+                            t(`sort_${value.replace(':', '_')}`),
+                        ]),
+                    }}
+                />
                 <DataList
                     rows={orders.data}
+                    sort={{ ...sortConfig, onToggle: toggleSort }}
                     columns={columns}
                     actions={actions}
                     tableFrom="xl"
@@ -258,7 +305,14 @@ export default function SparepartSellPage({ orders, spareparts = [] }: Props) {
                             name: filled(order.customer_name),
                         })
                     }
-                    empty={t('sell_empty')}
+                    empty={t(
+                        filters.search ||
+                            filters.filter ||
+                            filters.from ||
+                            filters.to
+                            ? 'sell_not_found'
+                            : 'sell_empty',
+                    )}
                     footer={
                         <PaginationBar
                             paginator={orders}

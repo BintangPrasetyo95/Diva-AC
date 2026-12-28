@@ -14,7 +14,7 @@ import { Field } from '@/components/admin/ui/Field';
 import { ListPage, ListTools } from '@/components/admin/ui/ListPage';
 import { Panel } from '@/components/admin/ui/Panel';
 import { useLanguage } from '@/hooks/use-language';
-import { fill, formatDate, formatRupiah } from '@/lib/utils';
+import { fill, formatDate, formatRupiah, matchesSearch } from '@/lib/utils';
 
 interface Transaction {
     /** Services and sales are numbered separately: not unique without the type. */
@@ -61,6 +61,7 @@ export default function IncomePage({
         year: number;
         month: number;
     } | null>(null);
+    const [search, setSearch] = React.useState('');
     const [type, setType] = React.useState('All');
     const [sort, setSort] = React.useState<{
         key: string;
@@ -98,9 +99,21 @@ export default function IncomePage({
             ? ((grandTotal - previousTotal) / previousTotal) * 100
             : null;
 
+    const labelOf = (transaction: Transaction) =>
+        transaction.type === 'service'
+            ? transaction.label
+            : t('income_part_sale');
+
     const direction = sort.direction === 'asc' ? 1 : -1;
     const shown = transactions
-        .filter((transaction) => type === 'All' || transaction.type === type)
+        .filter(
+            (transaction) =>
+                (type === 'All' || transaction.type === type) &&
+                matchesSearch(search, [
+                    labelOf(transaction),
+                    transaction.customer,
+                ]),
+        )
         .sort(
             (a, b) =>
                 direction * compare[sort.key as keyof typeof compare](a, b),
@@ -110,10 +123,7 @@ export default function IncomePage({
     const rows = shown.map((transaction) => ({
         ...transaction,
         id: `${transaction.type}-${transaction.id}`,
-        label:
-            transaction.type === 'service'
-                ? transaction.label
-                : t('income_part_sale'),
+        label: labelOf(transaction),
     }));
 
     const columns: Column<(typeof rows)[number]>[] = [
@@ -240,6 +250,13 @@ export default function IncomePage({
             >
                 {transactions.length > 0 && (
                     <ListTools
+                        search={search}
+                        onSearch={setSearch}
+                        searchLabel={t('income_search')}
+                        onReset={() => {
+                            setSearch('');
+                            setType('All');
+                        }}
                         filter={{
                             value: type,
                             onChange: setType,
@@ -288,9 +305,11 @@ export default function IncomePage({
                         rows.length > 0 && (
                             <p className="flex flex-wrap justify-between gap-x-4 border-t border-line px-4 py-4 text-lg font-bold">
                                 <span>
-                                    {t('income_col_total')}
-                                    {type !== 'All' &&
-                                        ` ${t(`category_${type}`)}`}
+                                    {t(
+                                        shown.length < transactions.length
+                                            ? 'income_shown_total'
+                                            : 'income_col_total',
+                                    )}
                                 </span>
                                 <span>{formatRupiah(shownTotal)}</span>
                             </p>

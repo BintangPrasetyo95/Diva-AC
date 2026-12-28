@@ -1473,6 +1473,11 @@ export const translations: Translations = {
         en: 'No stock changes have been recorded for this part yet.',
     },
     // Admin lists
+    ui_date_from: { id: 'Dari tanggal', en: 'From date' },
+    ui_date_to: { id: 'Sampai tanggal', en: 'To date' },
+    ui_filters_open: { id: 'Filter dan urutkan', en: 'Filter and sort' },
+    ui_filters_close: { id: 'Tutup filter', en: 'Hide filters' },
+    ui_reset_filters: { id: 'Hapus pencarian', en: 'Clear search' },
     ui_show: { id: 'Tampilkan', en: 'Show' },
     ui_detail: { id: 'Detail', en: 'Details' },
     ui_not_filled: { id: 'Belum diisi', en: 'Not filled in' },
@@ -1561,8 +1566,8 @@ export const translations: Translations = {
         en: 'Mechanic account deleted',
     },
     svc_search: {
-        id: 'Cari nama atau nomor polisi',
-        en: 'Search by name or license plate',
+        id: 'Cari nama, telepon, nomor polisi, mobil, mekanik, atau pekerjaan',
+        en: 'Search by name, phone, license plate, car, mechanic or job',
     },
     svc_empty: {
         id: 'Belum ada servis. Tekan "Servis Baru" untuk mulai.',
@@ -1682,6 +1687,14 @@ export const translations: Translations = {
     sell_no_items: {
         id: 'Barangnya sudah dihapus dari stok',
         en: 'The parts have been deleted from the stock',
+    },
+    sell_search: {
+        id: 'Cari nama, telepon, alamat, nomor pesanan, atau suku cadang',
+        en: 'Search by name, phone, address, order number or part',
+    },
+    sell_not_found: {
+        id: 'Tidak ada pesanan yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching orders. Change the search or the filter.',
     },
     sell_empty: {
         id: 'Belum ada pesanan suku cadang.',
@@ -2323,9 +2336,14 @@ export const translations: Translations = {
         en: '{percent}% lower than {month}',
     },
     income_same: { id: 'Sama dengan {month}', en: 'Same as {month}' },
+    income_search: {
+        id: 'Cari pelanggan atau keterangan',
+        en: 'Search by customer or description',
+    },
+    income_shown_total: { id: 'Total yang tampil', en: 'Total shown' },
     income_empty_filter: {
-        id: 'Tidak ada transaksi jenis ini di bulan ini.',
-        en: 'No transactions of this kind this month.',
+        id: 'Tidak ada transaksi yang cocok di bulan ini. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching transactions this month. Change the search or the filter.',
     },
     income_part_sale: { id: 'Penjualan suku cadang', en: 'Parts sale' },
 
@@ -2350,6 +2368,18 @@ export const translations: Translations = {
     },
     bkg_open_all: { id: 'Buka semua hari', en: 'Open all days' },
     bkg_close_all: { id: 'Tutup semua hari', en: 'Close all days' },
+    bkg_search: {
+        id: 'Cari nama, telepon, mobil, atau pekerjaan',
+        en: 'Search by name, phone, car or job',
+    },
+    bkg_found: {
+        id: '{count} cocok, dari hari ini sampai 14 hari ke depan',
+        en: '{count} found, from today to 14 days ahead',
+    },
+    bkg_not_found: {
+        id: 'Tidak ada booking yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching bookings. Change the search or the filter.',
+    },
     bkg_choose_day: { id: 'Pilih hari', en: 'Choose a day' },
     bkg_none: { id: 'Belum ada booking', en: 'No bookings' },
     bkg_count_one: { id: '{count} booking', en: '{count} booking' },

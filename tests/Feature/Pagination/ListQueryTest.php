@@ -43,6 +43,24 @@ class ListQueryTest extends TestCase
         $this->assertTrue($byId->contains('id', $a->id));
     }
 
+    public function test_search_needs_every_word_but_in_any_column(): void
+    {
+        $this->makeSparepart('Compressor Avanza', 1, ['tipe_sparepart' => 'Denso']);
+        $this->makeSparepart('Compressor Innova', 1, ['tipe_sparepart' => 'Sanden']);
+
+        $search = fn (string $term) => ListQuery::search(Sparepart::query(), ['nama_sparepart', 'tipe_sparepart'], $term)->count();
+
+        $this->assertSame(1, $search('denso  compressor'));
+        $this->assertSame(0, $search('sanden avanza'));
+        $this->assertSame(2, $search('   '));
+    }
+
+    public function test_dates_accept_only_real_dates(): void
+    {
+        $this->assertSame(['from' => '2026-12-01', 'to' => ''], ListQuery::dates($this->req(['from' => '2026-12-01', 'to' => '2026-13-45'])));
+        $this->assertSame(['from' => '', 'to' => ''], ListQuery::dates($this->req(['from' => ['x'], 'to' => "1' OR 1=1"])));
+    }
+
     public function test_search_escapes_like_wildcards(): void
     {
         $this->makeSparepart('50% off', 1);

@@ -15,4 +15,7 @@ export interface ListFilters {
     sort: string;
     dir: 'asc' | 'desc';
     filter: string;
+    /** Date range as 2026-12-29, only for lists with ListQuery::dates. */
+    from?: string;
+    to?: string;
 }

@@ -77,6 +77,8 @@ export default function ServicesPage({
         toggleSort,
         filter,
         setFilter,
+        dates,
+        reset,
         goToPage,
     } = useListQuery({
         path: '/admin/services',
@@ -347,6 +349,8 @@ export default function ServicesPage({
                             ['batal', t('svc_status_batal')],
                         ],
                     }}
+                    dates={dates}
+                    onReset={reset}
                     sort={{
                         config: sortConfig,
                         onChange: setSortConfig,
@@ -364,7 +368,10 @@ export default function ServicesPage({
                     rowName={nameOf}
                     sort={{ ...sortConfig, onToggle: toggleSort }}
                     empty={
-                        filters.search || filters.filter
+                        filters.search ||
+                        filters.filter ||
+                        filters.from ||
+                        filters.to
                             ? t('svc_not_found')
                             : t('svc_empty')
                     }

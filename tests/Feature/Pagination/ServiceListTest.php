@@ -53,6 +53,38 @@ class ServiceListTest extends TestCase
         $this->visit(['search' => (string) $a->id])->assertInertia(fn (Assert $page) => $page->where('services.data.0.id', $a->id));
     }
 
+    public function test_search_matches_phone_car_mechanic_job_and_number_with_prefix(): void
+    {
+        $siti = $this->makeCar($this->makeCustomer('Siti', ['no_telp' => '081234567890']), 'BE 1111 AA', ['model' => 'Avanza']);
+        $joko = $this->makeCar($this->makeCustomer('Joko', ['no_telp' => '085700000000']), 'BE 2222 BB', ['merk' => 'Honda', 'model' => 'Jazz']);
+        $a = $this->makeService($siti, $this->makeMekanik('Andi'), ['tipe_service' => 'Isi freon']);
+        $b = $this->makeService($joko, $this->makeMekanik('Yudi'), ['tipe_service' => 'Cuci evaporator']);
+        $a->jasas()->create(['nama_jasa' => 'Ganti selang', 'harga_jasa' => 1000, 'jumlah' => 1]);
+
+        foreach (['0812345', 'avanza', 'toyota avanza', 'andi', 'FREON', 'selang', 'be1111aa', 'siti freon', "SRV-{$a->id}"] as $term) {
+            $this->assertSame([$a->id], $this->ids($this->visit(['search' => $term])), $term);
+        }
+
+        $this->assertSame([$b->id], $this->ids($this->visit(['search' => 'jazz yudi'])));
+        $this->assertSame([], $this->ids($this->visit(['search' => 'siti yudi'])));
+    }
+
+    public function test_date_range_includes_both_days_and_combines_with_the_status(): void
+    {
+        $car = $this->makeCar($this->makeCustomer('Owner'), 'BE 1 AA');
+        $mekanik = $this->makeMekanik();
+        [$before, $first, $last, $after] = array_map(
+            fn (string $date) => $this->makeService($car, $mekanik, ['tanggal_service' => $date])->id,
+            ['2026-11-30', '2026-12-01', '2026-12-31', '2027-01-01'],
+        );
+
+        $this->assertSame([$last, $first], $this->ids($this->visit(['from' => '2026-12-01', 'to' => '2026-12-31'])));
+        $this->assertSame([$after, $last], $this->ids($this->visit(['from' => '2026-12-31'])));
+        $this->assertSame([$before], $this->ids($this->visit(['to' => '2026-11-30'])));
+        $this->assertSame([], $this->ids($this->visit(['from' => '2026-12-01', 'filter' => 'selesai'])));
+        $this->visit(['from' => 'x'])->assertInertia(fn (Assert $page) => $page->where('services.total', 4)->where('filters.from', ''));
+    }
+
     public function test_status_filter(): void
     {
         $car = $this->makeCar($this->makeCustomer('Owner'), 'BE 1 AA');

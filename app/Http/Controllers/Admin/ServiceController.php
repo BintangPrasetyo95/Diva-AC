@@ -29,16 +29,26 @@ class ServiceController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = ListQuery::filters($request, self::SORT_KEYS, 'date', 'desc', ['antri', 'proses', 'selesai', 'batal']);
+        $filters = ListQuery::filters($request, self::SORT_KEYS, 'date', 'desc', ['antri', 'proses', 'selesai', 'batal'])
+            + ListQuery::dates($request);
 
         $query = ListQuery::search(
             Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas']),
-            ['id'],
+            ['id', 'tipe_service'],
             $filters['search'],
-            fn ($group, string $like) => $group->orWhereHas('mobil', fn ($car) => $car
-                ->whereRaw(ListQuery::lowerLike('no_polisi'), [$like])
-                ->orWhereHas('pelanggan', fn ($owner) => $owner->whereRaw(ListQuery::lowerLike('name'), [$like]))),
+            fn ($group, string $like) => $group
+                ->orWhereHas('mobil', fn ($car) => $car->where(fn ($match) => $match
+                    ->whereRaw(ListQuery::lowerLike(ListQuery::PLATE), [$like])
+                    ->orWhereRaw(ListQuery::lowerLike('merk'), [$like])
+                    ->orWhereRaw(ListQuery::lowerLike('model'), [$like])
+                    ->orWhereHas('pelanggan', fn ($owner) => $owner->where(fn ($person) => $person
+                        ->whereRaw(ListQuery::lowerLike('name'), [$like])
+                        ->when(ListQuery::canBePhone($like), fn ($rows) => $rows->orWhereRaw(ListQuery::lowerLike('no_telp'), [$like]))))))
+                ->orWhereHas('mekanik.user', fn ($mechanic) => $mechanic->whereRaw(ListQuery::lowerLike('name'), [$like]))
+                ->orWhereHas('jasas', fn ($job) => $job->whereRaw(ListQuery::lowerLike('nama_jasa'), [$like])),
         );
+
+        ListQuery::between($query, 'tanggal_service', $filters);
 
         if ($filters['filter'] !== '') {
             $query->where('status_service', $filters['filter']);
