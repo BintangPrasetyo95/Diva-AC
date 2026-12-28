@@ -179,7 +179,7 @@ class ServiceController extends Controller
     {
         $service = Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas'])->findOrFail($id);
 
-        if ($request->user()->role === 'customer' && $service->mobil->id_pelanggan !== $request->user()->id) {
+        if ($request->user()->role === 'customer' && $service->mobil?->id_pelanggan !== $request->user()->id) {
             abort(403, 'Unauthorized');
         }
 

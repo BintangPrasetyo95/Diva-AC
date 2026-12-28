@@ -13,8 +13,8 @@ class BookingQueueController extends Controller
     public function index()
     {
         // Get bookings for the next 14 days
-        $startDate = now()->startOfDay();
-        $endDate = now()->addDays(14)->endOfDay();
+        $startDate = now()->toDateString();
+        $endDate = now()->addDays(14)->toDateString();
 
         $bookings = Booking::whereBetween('booking_date', [$startDate, $endDate])
             ->orderBy('booking_date')

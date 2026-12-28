@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\SyncSparepartsAction;
 use App\Actions\UploadImageAction;
 use App\Http\Controllers\Controller;
 use App\Models\Sparepart;
@@ -54,8 +55,8 @@ class SparepartController extends Controller
         $validated = $request->validate([
             'nama_sparepart' => 'required|string|max:100',
             'tipe_sparepart' => 'required|string|max:50',
-            'harga_sparepart' => 'required|numeric|min:0',
-            'stock_sparepart' => 'required|integer|min:0',
+            'harga_sparepart' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
+            'stock_sparepart' => 'required|integer|min:0|max:2147483647', // an integer column
             'is_public' => 'required|boolean',
             'image_file' => 'nullable|image|max:2048',
             'keterangan' => 'nullable|string',
@@ -79,8 +80,8 @@ class SparepartController extends Controller
         $validated = $request->validate([
             'nama_sparepart' => 'required|string|max:100',
             'tipe_sparepart' => 'required|string|max:50',
-            'harga_sparepart' => 'required|numeric|min:0',
-            'stock_sparepart' => 'required|integer|min:0',
+            'harga_sparepart' => 'required|numeric|min:0|max:'.SyncSparepartsAction::MAX_AMOUNT,
+            'stock_sparepart' => 'required|integer|min:0|max:2147483647', // an integer column
             'is_public' => 'required|boolean',
             'image_file' => 'nullable|image|max:2048',
             'keterangan' => 'nullable|string',
