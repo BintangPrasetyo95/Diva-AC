@@ -82,6 +82,14 @@ export const translations: Translations = {
         id: 'Suku cadang berhasil ditambahkan',
         en: 'Sparepart added successfully',
     },
+    booking_err_unsure: {
+        id: 'Kami tidak menerima jawaban, jadi booking Anda belum pasti terkirim. Isian Anda masih ada. Periksa koneksi internet, lalu coba lagi. Kalau ragu, tanyakan lewat WhatsApp supaya tidak terkirim dua kali.',
+        en: 'We got no answer, so we cannot tell whether your booking was sent. Your details are still here. Check your internet connection and try again. If you are unsure, ask us on WhatsApp so it is not sent twice.',
+    },
+    booking_err_not_sent: {
+        id: 'Booking belum terkirim karena halaman ini sudah terlalu lama dibuka. Isian Anda masih ada. Silakan coba kirim lagi.',
+        en: 'Your booking was not sent because this page was open for too long. Your details are still here. Please try sending it again.',
+    },
     booking_success: {
         id: 'Booking berhasil dikirim! Kami akan segera menghubungi Anda.',
         en: 'Booking submitted successfully! We will contact you soon.',
@@ -1440,6 +1448,7 @@ export const translations: Translations = {
     svc_status_batal: { id: 'Dibatalkan', en: 'Cancelled' },
     svc_paid: { id: 'Lunas', en: 'Paid' },
     svc_unpaid: { id: 'Belum lunas', en: 'Not paid' },
+    svc_left_to_pay: { id: 'Sisa {amount}', en: '{amount} left to pay' },
     svc_no_bill: { id: 'Belum ada biaya', en: 'No charge yet' },
     svc_customer_gone: {
         id: 'Pelanggan sudah dihapus',

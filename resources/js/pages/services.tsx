@@ -238,7 +238,7 @@ export default function ServicesPage({
             sortKey: 'total',
             nowrap: true,
             cell: (service) => {
-                const { total, isPaid } = billOf(service);
+                const { total, paid, isPaid } = billOf(service);
 
                 return (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -257,6 +257,13 @@ export default function ServicesPage({
                             <StatusBadge tone="neutral">
                                 {t('svc_no_bill')}
                             </StatusBadge>
+                        )}
+                        {paid > 0 && paid < total && (
+                            <span className="basis-full text-ink-soft">
+                                {fill(t('svc_left_to_pay'), {
+                                    amount: formatRupiah(total - paid),
+                                })}
+                            </span>
                         )}
                     </div>
                 );
