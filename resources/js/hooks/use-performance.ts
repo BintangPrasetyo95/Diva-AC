@@ -48,16 +48,22 @@ export function initializePerformance(): void {
     reducedMotion().addEventListener('change', apply);
 }
 
+/** Loads the page again, so that everything on it starts in the new mode. */
 const setChoice = (next: PerformanceChoice) => {
+    if (next === choice) {
+        return;
+    }
+
     choice = next;
+    apply(); // also right when someone with unsaved changes stays on the page
 
     try {
         localStorage.setItem(KEY, next);
     } catch {
-        // Works until the page is closed.
+        return; // Not stored: a new page would forget the choice.
     }
 
-    apply();
+    window.location.reload();
 };
 
 const subscribe = (listener: () => void) => {

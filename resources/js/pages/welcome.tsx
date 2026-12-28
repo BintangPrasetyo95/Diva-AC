@@ -278,8 +278,8 @@ export default function Welcome({
     const [isLoaded, setIsLoaded] = React.useState(false);
     const mounted = useHydrated();
     const isLite = useIsLite();
-    // Without 3D there is nothing to wait for. Someone who then switches to the normal
-    // mode keeps the page: the 3D appears behind it, without the preloader.
+    // Without 3D there is nothing to wait for. When the device then allows motion
+    // again, the page stays: the 3D appears behind it, without the preloader.
     const [wasLite, setWasLite] = React.useState(isLite);
 
     if (isLite && !wasLite) {

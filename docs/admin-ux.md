@@ -141,7 +141,7 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 ### Performance mode
 
-`hooks/use-performance.ts` keeps Automatic, Normal or Performance on the device. Automatic follows "reduce motion" and data saver. The mode puts `lite` on `<html>`, which stops animations, transitions and blur (`app.css`), and makes Framer Motion skip to the end.
+`hooks/use-performance.ts` keeps Automatic, Normal or Performance on the device. Automatic follows "reduce motion" and data saver. Choosing another mode loads the page again. The mode puts `lite` on `<html>`, which stops animations, transitions and blur (`app.css`), and makes Framer Motion skip to the end.
 
 - Decoration that must not even be downloaded, such as 3D: leave it out with `useIsLite()`. `Preloader` needs the 3D library too; always load it with `lazy()`.
 - See-through parts above scrolling content need a solid background without the blur: `lite:bg-panel`.
