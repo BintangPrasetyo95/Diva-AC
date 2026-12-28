@@ -24,6 +24,8 @@ const EMPTY = {
     tipe_sparepart: '',
     harga_sparepart: '',
     stock_sparepart: '',
+    // The server compares it: a service may use the part while this form is open.
+    opened_stock: '',
     is_public: true,
     keterangan: '',
     image_file: null as File | null,
@@ -59,6 +61,7 @@ export function InventoryFormModal({
                       tipe_sparepart: editingPart.tipe_sparepart ?? '',
                       harga_sparepart: plainAmount(editingPart.harga_sparepart),
                       stock_sparepart: editingPart.stock_sparepart.toString(),
+                      opened_stock: editingPart.stock_sparepart.toString(),
                       is_public: editingPart.is_public ?? true,
                       keterangan: editingPart.keterangan || '',
                       image_file: null,

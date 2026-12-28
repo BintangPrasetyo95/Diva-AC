@@ -1011,6 +1011,10 @@ export const translations: Translations = {
     sell_address: { id: 'Alamat', en: 'Address' },
     sell_order_items: { id: 'Barang Dipesan', en: 'Order Items' },
     sell_total_price: { id: 'Total Harga', en: 'Total Price' },
+    err_stock_changed: {
+        id: 'Stok berubah menjadi {value} selagi formulir ini terbuka. Tutup formulir ini, buka lagi, lalu periksa jumlahnya.',
+        en: 'The stock changed to {value} while this form was open. Close the form, open it again and check the number.',
+    },
     err_part_two_prices: {
         id: 'Suku cadang yang sama tercantum dua kali dengan harga berbeda. Gunakan satu baris saja untuk tiap suku cadang.',
         en: 'The same part is listed twice with different prices. Keep one line per part.',
@@ -1138,6 +1142,7 @@ export const translations: Translations = {
     Cars: { id: 'Mobil', en: 'Cars' },
     'Laporan Pendapatan': { id: 'Laporan Pendapatan', en: 'Income Report' },
     Inventory: { id: 'Stok Suku Cadang', en: 'Parts Stock' },
+    'Stock history': { id: 'Riwayat Stok', en: 'Stock History' },
     'Akun Saya': { id: 'Akun Saya', en: 'My Account' },
     Services: { id: 'Servis', en: 'Services' },
     'Workshop Identity': { id: 'Identitas Bengkel', en: 'Workshop Identity' },
@@ -1372,6 +1377,36 @@ export const translations: Translations = {
     inv_delete_desc: {
         id: 'Suku cadang ini hilang dari daftar stok dan katalog, dan tidak bisa dikembalikan dari halaman ini. Pesanan yang belum diverifikasi dan berisi barang ini harus diubah dulu.',
         en: 'This part disappears from the stock list and the catalogue, and cannot be restored from this page. Unverified orders that contain it must be edited first.',
+    },
+    // Stock history of a part
+    his_open: { id: 'Riwayat', en: 'History' },
+    his_title: { id: 'Riwayat Stok', en: 'Stock History' },
+    his_back: { id: 'Daftar stok', en: 'Stock list' },
+    his_now: { id: 'Stok sekarang', en: 'Stock now' },
+    his_what: { id: 'Keterangan', en: 'What happened' },
+    his_date: { id: 'Tanggal', en: 'Date' },
+    his_change: { id: 'Perubahan', en: 'Change' },
+    his_after: { id: 'Sisa stok', en: 'Stock after' },
+    his_user: { id: 'Oleh', en: 'By' },
+    his_service: {
+        id: 'Dipakai di servis {number}',
+        en: 'Used in service {number}',
+    },
+    his_service_back: {
+        id: 'Dikembalikan dari servis {number}',
+        en: 'Returned from service {number}',
+    },
+    his_order: {
+        id: 'Terjual di pesanan {number}',
+        en: 'Sold in order {number}',
+    },
+    his_manual: { id: 'Stok diubah manual', en: 'Stock changed by hand' },
+    his_new: { id: 'Stok awal', en: 'Starting stock' },
+    his_deleted: { id: 'sudah dihapus', en: 'deleted' },
+    his_unknown: { id: 'Tidak tercatat', en: 'Not recorded' },
+    his_empty: {
+        id: 'Belum ada perubahan stok yang tercatat untuk barang ini.',
+        en: 'No stock changes have been recorded for this part yet.',
     },
     // Admin lists
     ui_show: { id: 'Tampilkan', en: 'Show' },
@@ -1699,8 +1734,8 @@ export const translations: Translations = {
     },
     svc_parts: { id: 'Suku cadang', en: 'Parts' },
     svc_parts_hint: {
-        id: 'Boleh kosong kalau tidak ada barang yang dipakai. Kalau gratis, isi harga 0.',
-        en: 'May stay empty if no parts were used. If a part is free, enter 0 as its price.',
+        id: 'Stok berkurang begitu servis disimpan, dan kembali kalau servisnya dibatalkan. Boleh kosong. Kalau gratis, isi harga 0.',
+        en: 'The stock goes down when you save, and comes back if the service is cancelled. May stay empty. If a part is free, enter 0 as its price.',
     },
     svc_part_line: { id: 'Suku cadang {number}', en: 'Part {number}' },
     svc_part_pick: { id: 'Nama barang', en: 'Part' },
@@ -1788,8 +1823,8 @@ export const translations: Translations = {
         en: 'The booking for {name} cannot be moved to a past date.',
     },
     svc_delete_desc: {
-        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Stok suku cadang tidak berubah. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
-        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. The parts stock does not change. If it was only cancelled, press "Edit" and change the status.',
+        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Suku cadangnya dikembalikan ke stok. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
+        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. Its parts go back into the stock. If it was only cancelled, press "Edit" and change the status.',
     },
     cus_delete_desc: {
         id: 'Data pelanggan ini hilang dari daftar dan orangnya tidak bisa masuk ke akunnya lagi. Data ini tidak bisa dikembalikan dari halaman ini, dan emailnya tidak bisa didaftarkan lagi.',

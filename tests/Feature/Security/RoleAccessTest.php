@@ -30,6 +30,7 @@ class RoleAccessTest extends TestCase
         'POST admin/inventory',
         'PUT admin/inventory/{sparepart}',
         'DELETE admin/inventory/{sparepart}',
+        'GET admin/inventory/{sparepart}/history',
         'GET admin/services',
         'POST admin/services',
         'POST admin/services/with-car',

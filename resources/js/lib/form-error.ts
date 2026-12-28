@@ -1,3 +1,5 @@
+import { fill } from '@/lib/utils';
+
 /** Laravel's English validation sentences => translation key. Whole sentences only. */
 const RULES: [RegExp, string][] = [
     [/^The .+ field is required( (when|unless) .+)?\.$/, 'err_required'],
@@ -32,6 +34,14 @@ const RULES: [RegExp, string][] = [
         'err_line_count',
     ],
     [/^The same part is listed twice/, 'err_part_two_prices'],
+    [
+        /^Not enough stock for (?<name>.+): (?<available>-?\d+) available, (?<requested>\d+) requested\.$/,
+        'sell_err_short_stock',
+    ],
+    [
+        /^The stock changed to (?<value>-?\d+) while this form was open\.$/,
+        'err_stock_changed',
+    ],
     [/^The total amount is too large\.$/, 'err_total'],
     [/^The (provided )?password (is|was) incorrect\.$/, 'err_current_password'],
     [
@@ -60,7 +70,7 @@ export function translateError(
         const match = message.match(pattern);
 
         if (match) {
-            return t(key).replace('{value}', match.groups?.value ?? '');
+            return fill(t(key), match.groups ?? {});
         }
     }
 

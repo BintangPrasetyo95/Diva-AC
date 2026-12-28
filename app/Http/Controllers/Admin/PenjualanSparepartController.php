@@ -6,6 +6,7 @@ use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
 use App\Models\PenjualanSparepart;
 use App\Models\Sparepart;
+use App\Models\StockMovement;
 use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,7 +88,7 @@ class PenjualanSparepartController extends Controller
             }
 
             foreach ($spareparts as $sparepart) {
-                $sparepart->decrement('stock_sparepart', $sparepart->pivot->jumlah);
+                $sparepart->moveStock(-$sparepart->pivot->jumlah, StockMovement::ORDER, $order);
             }
 
             // A verified order counts as fully paid.

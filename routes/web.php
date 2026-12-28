@@ -51,6 +51,7 @@ Route::middleware(['auth', 'verified', 'private'])->prefix('admin')->where($ids)
         Route::get('inventory', [SparepartController::class, 'index'])->name('inventory');
         Route::post('inventory', [SparepartController::class, 'store'])->name('inventory.store');
         Route::put('inventory/{sparepart}', [SparepartController::class, 'update'])->name('inventory.update');
+        Route::get('inventory/{sparepart}/history', [SparepartController::class, 'history'])->name('inventory.history');
         Route::delete('inventory/{sparepart}', [SparepartController::class, 'destroy'])->name('inventory.destroy');
 
         // Services

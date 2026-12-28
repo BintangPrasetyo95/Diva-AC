@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\CreateCustomerAndCarAction;
+use App\Actions\ServiceStockAction;
 use App\Actions\SyncJasasAction;
 use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,7 @@ use App\Models\Service;
 use App\Models\Sparepart;
 use App\Models\User;
 use App\Support\ListQuery;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +103,7 @@ class ServiceController extends Controller
             // The column is NOT NULL, so an explicit null means "nothing paid yet".
             $service = Service::create([...$validated, 'bayar_service' => $validated['bayar_service'] ?? 0]);
 
-            $this->syncLines($service, $validated);
+            $this->withStock($service, $validated, fn () => $this->syncLines($service, $validated));
 
             return back()->with('success', 'Service record created successfully');
         });
@@ -169,7 +171,7 @@ class ServiceController extends Controller
 
             $service = Service::create($serviceData);
 
-            $this->syncLines($service, $validated);
+            $this->withStock($service, $validated, fn () => $this->syncLines($service, $validated));
 
             return back()->with('success', 'Service and vehicle created successfully');
         });
@@ -211,19 +213,23 @@ class ServiceController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $service) {
-            $service->update([
-                'id_mobil' => $validated['id_mobil'],
-                'id_mekanik' => $validated['id_mekanik'],
-                'tanggal_service' => $validated['tanggal_service'],
-                'tipe_service' => $validated['tipe_service'],
-                'harga_service' => $validated['harga_service'],
-                'status_service' => $validated['status_service'],
-                // The edit form does not send a payment: keep the stored one unless given.
-                'bayar_service' => $validated['bayar_service'] ?? $service->bayar_service,
-                'catatan' => $validated['catatan'] ?? null,
-            ]);
+            $service = Service::lockForUpdate()->findOrFail($service->id);
 
-            $this->syncLines($service, $validated);
+            $this->withStock($service, $validated, function () use ($validated, $service) {
+                $service->update([
+                    'id_mobil' => $validated['id_mobil'],
+                    'id_mekanik' => $validated['id_mekanik'],
+                    'tanggal_service' => $validated['tanggal_service'],
+                    'tipe_service' => $validated['tipe_service'],
+                    'harga_service' => $validated['harga_service'],
+                    'status_service' => $validated['status_service'],
+                    // The edit form does not send a payment: keep the stored one unless given.
+                    'bayar_service' => $validated['bayar_service'] ?? $service->bayar_service,
+                    'catatan' => $validated['catatan'] ?? null,
+                ]);
+
+                $this->syncLines($service, $validated);
+            });
 
             return back()->with('success', 'Service record updated successfully');
         });
@@ -244,8 +250,11 @@ class ServiceController extends Controller
 
     public function destroy(Service $service): RedirectResponse
     {
+        DB::transaction(function () use ($service) {
+            $service = Service::lockForUpdate()->findOrFail($service->id);
 
-        $service->delete();
+            $this->withStock($service, [], fn () => $service->delete());
+        });
 
         return back()->with('success', 'Service record deleted successfully');
     }
@@ -268,6 +277,12 @@ class ServiceController extends Controller
             'jasas.*.harga_jasa' => 'required|numeric|min:0|max:2147483647', // an integer column
             'jasas.*.jumlah' => 'nullable|integer|min:1|max:'.SyncSparepartsAction::MAX_QUANTITY,
         ];
+    }
+
+    /** Save a service and take its parts from the stock, or give them back. */
+    private function withStock(Service $service, array $validated, Closure $save): void
+    {
+        (new ServiceStockAction)->execute($service, array_column($validated['spareparts'] ?? [], 'id'), $save);
     }
 
     /**

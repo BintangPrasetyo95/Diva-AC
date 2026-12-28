@@ -148,7 +148,7 @@ class ServicePaymentAndLabourTest extends TestCase
         $this->assertEquals(100000, $service->jasas->sole()->harga_jasa);
         $this->assertEquals(200000, $service->harga_service);
         $this->assertEquals(250000, $service->total_service);
-        $this->assertSame(5, $part->fresh()->stock_sparepart); // services never touch stock
+        $this->assertSame(4, $part->fresh()->stock_sparepart); // taken once, not again by the edit
     }
 
     public function test_labour_quantity_defaults_to_one(): void
