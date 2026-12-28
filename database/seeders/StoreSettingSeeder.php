@@ -3,15 +3,22 @@
 namespace Database\Seeders;
 
 use App\Models\StoreSetting;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class StoreSettingSeeder extends Seeder
 {
+    use GuardsProduction;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        if ($this->skipExistingContent(StoreSetting::class)) {
+            return;
+        }
+
         StoreSetting::updateOrCreate(
             ['id' => 1],
             [

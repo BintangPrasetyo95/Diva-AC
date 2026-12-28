@@ -19,12 +19,20 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        // Admin pages, see docs/admin-ux.md
+        brand: "bg-red-600 text-white hover:bg-red-700",
+        quiet: "border border-control bg-panel text-ink hover:bg-soft",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 rounded-md px-3 has-[>svg]:px-2.5",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         icon: "size-9",
+        // Admin pages, see docs/admin-ux.md
+        touch:
+          "min-h-12 rounded-xl px-5 py-2 text-base leading-tight font-semibold whitespace-normal focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-panel [&_svg:not([class*='size-'])]:size-5",
+        "touch-icon":
+          "size-12 shrink-0 rounded-xl focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-panel [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

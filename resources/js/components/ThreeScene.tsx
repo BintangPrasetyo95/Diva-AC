@@ -10,7 +10,10 @@ import {
 import { Canvas } from '@react-three/fiber';
 import React, { Suspense } from 'react';
 import * as THREE from 'three';
+import DecorationBoundary from '@/components/decoration-boundary';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useHydrated } from '@/hooks/use-hydrated';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 function CarModel() {
     const { scene, animations } = useGLTF('/models/car.glb');
@@ -83,7 +86,9 @@ function Lighting({ isDark }: { isDark: boolean }) {
     return (
         <>
             <ambientLight intensity={isDark ? 0.05 : 1.2} />
-            <Environment preset={isDark ? 'night' : 'forest'} blur={0.8} />
+            <DecorationBoundary>
+                <Environment preset={isDark ? 'night' : 'forest'} blur={0.8} />
+            </DecorationBoundary>
             {isDark && (
                 <>
                     <spotLight
@@ -128,32 +133,28 @@ export default function ThreeScene() {
     const { resolvedAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
 
-    const [isMobile, setIsMobile] = React.useState(false);
-    const [mounted, setMounted] = React.useState(false);
+    const isMobile = useIsMobile();
+    const hydrated = useHydrated();
 
     React.useEffect(() => {
-        setMounted(true);
-        const handleResize = () => setIsMobile(window.innerWidth < 768);
-        handleResize();
-        window.addEventListener('resize', handleResize);
         useGLTF.preload('/models/car.glb');
-
-        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const activeIsDark = mounted ? isDark : false;
+    const activeIsDark = hydrated ? isDark : false;
 
     // SSR Guard: Never render Three.js content on the server to avoid Suspense/Canvas errors
-    if (!mounted) {
+    if (!hydrated) {
         return (
             <div
-                className={`w-full h-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}
+                className={`h-full w-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}
             />
         );
     }
 
     return (
-        <div className={`w-full h-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}>
+        <div
+            className={`h-full w-full ${activeIsDark ? 'bg-[#080808]' : 'bg-white'}`}
+        >
             <Canvas
                 shadows="percentage"
                 dpr={[1, 2]}
@@ -166,7 +167,10 @@ export default function ThreeScene() {
                     fov: isMobile ? 65 : 45,
                 }}
             >
-                <color attach="background" args={[activeIsDark ? '#080808' : '#ffffff']} />
+                <color
+                    attach="background"
+                    args={[activeIsDark ? '#080808' : '#ffffff']}
+                />
                 {activeIsDark && (
                     <fogExp2 attach="fog" args={['#080808', 0.05]} />
                 )}

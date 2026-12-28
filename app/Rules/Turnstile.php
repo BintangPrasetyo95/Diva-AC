@@ -4,7 +4,7 @@ namespace App\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Translation\PotentiallyTranslatedString;
 
@@ -40,7 +40,7 @@ class Turnstile implements ValidationRule
                     'response' => $value,
                     'remoteip' => request()->ip(),
                 ]);
-        } catch (ConnectionException $e) {
+        } catch (HttpClientException $e) { // no answer, or one that was cut off
             report($e);
             $fail('The bot protection check is unavailable. Please try again later.');
 

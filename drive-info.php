@@ -1,13 +1,13 @@
 <?php
 
-require __DIR__.'/vendor/autoload.php';
-$app = require_once __DIR__.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-
 use Google\Client;
 use Google\Service\Drive;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Storage;
+
+require __DIR__.'/vendor/autoload.php';
+$app = require_once __DIR__.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 echo "--- FOLDER CONTENTS ---\n";
 try {
@@ -28,8 +28,7 @@ try {
     $client->refreshToken(env('GOOGLE_DRIVE_REFRESH_TOKEN'));
 
     $httpClient = new GuzzleHttp\Client([
-        'curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4],
-        'verify' => false,
+        'force_ip_resolve' => 'v4',
     ]);
     $client->setHttpClient($httpClient);
 

@@ -17,8 +17,8 @@ export function InvoiceTemplate({ type, data, autoPrint = true }: Props) {
 
     const formatCurrency = (amount: number | string) => {
         if (amount === null || amount === undefined || isNaN(Number(amount))) {
-return '-';
-}
+            return '-';
+        }
 
         return new Intl.NumberFormat('id-ID', {
             style: 'currency',
@@ -29,14 +29,14 @@ return '-';
 
     const formatDate = (dateString: string) => {
         if (!dateString) {
-return '-';
-}
+            return '-';
+        }
 
         const date = new Date(dateString);
 
         if (isNaN(date.getTime())) {
-return '-';
-}
+            return '-';
+        }
 
         return date.toLocaleDateString('id-ID', {
             day: '2-digit',
@@ -46,20 +46,21 @@ return '-';
     };
 
     const items: any[] = [];
-    let date = data.created_at || data.tanggal_service || new Date().toISOString();
+    let date =
+        data.created_at || data.tanggal_service || new Date().toISOString();
     let total = 0;
     let noPolisi = '';
 
     if (type === 'service') {
         noPolisi = data.mobil?.no_polisi || '';
         date = data.tanggal_service;
-        
+
         // Items in service
         if (data.jasas && data.jasas.length > 0) {
             data.jasas.forEach((jasa: any) => {
                 items.push({
                     name: jasa.nama_jasa,
-                    qty: 1,
+                    qty: jasa.jumlah ?? 1,
                     price: Number(jasa.harga_jasa),
                 });
             });
@@ -67,7 +68,16 @@ return '-';
             items.push({
                 name: `Jasa Service (${data.tipe_service})`,
                 qty: 1,
-                price: Number(data.harga_service) || (Number(data.total_service) - (data.spareparts || []).reduce((acc: number, curr: any) => acc + ((curr.pivot?.jumlah || 0) * (curr.pivot?.harga_satuan || 0)), 0)),
+                price:
+                    Number(data.harga_service) ||
+                    Number(data.total_service) -
+                        (data.spareparts || []).reduce(
+                            (acc: number, curr: any) =>
+                                acc +
+                                (curr.pivot?.jumlah || 0) *
+                                    (curr.pivot?.harga_satuan || 0),
+                            0,
+                        ),
             });
         }
 
@@ -100,19 +110,21 @@ return '-';
         name: item.name,
         qty: item.qty,
         price: formatCurrency(item.price),
-        total: formatCurrency(item.qty * item.price)
+        total: formatCurrency(item.qty * item.price),
     }));
-    
+
     const emptyRowCount = Math.max(0, maxRows - populatedItems.length);
     const rows = [
         ...populatedItems,
-        ...Array(emptyRowCount).fill(null).map(() => ({
-            no: '',
-            name: '',
-            qty: '',
-            price: '',
-            total: '-'
-        }))
+        ...Array(emptyRowCount)
+            .fill(null)
+            .map(() => ({
+                no: '',
+                name: '',
+                qty: '',
+                price: '',
+                total: '-',
+            })),
     ];
 
     const invoiceNo = `${type === 'service' ? 'SRV' : 'INV'}-${String(data.id).padStart(4, '0')}`;
@@ -388,116 +400,131 @@ return '-';
             `}</style>
 
             <div className="invoice-page-container">
-
-              {/* ════════════════════ HEADER ════════════════════ */}
-              <div className="header">
-
-                {/* LEFT */}
-                <div className="header-left">
-                  <img className="logo-combined" src="/img/logo-diva-ac.jpg" alt="DIVA AC logo" />
-                  <div className="biz-details">
-                    <p className="biz-bold">Isi freon, Pasang Baru, Alarm, Central Lock</p>
-                    <p className="biz-bold">Perempatan bedeng 20, Jl.Brigjen Katamso, Metro</p>
-                    <p>Rek. BCA - 117 107 8321 / Mandiri - 1140 0077 24571 an.SUHENDRO / BRI - 0130 0111 4041 501</p>
-                  </div>
-                </div>
-
-                {/* RIGHT */}
-                <div className="header-right">
-                  <div className="invoice-title">INVOICE</div>
-                  <div className="hp-line">Hp : 0811 - 799 - 8851</div>
-                  <div className="info-fields">
-                    <div className="info-row">
-                      <span className="info-label">INVOICE #</span>
-                      <span className="info-value">{invoiceNo}</span>
+                {/* ════════════════════ HEADER ════════════════════ */}
+                <div className="header">
+                    {/* LEFT */}
+                    <div className="header-left">
+                        <img
+                            className="logo-combined"
+                            src="/img/logo-diva-ac.jpg"
+                            alt="DIVA AC logo"
+                        />
+                        <div className="biz-details">
+                            <p className="biz-bold">
+                                Isi freon, Pasang Baru, Alarm, Central Lock
+                            </p>
+                            <p className="biz-bold">
+                                Perempatan bedeng 20, Jl.Brigjen Katamso, Metro
+                            </p>
+                            <p>
+                                Rek. BCA - 117 107 8321 / Mandiri - 1140 0077
+                                24571 an.SUHENDRO / BRI - 0130 0111 4041 501
+                            </p>
+                        </div>
                     </div>
-                    <div className="info-row">
-                      <span className="info-label">No Pol :</span>
-                      <span className="info-value">{noPolisi || '-'}</span>
+
+                    {/* RIGHT */}
+                    <div className="header-right">
+                        <div className="invoice-title">INVOICE</div>
+                        <div className="hp-line">Hp : 0811 - 799 - 8851</div>
+                        <div className="info-fields">
+                            <div className="info-row">
+                                <span className="info-label">INVOICE #</span>
+                                <span className="info-value">{invoiceNo}</span>
+                            </div>
+                            <div className="info-row">
+                                <span className="info-label">No Pol :</span>
+                                <span className="info-value">
+                                    {noPolisi || '-'}
+                                </span>
+                            </div>
+                            <div className="info-row">
+                                <span className="info-label">Tanggal :</span>
+                                <span className="info-value">
+                                    {formatDate(date)}
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                    <div className="info-row">
-                      <span className="info-label">Tanggal :</span>
-                      <span className="info-value">{formatDate(date)}</span>
+                </div>
+
+                {/* ════════════════════ TABLE ════════════════════ */}
+                <div className="table-wrap">
+                    <table className="invoice-table">
+                        <thead>
+                            <tr>
+                                <th style={{ width: '42px' }}>NO.</th>
+                                <th className="col-desc">Spare Part/Servis</th>
+                                <th style={{ width: '80px' }}>Quantity</th>
+                                <th style={{ width: '90px' }}>Unit Price</th>
+                                <th style={{ width: '90px' }}>Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {rows.map((row, idx) => (
+                                <tr key={idx}>
+                                    <td>{row.no}</td>
+                                    <td className="col-desc">{row.name}</td>
+                                    <td>{row.qty}</td>
+                                    <td>{row.price}</td>
+                                    <td>{row.total}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* ════════════════════ TOTALS ════════════════════ */}
+                <div className="totals-section">
+                    <div>{/* spacer left */}</div>
+                    <div className="totals-right">
+                        <div className="total-row">
+                            <div className="total-label">SUBTOTAL</div>
+                            <div className="total-value">
+                                {formatCurrency(total)}
+                            </div>
+                        </div>
+                        <div className="total-row discount">
+                            <div className="total-label">DISCOUNT %</div>
+                            <div className="total-value">-</div>
+                        </div>
+                        <div className="total-row">
+                            <div className="total-label">TOTAL</div>
+                            <div className="total-value">
+                                {formatCurrency(total)}
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
 
-              </div>
+                {/* ════════════════════ FOOTER ════════════════════ */}
+                <div className="footer-section">
+                    {/* Notes */}
+                    <div className="notes-area">
+                        <p className="notes-label">* Keterangan :</p>
+                        <p className="notes-text">
+                            garansi........bulan
+                            <br />
+                            hanya untuk spare part
+                            <br />
+                            yang di ganti *
+                        </p>
+                    </div>
 
-              {/* ════════════════════ TABLE ════════════════════ */}
-              <div className="table-wrap">
-                <table className="invoice-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: '42px' }}>NO.</th>
-                      <th className="col-desc">Spare Part/Servis</th>
-                      <th style={{ width: '80px' }}>Quantity</th>
-                      <th style={{ width: '90px' }}>Unit Price</th>
-                      <th style={{ width: '90px' }}>Line Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row, idx) => (
-                      <tr key={idx}>
-                        <td>{row.no}</td>
-                        <td className="col-desc">{row.name}</td>
-                        <td>{row.qty}</td>
-                        <td>{row.price}</td>
-                        <td>{row.total}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* ════════════════════ TOTALS ════════════════════ */}
-              <div className="totals-section">
-                <div>{/* spacer left */}</div>
-                <div className="totals-right">
-                  <div className="total-row">
-                    <div className="total-label">SUBTOTAL</div>
-                    <div className="total-value">{formatCurrency(total)}</div>
-                  </div>
-                  <div className="total-row discount">
-                    <div className="total-label">DISCOUNT %</div>
-                    <div className="total-value">-</div>
-                  </div>
-                  <div className="total-row">
-                    <div className="total-label">TOTAL</div>
-                    <div className="total-value">{formatCurrency(total)}</div>
-                  </div>
+                    {/* Signatures */}
+                    <div className="signatures">
+                        <div className="sig-block">
+                            <span className="sig-label">Penerima,</span>
+                            <div className="sig-line"></div>
+                            <span className="sig-name"></span>
+                        </div>
+                        <div className="sig-block">
+                            <span className="sig-label">Hormat Kami,</span>
+                            <div className="sig-line"></div>
+                            <span className="sig-name">DIVA AC</span>
+                        </div>
+                    </div>
                 </div>
-              </div>
-
-              {/* ════════════════════ FOOTER ════════════════════ */}
-              <div className="footer-section">
-
-                {/* Notes */}
-                <div className="notes-area">
-                  <p className="notes-label">* Keterangan :</p>
-                  <p className="notes-text">
-                    garansi........bulan<br />
-                    hanya untuk spare part<br />
-                    yang di ganti *
-                  </p>
-                </div>
-
-                {/* Signatures */}
-                <div className="signatures">
-                  <div className="sig-block">
-                    <span className="sig-label">Penerima,</span>
-                    <div className="sig-line"></div>
-                    <span className="sig-name"></span>
-                  </div>
-                  <div className="sig-block">
-                    <span className="sig-label">Hormat Kami,</span>
-                    <div className="sig-line"></div>
-                    <span className="sig-name">DIVA AC</span>
-                  </div>
-                </div>
-
-              </div>
-
             </div>
         </div>
     );

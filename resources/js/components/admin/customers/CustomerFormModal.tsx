@@ -1,17 +1,33 @@
 import { useForm } from '@inertiajs/react';
-import { X, Loader2, Users } from 'lucide-react';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { toast } from 'sonner';
+import {
+    ContactFields,
+    contactLabels,
+    EMPTY_CONTACT,
+} from '@/components/admin/customers/ContactFields';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import { PasswordFields } from '@/components/admin/ui/PasswordFields';
+import { Modal } from '@/components/Modal';
 import { Input } from '@/components/ui/input';
-import { ModalShell } from '@/components/ui/ModalShell';
+import { useFillForm } from '@/hooks/use-fill-form';
 import { useLanguage } from '@/hooks/use-language';
-import type { Customer } from '@/types/admin'; // assume we'll move types to a shared file or we can define here
+import { fill } from '@/lib/utils';
+import type { Customer } from '@/types/admin';
 
 interface CustomerFormModalProps {
     isOpen: boolean;
     onClose: () => void;
     editingCustomer: Customer | null;
 }
+
+const EMPTY = {
+    ...EMPTY_CONTACT,
+    username: '',
+    password: '',
+    password_confirmation: '',
+};
 
 export function CustomerFormModal({
     isOpen,
@@ -23,258 +39,130 @@ export function CustomerFormModal({
     const {
         data,
         setData,
+        setDefaults,
         post,
         put,
         processing,
         errors,
-        reset,
-        clearErrors, isDirty
-    } = useForm({
-        nama_pelanggan: '',
-        username: '',
-        password: '',
-        password_confirmation: '',
-        no_telp: '',
-        email: '',
-        jenis_kelamin: 'L' as 'L' | 'P',
-        alamat: '',
-    });
+        clearErrors,
+        isDirty,
+    } = useForm(EMPTY);
 
-    useEffect(() => {
-        if (isOpen) {
-            clearErrors();
+    useFillForm(
+        { clearErrors, setDefaults, setData },
+        isOpen,
+        editingCustomer?.id,
+        (): typeof EMPTY =>
+            editingCustomer
+                ? {
+                      ...EMPTY,
+                      nama_pelanggan: editingCustomer.nama_pelanggan,
+                      no_telp: editingCustomer.no_telp ?? '',
+                      email: editingCustomer.email ?? '',
+                      jenis_kelamin: editingCustomer.jenis_kelamin ?? '',
+                      alamat: editingCustomer.alamat ?? '',
+                      username: editingCustomer.username ?? '',
+                  }
+                : EMPTY,
+    );
 
-            if (editingCustomer) {
-                setData({
-                    nama_pelanggan: editingCustomer.nama_pelanggan,
-                    username: (editingCustomer as any).username || '',
-                    password: '',
-                    password_confirmation: '',
-                    no_telp: editingCustomer.no_telp,
-                    email: editingCustomer.email,
-                    jenis_kelamin: editingCustomer.jenis_kelamin,
-                    alamat: editingCustomer.alamat,
-                });
-            } else {
-                reset();
-            }
-        }
-    }, [isOpen, editingCustomer]);
-
-    const handleClose = () => {
-        if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
+    const handleSubmit = () => {
+        const options = {
+            preserveScroll: true,
+            onSuccess: () => {
                 onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+                toast.success(
+                    fill(t(editingCustomer ? 'cus_updated' : 'cus_created'), {
+                        name: data.nama_pelanggan,
+                    }),
+                );
+            },
+        };
 
         if (editingCustomer) {
-            put(`/admin/customers/${editingCustomer.id}`, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    onClose();
-                    toast.success('Customer updated successfully');
-                    reset();
-                },
-            });
+            put(`/admin/customers/${editingCustomer.id}`, options);
         } else {
-            post('/admin/customers', {
-                preserveScroll: true,
-                onSuccess: () => {
-                    onClose();
-                    toast.success('Customer added successfully');
-                    reset();
-                },
-            });
+            post('/admin/customers', options);
         }
     };
 
-    return (
-        <ModalShell isDirty={isDirty} isOpen={isOpen} onClose={onClose} maxWidth="max-w-md">
-            <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                    {editingCustomer
-                        ? t('dash_edit_user')
-                        : t('dash_add_user')}
-                </h2>
-                <button
-                    onClick={handleClose}
-                    className="rounded-full p-2 text-[#1b1b18]/40 hover:bg-[#1b1b18]/5 dark:text-white/40 dark:hover:bg-white/5"
-                >
-                    <X className="size-6" />
-                </button>
-            </div>
+    const contact = contactLabels(t);
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-4">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                            Full Name
-                        </label>
+    // Customers added with a service have no gender or address yet, and the server
+    // does not save them without. Say so before someone presses Save.
+    const missing = editingCustomer
+        ? (Object.keys(contact) as (keyof typeof contact)[]).filter(
+              (field) => !editingCustomer[field],
+          )
+        : [];
+
+    return (
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            isDirty={isDirty}
+            title={editingCustomer ? t('cus_edit') : t('dash_add_customer')}
+            subtitle={editingCustomer?.nama_pelanggan}
+            maxWidthClassName="max-w-xl"
+            onSubmit={handleSubmit}
+            processing={processing}
+        >
+            <div className="space-y-5">
+                <ErrorSummary
+                    errors={errors}
+                    labels={{
+                        ...contact,
+                        username: t('auth_username'),
+                        password: t('dash_password'),
+                    }}
+                />
+
+                {missing.length > 0 && (
+                    <p className="rounded-xl border border-control bg-soft p-4">
+                        {fill(t('cus_missing'), {
+                            fields: missing
+                                .map((field) => contact[field])
+                                .join(', '),
+                        })}
+                    </p>
+                )}
+
+                <ContactFields data={data} errors={errors} onChange={setData} />
+
+                <h3 className="border-t border-line pt-5 text-lg font-bold">
+                    {t('cus_account')}
+                </h3>
+
+                <Field
+                    label={t('auth_username')}
+                    required={false}
+                    hint={t('usr_username_hint')}
+                    error={errors.username}
+                >
+                    {(control) => (
                         <Input
-                            value={data.nama_pelanggan}
-                            onChange={(e) =>
-                                setData('nama_pelanggan', e.target.value)
-                            }
-                            className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            placeholder="John Doe"
-                        />
-                        {errors.nama_pelanggan && (
-                            <span className="text-xs text-red-600">
-                                {errors.nama_pelanggan}
-                            </span>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                            Username
-                        </label>
-                        <Input
+                            {...control}
                             value={data.username}
                             onChange={(e) =>
                                 setData('username', e.target.value)
                             }
-                            className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            placeholder="johndoe"
+                            autoComplete="off"
+                            autoCapitalize="none"
                         />
-                        {errors.username && (
-                            <span className="text-xs text-red-600">
-                                {errors.username as string}
-                            </span>
-                        )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                {editingCustomer ? 'Password (Optional)' : 'Password'}
-                            </label>
-                            <Input
-                                type="password"
-                                value={data.password}
-                                onChange={(e) =>
-                                    setData('password', e.target.value)
-                                }
-                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            />
-                            {errors.password && (
-                                <span className="text-xs text-red-600">
-                                    {errors.password as string}
-                                </span>
-                            )}
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                Confirm Password
-                            </label>
-                            <Input
-                                type="password"
-                                value={data.password_confirmation}
-                                onChange={(e) =>
-                                    setData('password_confirmation', e.target.value)
-                                }
-                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            />
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                            Phone Number
-                        </label>
-                        <Input
-                            value={data.no_telp}
-                            onChange={(e) =>
-                                setData('no_telp', e.target.value)
-                            }
-                            className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            placeholder="08123456789"
-                        />
-                        {errors.no_telp && (
-                            <span className="text-xs text-red-600">
-                                {errors.no_telp}
-                            </span>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                            Email Address
-                        </label>
-                        <Input
-                            type="email"
-                            value={data.email}
-                            onChange={(e) =>
-                                setData('email', e.target.value)
-                            }
-                            className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                            placeholder="john@example.com"
-                        />
-                        {errors.email && (
-                            <span className="text-xs text-red-600">
-                                {errors.email}
-                            </span>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                            Gender
-                        </label>
-                        <select
-                            value={data.jenis_kelamin}
-                            onChange={(e) =>
-                                setData(
-                                    'jenis_kelamin',
-                                    e.target.value as 'L' | 'P'
-                                )
-                            }
-                            className="flex h-12 w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
-                        >
-                            <option value="L">Laki-laki (Male)</option>
-                            <option value="P">Perempuan (Female)</option>
-                        </select>
-                        {errors.jenis_kelamin && (
-                            <span className="text-xs text-red-600">
-                                {errors.jenis_kelamin}
-                            </span>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                            Address
-                        </label>
-                        <textarea
-                            value={data.alamat}
-                            onChange={(e) =>
-                                setData('alamat', e.target.value)
-                            }
-                            className="flex min-h-[80px] w-full rounded-2xl border border-transparent bg-[#1b1b18]/5 px-3 py-2 text-sm text-[#1b1b18] ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1b1b18] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/5 dark:text-white dark:ring-offset-[#1b1b18] dark:focus-visible:ring-white"
-                            placeholder="Full address"
-                        />
-                        {errors.alamat && (
-                            <span className="text-xs text-red-600">
-                                {errors.alamat}
-                            </span>
-                        )}
-                    </div>
-                </div>
-                <button
-                    disabled={processing}
-                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#1b1b18] text-sm font-black tracking-widest text-white uppercase shadow-xl transition-all hover:bg-black disabled:opacity-50 dark:bg-white dark:text-[#1b1b18]"
-                >
-                    {processing ? (
-                        <Loader2 className="size-5 animate-spin" />
-                    ) : (
-                        <>
-                            <Users className="size-5" />
-                            {t('dash_save_changes')}
-                        </>
                     )}
-                </button>
-            </form>
-        </ModalShell>
+                </Field>
+                <PasswordFields
+                    data={data}
+                    onChange={setData}
+                    error={errors.password}
+                    required={false}
+                    hint={t(
+                        editingCustomer
+                            ? 'ui_password_keep'
+                            : 'cus_password_hint',
+                    )}
+                />
+            </div>
+        </Modal>
     );
 }

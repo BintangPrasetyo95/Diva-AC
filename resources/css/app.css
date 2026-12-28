@@ -7,6 +7,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* For parts shared with the public pages: applies only where the admin layout is on the page. */
+@custom-variant admin (body:has([data-slot='sidebar-inset']) &);
+
 @theme {
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
@@ -59,6 +62,15 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* Admin pages, see docs/admin-ux.md */
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-panel: var(--panel);
+    --color-soft: var(--soft);
+    --color-line: var(--line);
+    --color-control: var(--control);
+    --color-danger: var(--danger);
 }
 
 :root {
@@ -95,6 +107,13 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+    --ink: #1b1b18; /* main text */
+    --ink-soft: #55554f; /* secondary text, placeholders */
+    --panel: #ffffff; /* cards, dialogs, fields */
+    --soft: #f4f4f2; /* hover, table head */
+    --line: #e2e2de; /* decorative dividers only */
+    --control: #85857e; /* borders of fields and buttons */
+    --danger: #b91c1c; /* error text */
 }
 
 .dark {
@@ -130,6 +149,13 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
+    --ink: #f5f5f3;
+    --ink-soft: #b8b8b1;
+    --panel: #121212;
+    --soft: #242422;
+    --line: #30302d;
+    --control: #7c7c75;
+    --danger: #f87171;
 }
 
 @layer base {
@@ -152,4 +178,24 @@
     html {
         scroll-behavior: smooth;
     }
+
+    /* The field with the focus stays clear of the Save bar of PageForm. */
+    html:has([data-save-bar]) {
+        scroll-padding-bottom: 8rem;
+    }
+}
+
+[data-sonner-toast][data-styled='true'] {
+    @apply admin:text-base;
+}
+
+/* Admin: messages stay above the Save bar of dialogs and pages. Sonner sets these inline. */
+body:has([data-slot='sidebar-inset']) [data-sonner-toaster] {
+    --offset-bottom: 6.5rem !important;
+    --mobile-offset-bottom: 9.5rem !important;
+}
+
+/* An older message must not cover the buttons of a question. It is back when the question closes. */
+body:has([role='alertdialog']) [data-sonner-toaster] {
+    visibility: hidden;
 }

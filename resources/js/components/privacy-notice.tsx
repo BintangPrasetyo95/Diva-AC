@@ -1,7 +1,11 @@
 import { useLanguage } from '@/hooks/use-language';
 
 /** One-line consent notice linking to the privacy policy; shown next to forms that collect personal data. */
-export default function PrivacyNotice({ className = '' }: { className?: string }) {
+export default function PrivacyNotice({
+    className = '',
+}: {
+    className?: string;
+}) {
     const { t } = useLanguage();
 
     return (

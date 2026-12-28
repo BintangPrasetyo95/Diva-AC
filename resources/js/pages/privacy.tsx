@@ -203,9 +203,15 @@ export default function Privacy({ settings }: { settings: Settings }) {
 
     const contacts = [
         settings?.email && { label: 'Email', value: settings.email },
-        settings?.phone && { label: language === 'id' ? 'Telepon' : 'Phone', value: settings.phone },
+        settings?.phone && {
+            label: language === 'id' ? 'Telepon' : 'Phone',
+            value: settings.phone,
+        },
         settings?.whatsapp && { label: 'WhatsApp', value: settings.whatsapp },
-        settings?.address && { label: language === 'id' ? 'Alamat' : 'Address', value: settings.address },
+        settings?.address && {
+            label: language === 'id' ? 'Alamat' : 'Address',
+            value: settings.address,
+        },
     ].filter(Boolean) as { label: string; value: string }[];
 
     return (
@@ -250,9 +256,14 @@ export default function Privacy({ settings }: { settings: Settings }) {
 
                     {c.sections.map((section) => (
                         <section key={section.title} className="mt-8">
-                            <h2 className="text-lg font-bold">{section.title}</h2>
+                            <h2 className="text-lg font-bold">
+                                {section.title}
+                            </h2>
                             {section.body?.map((p) => (
-                                <p key={p} className="mt-2 leading-relaxed text-[#1b1b18]/80 dark:text-white/80">
+                                <p
+                                    key={p}
+                                    className="mt-2 leading-relaxed text-[#1b1b18]/80 dark:text-white/80"
+                                >
                                     {p}
                                 </p>
                             ))}
@@ -268,12 +279,16 @@ export default function Privacy({ settings }: { settings: Settings }) {
 
                     <section className="mt-10 rounded-2xl border border-[#1b1b18]/10 p-6 dark:border-white/10">
                         <h2 className="text-lg font-bold">{c.contactTitle}</h2>
-                        <p className="mt-2 text-[#1b1b18]/80 dark:text-white/80">{c.contactIntro}</p>
+                        <p className="mt-2 text-[#1b1b18]/80 dark:text-white/80">
+                            {c.contactIntro}
+                        </p>
                         <ul className="mt-3 space-y-1 text-sm">
                             <li className="font-semibold">{name}</li>
                             {contacts.map((item) => (
                                 <li key={item.label}>
-                                    <span className="text-[#1b1b18]/50 dark:text-white/50">{item.label}: </span>
+                                    <span className="text-[#1b1b18]/50 dark:text-white/50">
+                                        {item.label}:{' '}
+                                    </span>
                                     {item.value}
                                 </li>
                             ))}

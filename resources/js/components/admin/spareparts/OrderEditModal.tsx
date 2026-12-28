@@ -1,9 +1,24 @@
 import { useForm } from '@inertiajs/react';
-import { Plus, Trash } from 'lucide-react';
-import React, { useEffect } from 'react';
+import React from 'react';
+import { toast } from 'sonner';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import {
+    linesTotal,
+    newLineKey,
+    partLabels,
+    PartLines,
+    partsPayload,
+} from '@/components/admin/ui/LineItems';
+import type { PartLine } from '@/components/admin/ui/LineItems';
 import { Modal } from '@/components/Modal';
-import { SearchableSelect } from '@/components/ui/searchable-select';
+import { Input } from '@/components/ui/input';
+import { useFillForm } from '@/hooks/use-fill-form';
 import { useLanguage } from '@/hooks/use-language';
+import { plainAmount } from '@/lib/money';
+import { fill, formatRupiah } from '@/lib/utils';
+import type { Sparepart } from '@/types/admin';
+import type { FlashToast } from '@/types/ui';
 
 interface OrderItem {
     id_sparepart: number;
@@ -12,22 +27,12 @@ interface OrderItem {
     harga_satuan: string;
 }
 
-interface Sparepart {
-    id: number;
-    nama_sparepart: string;
-    harga_sparepart: string;
-    stock_sparepart: number;
-}
-
 interface Order {
     id: number;
     customer_name: string;
     customer_phone: string;
     address: string;
-    tanggal_penjualan: string;
     total_harga: string;
-    status: string;
-    created_at: string;
     items: OrderItem[];
 }
 
@@ -35,8 +40,16 @@ interface OrderEditModalProps {
     isOpen: boolean;
     onClose: () => void;
     order: Order | null;
-    spareparts: Sparepart[];
+    spareparts: Pick<Sparepart, 'id' | 'nama_sparepart' | 'harga_sparepart'>[];
 }
+
+const linesOf = (order: Order): PartLine[] =>
+    order.items.map((item) => ({
+        key: newLineKey(),
+        id: String(item.id_sparepart),
+        qty: String(item.jumlah),
+        price: plainAmount(item.harga_satuan),
+    }));
 
 export function OrderEditModal({
     isOpen,
@@ -47,253 +60,182 @@ export function OrderEditModal({
     const { t } = useLanguage();
 
     const {
-        data: editData,
-        setData: setEditData,
+        data,
+        setData,
+        setDefaults,
+        setError,
+        transform,
         put,
-        reset,
         processing,
-        clearErrors, isDirty
+        errors: formErrors,
+        clearErrors,
+        isDirty,
     } = useForm({
         customer_name: '',
         customer_phone: '',
         address: '',
-        items: [] as {
-            id: number;
-            jumlah: number;
-            harga_satuan: number;
-            nama_sparepart?: string;
-        }[],
+        items: [] as PartLine[],
     });
 
-    useEffect(() => {
-        if (isOpen && order) {
-            setEditData({
-                customer_name: order.customer_name,
-                customer_phone: order.customer_phone,
-                address: order.address,
-                items: order.items.map((i) => ({
-                    id: i.id_sparepart,
-                    jumlah: i.jumlah,
-                    harga_satuan: Number(i.harga_satuan),
-                    nama_sparepart: i.nama_sparepart,
-                })),
-            });
-        } else if (!isOpen) {
-            reset();
-            clearErrors();
-        }
-    }, [isOpen, order]);
+    // Also has the lines: `items.0.jumlah`.
+    const errors: Partial<Record<string, string>> = formErrors;
 
-    const handleClose = () => {
-        if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
+    useFillForm(
+        { clearErrors, setDefaults, setData },
+        isOpen,
+        order?.id,
+        () => ({
+            customer_name: order?.customer_name ?? '',
+            customer_phone: order?.customer_phone ?? '',
+            address: order?.address ?? '',
+            items: order ? linesOf(order) : [],
+        }),
+    );
 
-    const submitEdit = (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (order) {
-            put(`/admin/spareparts/sell/${order.id}`, {
-                onSuccess: () => {
-                    onClose();
-                    reset();
-                },
-            });
-        }
-    };
-
-    const addItem = () => {
-        if (spareparts.length === 0) {
+    const handleSubmit = () => {
+        if (!order) {
             return;
         }
 
-        const defaultSp = spareparts[0];
-        setEditData('items', [
-            ...editData.items,
-            {
-                id: defaultSp.id,
-                jumlah: 1,
-                harga_satuan: Number(defaultSp.harga_sparepart),
-                nama_sparepart: defaultSp.nama_sparepart,
+        transform(({ items, ...values }) => ({
+            ...values,
+            items: partsPayload(items),
+        }));
+        put(`/admin/spareparts/sell/${order.id}`, {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                onClose();
+
+                // A refusal (already verified) shows its own message.
+                const refusal = page.flash?.toast as FlashToast | undefined;
+
+                if (refusal?.type !== 'error') {
+                    toast.success(fill(t('sell_updated'), { id: order.id }));
+                }
             },
-        ]);
+            onError: (received) => {
+                if (received.items?.endsWith('is required.')) {
+                    setError('items', t('sell_items_needed'));
+                }
+            },
+        });
     };
 
-    const removeItem = (idx: number) => {
-        const newItems = [...editData.items];
-        newItems.splice(idx, 1);
-        setEditData('items', newItems);
+    const labels: Record<string, string> = {
+        customer_name: t('cus_name'),
+        customer_phone: t('dash_phone_number'),
+        address: t('sell_address'),
+        ...partLabels(t, 'items', data.items.length),
     };
 
-    const updateItem = (idx: number, field: string, value: any) => {
-        const newItems = [...editData.items];
-        const item = newItems[idx];
+    /** The server sends '-' for an empty name, phone or address. */
+    const dashHint = (value: string) =>
+        value === '-' ? t('ui_phone_dash') : undefined;
 
-        if (field === 'id') {
-            const sp = spareparts.find((s) => s.id === Number(value));
-
-            if (sp) {
-                item.id = sp.id;
-                item.harga_satuan = Number(sp.harga_sparepart);
-                item.nama_sparepart = sp.nama_sparepart;
-            }
-        } else if (field === 'jumlah') {
-            item.jumlah = Number(value);
-        }
-
-        setEditData('items', newItems);
-    };
+    // Parts that were deleted from the stock are not on the order any more.
+    const savedTotal = Number(order?.total_harga ?? 0);
+    const openedTotal = order ? linesTotal(linesOf(order)) : 0;
 
     return (
-        <Modal isDirty={isDirty}
+        <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title={t('sell_edit_title')}
-            subtitle={t('sell_edit_desc')}
-            maxWidthClassName="max-w-md"
+            isDirty={isDirty}
+            title={t('sell_edit')}
+            subtitle={order && `#${order.id}`}
+            maxWidthClassName="max-w-3xl"
+            onSubmit={handleSubmit}
+            processing={processing}
+            summary={
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3 sm:justify-start">
+                    <span className="font-semibold">{t('dash_total')}</span>
+                    <span className="text-xl font-bold wrap-anywhere">
+                        {formatRupiah(linesTotal(data.items))}
+                    </span>
+                </p>
+            }
         >
-            <form onSubmit={submitEdit} className="space-y-4 py-2">
-                <div className="space-y-2">
-                    <label className="text-xs font-bold tracking-wider text-[#1b1b18]/70 uppercase dark:text-white/70">
-                        {t('sell_name_label')}
-                    </label>
-                    <input
-                        required
-                        value={editData.customer_name}
-                        onChange={(e) =>
-                            setEditData({
-                                ...editData,
-                                customer_name: e.target.value,
-                            })
-                        }
-                        className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-2 text-sm text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white"
-                    />
-                </div>
-                <div className="space-y-2">
-                    <label className="text-xs font-bold tracking-wider text-[#1b1b18]/70 uppercase dark:text-white/70">
-                        {t('sell_phone')}
-                    </label>
-                    <input
-                        required
-                        value={editData.customer_phone}
-                        onChange={(e) =>
-                            setEditData({
-                                ...editData,
-                                customer_phone: e.target.value,
-                            })
-                        }
-                        className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-2 text-sm text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white"
-                    />
-                </div>
-                <div className="space-y-2">
-                    <label className="text-xs font-bold tracking-wider text-[#1b1b18]/70 uppercase dark:text-white/70">
-                        {t('sell_address')}
-                    </label>
-                    <textarea
-                        required
-                        rows={3}
-                        value={editData.address}
-                        onChange={(e) =>
-                            setEditData({
-                                ...editData,
-                                address: e.target.value,
-                            })
-                        }
-                        className="w-full rounded-xl border border-[#1b1b18]/20 bg-transparent px-4 py-2 text-sm text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white"
-                    />
-                </div>
-                <div className="space-y-4 rounded-xl border border-[#1b1b18]/10 p-4 dark:border-white/10">
-                    <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold tracking-wider text-[#1b1b18]/70 uppercase dark:text-white/70">
-                            {t('sell_order_items')}
-                        </label>
-                        <button
-                            type="button"
-                            onClick={addItem}
-                            className="flex items-center gap-1 rounded-lg bg-[#1b1b18]/5 px-2 py-1 text-xs font-bold text-[#1b1b18] hover:bg-[#1b1b18]/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
-                        >
-                            <Plus className="size-3" /> Add Item
-                        </button>
-                    </div>
+            <div className="space-y-5">
+                <ErrorSummary errors={errors} labels={labels} />
 
-                    <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
-                        {editData.items.map((item, idx) => (
-                            <div key={idx} className="flex items-center gap-2">
-                                <div className="flex-1 w-full">
-                                    <SearchableSelect
-                                        value={item.id}
-                                        onChange={(val) =>
-                                            updateItem(idx, 'id', val)
-                                        }
-                                        placeholder="Select a sparepart..."
-                                        options={spareparts.map((sp) => ({
-                                            value: sp.id,
-                                            label: sp.nama_sparepart,
-                                        }))}
-                                        className="w-full!"
-                                    />
-                                </div>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    value={item.jumlah}
-                                    onChange={(e) =>
-                                        updateItem(idx, 'jumlah', e.target.value)
-                                    }
-                                    className="w-20 rounded-xl border border-[#1b1b18]/20 bg-transparent px-3 py-2 text-sm text-[#1b1b18] focus:border-red-600 focus:ring-1 focus:ring-red-600 focus:outline-none dark:border-white/20 dark:text-white"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => removeItem(idx)}
-                                    className="rounded-lg p-2 text-red-500 hover:bg-red-500/10"
-                                >
-                                    <Trash className="size-4" />
-                                </button>
-                            </div>
-                        ))}
-                        {editData.items.length === 0 && (
-                            <div className="text-center text-xs text-red-500">
-                                Must have at least one item.
-                            </div>
+                {Math.abs(savedTotal - openedTotal) >= 1 && (
+                    <p className="rounded-xl border border-control bg-soft p-4">
+                        {fill(t('svc_total_changed'), {
+                            saved: formatRupiah(savedTotal),
+                            lines: formatRupiah(openedTotal),
+                        })}
+                    </p>
+                )}
+
+                <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+                    <Field
+                        label={labels.customer_name}
+                        required
+                        hint={dashHint(data.customer_name)}
+                        error={errors.customer_name}
+                    >
+                        {(control) => (
+                            <Input
+                                {...control}
+                                value={data.customer_name}
+                                onChange={(e) =>
+                                    setData('customer_name', e.target.value)
+                                }
+                                autoComplete="off"
+                            />
                         )}
-                    </div>
-                    <div className="flex justify-between border-t border-[#1b1b18]/10 pt-2 text-sm font-bold dark:border-white/10">
-                        <span>Total:</span>
-                        <span>
-                            Rp{' '}
-                            {editData.items
-                                .reduce(
-                                    (acc, curr) =>
-                                        acc + curr.jumlah * curr.harga_satuan,
-                                    0,
-                                )
-                                .toLocaleString('id-ID')}
-                        </span>
-                    </div>
+                    </Field>
+                    <Field
+                        label={labels.customer_phone}
+                        required
+                        hint={dashHint(data.customer_phone)}
+                        error={errors.customer_phone}
+                    >
+                        {(control) => (
+                            <Input
+                                {...control}
+                                type="tel"
+                                value={data.customer_phone}
+                                onChange={(e) =>
+                                    setData('customer_phone', e.target.value)
+                                }
+                                autoComplete="off"
+                            />
+                        )}
+                    </Field>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-4 border-t border-[#1b1b18]/10 dark:border-white/10">
-                    <button
-                        type="button"
-                        onClick={handleClose}
-                        className="rounded-xl px-4 py-2 text-sm font-bold text-[#1b1b18]/70 transition-colors hover:bg-[#1b1b18]/5 dark:text-white/70 dark:hover:bg-white/5"
-                    >
-                        {t('dash_cancel')}
-                    </button>
-                    <button
-                        type="submit"
-                        disabled={processing || editData.items.length === 0}
-                        className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
-                    >
-                        {t('sell_save_changes')}
-                    </button>
-                </div>
-            </form>
+                <Field
+                    label={labels.address}
+                    required
+                    hint={dashHint(data.address)}
+                    error={errors.address}
+                >
+                    {(control) => (
+                        <textarea
+                            {...control}
+                            value={data.address}
+                            onChange={(e) => setData('address', e.target.value)}
+                        />
+                    )}
+                </Field>
+
+                <PartLines
+                    lines={data.items}
+                    onChange={(lines) => setData('items', lines)}
+                    onRemove={() => clearErrors()}
+                    parts={spareparts}
+                    savedParts={(order?.items ?? []).map((item) => ({
+                        id: item.id_sparepart,
+                        nama_sparepart: item.nama_sparepart,
+                        harga_sparepart: item.harga_satuan,
+                    }))}
+                    errors={errors}
+                    field="items"
+                    title={t('sell_order_items')}
+                    fixedPrice
+                />
+            </div>
         </Modal>
     );
 }

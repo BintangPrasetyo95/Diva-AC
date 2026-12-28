@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\CreateBookingAction;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use Illuminate\Http\Request;
@@ -25,6 +26,14 @@ class BookingQueueController extends Controller
         ]);
     }
 
+    /** Like the public form, but staff are logged in and need no bot check. */
+    public function store(Request $request)
+    {
+        (new CreateBookingAction)->execute($request->validate(CreateBookingAction::rules()));
+
+        return back()->with('success', 'Booking created.');
+    }
+
     public function updateStatus(Request $request, Booking $booking)
     {
         $validated = $request->validate([
@@ -39,8 +48,9 @@ class BookingQueueController extends Controller
     public function reschedule(Request $request, Booking $booking)
     {
         $validated = $request->validate([
-            'booking_date' => 'required|date',
-            'queue_order' => 'required|integer',
+            // The queue page starts at today, so an earlier date would make the booking disappear.
+            'booking_date' => 'required|date_format:Y-m-d|after_or_equal:today',
+            'queue_order' => 'required|integer|min:0|max:1000000',
         ]);
 
         $booking->update($validated);

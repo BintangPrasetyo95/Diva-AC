@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { useLanguage } from '@/hooks/use-language';
+import { translateError } from '@/lib/form-error';
 import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
@@ -12,22 +13,31 @@ export default function ConfirmPassword() {
 
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title={t('auth_confirm_title')} />
 
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('label_password') || 'Password'}</Label>
+                            <Label htmlFor="password">
+                                {t('label_password') || 'Password'}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder={t('placeholder_password') || 'Password'}
+                                placeholder={
+                                    t('placeholder_password') || 'Password'
+                                }
                                 autoComplete="current-password"
                                 autoFocus
                             />
 
-                            <InputError message={errors.password} />
+                            <InputError
+                                message={translateError(
+                                    errors.password ?? '',
+                                    t,
+                                )}
+                            />
                         </div>
 
                         <div className="flex items-center">
@@ -37,7 +47,7 @@ export default function ConfirmPassword() {
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}
-                                Confirm password
+                                {t('auth_confirm_button')}
                             </Button>
                         </div>
                     </div>
@@ -48,7 +58,6 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm your password',
-    description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
+    title: 'auth_confirm_title',
+    description: 'auth_confirm_description',
 };

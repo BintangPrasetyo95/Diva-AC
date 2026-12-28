@@ -18,13 +18,15 @@ class SyncJasasAction
 
         foreach ($jasas as $jasa) {
             $harga = (float) ($jasa['harga_jasa'] ?? 0);
+            $jumlah = (int) ($jasa['jumlah'] ?? 1);
 
             $service->jasas()->create([
                 'nama_jasa' => $jasa['nama_jasa'],
                 'harga_jasa' => $harga,
+                'jumlah' => $jumlah,
             ]);
 
-            $total += $harga;
+            $total += $harga * $jumlah;
         }
 
         return $total;

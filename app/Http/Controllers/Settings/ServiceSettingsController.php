@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ServiceItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,7 +38,7 @@ class ServiceSettingsController extends Controller
             'services.*.detailed_description_id' => 'nullable|string',
             'services.*.detailed_description_en' => 'nullable|string',
             'services.*.icon' => 'required|string',
-            'services.*.image' => 'nullable|string',
+            'services.*.image_file' => 'nullable|image|max:5120', // 5 MB, as the page says
             'services.*.is_active' => 'required|boolean',
         ]);
 
@@ -48,27 +47,26 @@ class ServiceSettingsController extends Controller
             ->pluck('id')
             ->toArray();
 
-        // Delete services not in the submitted list
-        ServiceItem::whereNotIn('id', $submittedIds)->get()->each(function ($service) {
-            if ($service->image && str_starts_with($service->image, 'services/')) {
-                Storage::disk('public')->delete($service->image);
+        // Upload first, so a failed upload changes nothing. The image path itself is never taken from the request.
+        $images = new UploadImageAction;
+
+        foreach (array_keys($validated['services']) as $index) {
+            unset($validated['services'][$index]['image_file']); // helper field
+
+            if ($request->hasFile("services.{$index}.image_file")) {
+                $validated['services'][$index]['image'] = $images->execute($request->file("services.{$index}.image_file"), 'services');
             }
+        }
+
+        // Delete services not in the submitted list
+        ServiceItem::whereNotIn('id', $submittedIds)->get()->each(function ($service) use ($images) {
             $service->delete();
+            $images->delete($service->image);
         });
 
         foreach ($validated['services'] as $index => $serviceData) {
             $id = $serviceData['id'];
             $isNew = ! is_numeric($id);
-
-            // Handle file upload
-            if ($request->hasFile("services.{$index}.image_file")) {
-                $action = new UploadImageAction;
-                $path = $action->execute($request->file("services.{$index}.image_file"), 'services');
-                $serviceData['image'] = $path;
-            }
-
-            // Remove helper fields
-            unset($serviceData['image_file']);
 
             // Set order based on array index
             $serviceData['order'] = $index;
@@ -78,7 +76,7 @@ class ServiceSettingsController extends Controller
                 $slug = Str::slug($serviceData['title_en'], '-', 'en');
                 $originalSlug = $slug;
                 $count = 1;
-                while (ServiceItem::where('slug', $slug)->exists()) {
+                while (ServiceItem::withTrashed()->where('slug', $slug)->exists()) { // the unique index covers deleted rows
                     $slug = $originalSlug.'-'.$count++;
                 }
                 $serviceData['slug'] = $slug;
@@ -87,13 +85,12 @@ class ServiceSettingsController extends Controller
             } else {
                 $service = ServiceItem::find($id, ['*']);
                 if ($service) {
-                    // Handle file upload and deletion of old image
-                    if ($request->hasFile("services.{$index}.image_file")) {
-                        $action = new UploadImageAction;
-                        $path = $action->execute($request->file("services.{$index}.image_file"), 'services', $service->image);
-                        $serviceData['image'] = $path;
-                    }
+                    $oldImage = $service->image;
                     $service->update($serviceData);
+
+                    if ($service->wasChanged('image')) {
+                        $images->delete($oldImage);
+                    }
                 }
             }
         }

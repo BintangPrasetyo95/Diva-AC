@@ -4,12 +4,19 @@ namespace Database\Seeders;
 
 use App\Models\Mobil;
 use App\Models\Pelanggan;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class MobilSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->skipDemoData()) {
+            return;
+        }
+
         $pelanggan1 = Pelanggan::first();
         $pelanggan2 = Pelanggan::skip(1)->first();
 

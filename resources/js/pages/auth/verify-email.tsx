@@ -1,32 +1,53 @@
 // Components
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useLanguage } from '@/hooks/use-language';
 import { logout } from '@/routes';
+import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
-export default function VerifyEmail({ status }: { status?: string }) {
+export default function VerifyEmail({
+    status,
+    mailFailed,
+}: {
+    status?: string;
+    mailFailed: boolean;
+}) {
     const { t } = useLanguage();
+    const { auth } = usePage().props;
 
     return (
         <>
-            <Head title="Email verification" />
+            <Head title={t('auth_verify_title')} />
 
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+            {mailFailed ? (
+                <div className="mb-4 text-center text-sm font-medium text-red-600">
+                    {t('auth_verify_mail_failed')}
                 </div>
+            ) : (
+                status === 'verification-link-sent' && (
+                    <div className="mb-4 text-center text-sm font-medium text-green-600">
+                        {t('auth_verify_sent')}
+                    </div>
+                )
             )}
+
+            <p className="mb-4 text-center text-sm">
+                {t('auth_verify_your_email')} <strong>{auth.user.email}</strong>
+                <br />
+                <TextLink href={edit()}>
+                    {t('auth_verify_change_email')}
+                </TextLink>
+            </p>
 
             <Form {...send.form()} className="space-y-6 text-center">
                 {({ processing }) => (
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            Resend verification email
+                            {t('auth_verify_resend')}
                         </Button>
 
                         <TextLink
@@ -43,7 +64,6 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'Verify email',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+    title: 'auth_verify_title',
+    description: 'auth_verify_description',
 };

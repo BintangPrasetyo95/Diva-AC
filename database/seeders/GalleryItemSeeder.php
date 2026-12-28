@@ -3,12 +3,19 @@
 namespace Database\Seeders;
 
 use App\Models\GalleryItem;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class GalleryItemSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->skipExistingContent(GalleryItem::class)) {
+            return;
+        }
+
         $images = [
             'g1.jpg',
             'g2.jpg',

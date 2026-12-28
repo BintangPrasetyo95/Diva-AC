@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ArchiveIsEncrypted;
 use Spatie\Backup\Notifications\Notifiable;
 use Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification;
 use Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification;
@@ -11,14 +12,18 @@ use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays;
 use Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes;
 
+// Folder on the disk that holds the backups. backup:clean deletes old zip files anywhere below it,
+// so it must never be empty (that means the whole disk) or a folder with uploaded images.
+$backupFolder = 'diva-ac-backups';
+$backupDisks = ['google'];
+
 return [
 
     'backup' => [
         /*
-         * The name of this application. You can use this name to monitor
-         * the backups.
+         * The folder the backups are written to. The monitor below checks the same one.
          */
-        'name' => '',
+        'name' => $backupFolder,
 
         'source' => [
             'files' => [
@@ -91,7 +96,7 @@ return [
              * For a complete list of available customization options, see https://github.com/spatie/db-dumper
              */
             'databases' => [
-                env('DB_CONNECTION', 'mysql'),
+                env('DB_CONNECTION', 'sqlite'), // same fallback as config/database.php
             ],
         ],
 
@@ -164,9 +169,7 @@ return [
             /*
              * The disk names on which the backups will be stored.
              */
-            'disks' => [
-                'google',
-            ],
+            'disks' => $backupDisks,
 
             /*
              * Determines whether to allow backups to continue when some targets fail instead of failing completely.
@@ -181,7 +184,7 @@ return [
 
         /*
          * The password to be used for archive encryption.
-         * Set to `null` to disable encryption.
+         * If it is empty the archive is NOT encrypted; the backup still runs, with a warning.
          */
         'password' => env('BACKUP_ARCHIVE_PASSWORD'),
 
@@ -199,7 +202,7 @@ return [
          * After creating the zip, verify it can be opened and contains files.
          * Recommended for critical backups but adds a small overhead.
          */
-        'verify_backup' => false,
+        'verify_backup' => true,
 
         /*
          * The number of attempts, in case the backup command encounters an exception
@@ -221,13 +224,15 @@ return [
      * the `Spatie\Backup\Notifications\Notifications` classes.
      */
     'notifications' => [
+        // Only problems are mailed. A success mail would also be sent while the backup is still
+        // running, so a broken mailer would make a good backup count as failed.
         'notifications' => [
             BackupHasFailedNotification::class => ['mail'],
             UnhealthyBackupWasFoundNotification::class => ['mail'],
             CleanupHasFailedNotification::class => ['mail'],
-            BackupWasSuccessfulNotification::class => ['mail'],
-            HealthyBackupWasFoundNotification::class => ['mail'],
-            CleanupWasSuccessfulNotification::class => ['mail'],
+            BackupWasSuccessfulNotification::class => [],
+            HealthyBackupWasFoundNotification::class => [],
+            CleanupWasSuccessfulNotification::class => [],
         ],
 
         /*
@@ -237,7 +242,9 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => 'your@example.com',
+            // Without a valid address nothing is mailed (problems still reach the log). It must not be
+            // null or invalid here: the package would then throw and stop the backup.
+            'to' => filter_var(env('BACKUP_NOTIFICATION_EMAIL'), FILTER_VALIDATE_EMAIL) ?: [],
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
@@ -297,24 +304,14 @@ return [
      */
     'monitor_backups' => [
         [
-            'name' => env('APP_NAME', 'laravel-backup'),
-            'disks' => ['local'],
+            'name' => $backupFolder,
+            'disks' => $backupDisks,
             'health_checks' => [
                 MaximumAgeInDays::class => 1,
                 MaximumStorageInMegabytes::class => 5000,
+                ArchiveIsEncrypted::class,
             ],
         ],
-
-        /*
-        [
-            'name' => 'name of the second app',
-            'disks' => ['local', 's3'],
-            'health_checks' => [
-                \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays::class => 1,
-                \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes::class => 5000,
-            ],
-        ],
-        */
     ],
 
     'cleanup' => [

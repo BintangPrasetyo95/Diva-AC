@@ -7,7 +7,9 @@ import {
 import { Canvas, useFrame } from '@react-three/fiber';
 import React, { useRef, useMemo } from 'react';
 import * as THREE from 'three';
+import DecorationBoundary from '@/components/decoration-boundary';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useHydrated } from '@/hooks/use-hydrated';
 
 function Bubble({
     index,
@@ -219,20 +221,18 @@ export default function FluidBubblesScene() {
     const { resolvedAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
 
-    const [mounted, setMounted] = React.useState(false);
-
-    React.useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    const activeIsDark = mounted ? isDark : false;
+    const hydrated = useHydrated();
+    const activeIsDark = hydrated ? isDark : false;
 
     return (
         <div
-            className={`absolute inset-0 w-full h-full ${activeIsDark ? 'bg-[#050505]' : 'bg-[#f8f9fa]'}`}
+            className={`absolute inset-0 h-full w-full ${activeIsDark ? 'bg-[#050505]' : 'bg-[#f8f9fa]'}`}
         >
             <Canvas camera={{ position: [0, 0, 18], fov: 45 }}>
-                <color attach="background" args={[activeIsDark ? '#050505' : '#f8f9fa']} />
+                <color
+                    attach="background"
+                    args={[activeIsDark ? '#050505' : '#f8f9fa']}
+                />
                 {activeIsDark ? (
                     <fog attach="fog" args={['#050505', 10, 30]} />
                 ) : (
@@ -258,7 +258,11 @@ export default function FluidBubblesScene() {
 
                 <React.Suspense fallback={null}>
                     <Bubbles isDark={activeIsDark} />
-                    <Environment preset={activeIsDark ? 'night' : 'night'} />
+                    <DecorationBoundary>
+                        <Environment
+                            preset={activeIsDark ? 'night' : 'night'}
+                        />
+                    </DecorationBoundary>
                 </React.Suspense>
 
                 <ContactShadows

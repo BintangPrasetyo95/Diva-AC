@@ -1,12 +1,36 @@
 import { useForm } from '@inertiajs/react';
-import { X,Loader2,Wrench,PlusCircle,Trash } from 'lucide-react';
-import React,{ useState,useEffect } from 'react';
+import { format } from 'date-fns';
+import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { ChoiceGroup } from '@/components/admin/ui/ChoiceGroup';
+import { ErrorSummary } from '@/components/admin/ui/ErrorSummary';
+import { Field } from '@/components/admin/ui/Field';
+import {
+    Line,
+    lineLabels,
+    LineList,
+    linesTotal,
+    newLineKey,
+    partLabels,
+    PartLines,
+    partsPayload,
+} from '@/components/admin/ui/LineItems';
+import type { PartLine } from '@/components/admin/ui/LineItems';
+import { Modal } from '@/components/Modal';
 import { Input } from '@/components/ui/input';
-import { ModalShell } from '@/components/ui/ModalShell';
 import { SearchableSelect } from '@/components/ui/searchable-select';
+import { useFillForm } from '@/hooks/use-fill-form';
 import { useLanguage } from '@/hooks/use-language';
-import type { Service,Mobil,Mekanik,Sparepart,User } from '@/types/admin';
+import { plainAmount } from '@/lib/money';
+import { contactLabel, fill, formatRupiah } from '@/lib/utils';
+import type {
+    Mekanik,
+    Mobil,
+    Service,
+    ServiceSparepart,
+    Sparepart,
+    User,
+} from '@/types/admin';
 
 interface ServiceFormModalProps {
     isOpen: boolean;
@@ -18,13 +42,85 @@ interface ServiceFormModalProps {
     users: User[];
 }
 
-type LineItem = {
-    type: 'jasa' | 'sparepart';
-    id?: number | string;
+interface LabourLine {
+    key: number;
     name: string;
-    qty: number | string;
-    price: number | string;
-};
+    qty: string;
+    price: string;
+}
+
+const STATUSES = ['antri', 'proses', 'selesai', 'batal'] as const;
+
+const newLabourLine = (name = '', price = '', qty = '1'): LabourLine => ({
+    key: newLineKey(),
+    name,
+    qty,
+    price,
+});
+
+/**
+ * The labour of a saved service. Old services have no labour rows, only the names in
+ * tipe_service and one amount: the first line gets that amount.
+ */
+function labourOf(service: Service): LabourLine[] {
+    if (service.jasas?.length) {
+        return service.jasas.map((job) =>
+            newLabourLine(
+                job.nama_jasa,
+                plainAmount(job.harga_jasa),
+                String(job.jumlah ?? 1),
+            ),
+        );
+    }
+
+    const names = service.tipe_service
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean);
+
+    return names.map((name, index) =>
+        newLabourLine(
+            name,
+            index === 0 ? plainAmount(service.harga_service) : '0',
+        ),
+    );
+}
+
+/** The price on this service, which can differ from the price in the stock list. */
+const priceOnBill = (part: ServiceSparepart) =>
+    part.pivot?.harga_satuan ?? part.harga_sparepart;
+
+const partsOf = (service: Service): PartLine[] =>
+    (service.spareparts ?? []).map((part) => ({
+        key: newLineKey(),
+        id: String(part.id),
+        qty: String(part.pivot?.jumlah ?? 1),
+        price: plainAmount(priceOnBill(part)),
+    }));
+
+const valuesOf = (service: Service | null) => ({
+    id_mobil: service ? String(service.id_mobil) : '',
+    // 'new' or the id of a registered customer.
+    id_pelanggan: 'new',
+    customer_name: '',
+    customer_email: '',
+    customer_phone: '',
+    no_polisi: '',
+    merk: '',
+    tipe: '',
+    warna: '',
+    id_mekanik: service ? String(service.id_mekanik) : '',
+    // The server may add a time, after a "T" or a space.
+    tanggal_service: service
+        ? service.tanggal_service.slice(0, 10)
+        : format(new Date(), 'yyyy-MM-dd'),
+    status_service: service?.status_service ?? 'antri',
+    catatan: service?.catatan ?? '',
+    jasas: service ? labourOf(service) : [newLabourLine()],
+    spareparts: service ? partsOf(service) : [],
+});
+
+const EMPTY = valuesOf(null);
 
 export function ServiceFormModal({
     isOpen,
@@ -36,603 +132,636 @@ export function ServiceFormModal({
     users,
 }: ServiceFormModalProps) {
     const { t } = useLanguage();
-    const [activeTab, setActiveTab] = useState<'existing' | 'new'>('existing');
+    const [carMode, setCarMode] = useState<'known' | 'new'>('known');
+    /** The labour as it was opened, as text: tells whether someone changed it. */
+    const openedLabour = useRef('');
 
-    const [lineItems, setLineItems] = useState<LineItem[]>([]);
+    const {
+        data,
+        setData,
+        setDefaults,
+        setError,
+        transform,
+        post,
+        put,
+        processing,
+        errors: formErrors,
+        clearErrors,
+        isDirty,
+    } = useForm(EMPTY);
 
-    const { data, setData, post, put, processing, errors, reset, clearErrors, isDirty } = useForm({
-        id_mobil: '',
-        id_pelanggan: 'new',
-        customer_name: '',
-        customer_email: '',
-        customer_phone: '',
-        no_polisi: '',
-        merk: '',
-        tipe: '',
-        warna: '',
-        id_mekanik: '',
-        tanggal_service: new Date().toISOString().split('T')[0],
-        tipe_service: '',
-        harga_service: '',
-        status_service: 'antri',
-        catatan: '',
-        spareparts: [] as any[],
-        jasas: [] as any[],
-    });
+    // Also has the lines: `jasas.0.harga_jasa`.
+    const errors: Partial<Record<string, string>> = formErrors;
 
-    useEffect(() => {
-        if (isOpen) {
+    useFillForm(
+        { clearErrors, setDefaults, setData },
+        isOpen,
+        editingService?.id,
+        () => {
+            const values = valuesOf(editingService);
+            openedLabour.current = JSON.stringify(values.jasas);
+
+            return values;
+        },
+    );
+
+    // Start with a registered car again after closing.
+    const [wasOpen, setWasOpen] = useState(isOpen);
+
+    if (isOpen !== wasOpen) {
+        setWasOpen(isOpen);
+        setCarMode('known');
+    }
+
+    const isNewCar = !editingService && carMode === 'new';
+    const isNewCustomer = isNewCar && data.id_pelanggan === 'new';
+
+    const updateLabour = (key: number, values: Partial<LabourLine>) =>
+        setData(
+            'jasas',
+            // A copy of the line: the saved values share the objects, and isDirty compares with them.
+            data.jasas.map((line) =>
+                line.key === key ? { ...line, ...values } : line,
+            ),
+        );
+
+    const handleSubmit = () => {
+        // An old service without labour rows keeps its own text and amount until
+        // someone changes the labour.
+        const keepsOldLabour =
+            editingService &&
+            !editingService.jasas?.length &&
+            JSON.stringify(data.jasas) === openedLabour.current;
+
+        // The labour price has no decimals in the database. Only old amounts have them.
+        const wrongLine = data.jasas.findIndex(({ price }) =>
+            price.includes('.'),
+        );
+
+        if (!keepsOldLabour && wrongLine >= 0) {
             clearErrors();
-
-            if (editingService) {
-                setActiveTab('existing');
-                
-                const initialLines: LineItem[] = [];
-
-                if (editingService.jasas && editingService.jasas.length > 0) {
-                    editingService.jasas.forEach((j: any) => {
-                        initialLines.push({
-                            type: 'jasa',
-                            name: j.nama_jasa,
-                            qty: 1,
-                            price: Number(j.harga_jasa)
-                        });
-                    });
-                } else if (editingService.tipe_service) {
-                    const parts = editingService.tipe_service.split(',').map(s => s.trim()).filter(Boolean);
-
-                    if (parts.length > 0) {
-                        initialLines.push({
-                            type: 'jasa',
-                            name: parts[0],
-                            qty: 1,
-                            price: Number(editingService.harga_service || 0)
-                        });
-
-                        for (let i = 1; i < parts.length; i++) {
-                            initialLines.push({
-                                type: 'jasa',
-                                name: parts[i],
-                                qty: 1,
-                                price: 0
-                            });
-                        }
-                    } else {
-                        initialLines.push({
-                            type: 'jasa',
-                            name: editingService.tipe_service,
-                            qty: 1,
-                            price: Number(editingService.harga_service || 0)
-                        });
-                    }
-                }
-
-                if (editingService.spareparts) {
-                    editingService.spareparts.forEach(sp => {
-                        initialLines.push({
-                            type: 'sparepart',
-                            id: sp.id,
-                            name: sp.nama_sparepart,
-                            qty: sp.pivot?.jumlah || 1,
-                            price: Number(sp.pivot?.harga_satuan || sp.harga_sparepart)
-                        });
-                    });
-                }
-                
-                setLineItems(initialLines);
-
-                setData({
-                    id_mobil: editingService.id_mobil.toString(),
-                    id_pelanggan: 'new',
-                    customer_name: '',
-                    customer_email: '',
-                    customer_phone: '',
-                    no_polisi: '',
-                    merk: '',
-                    tipe: '',
-                    warna: '',
-                    id_mekanik: editingService.id_mekanik.toString(),
-                    tanggal_service: editingService.tanggal_service.split('T')[0],
-                    tipe_service: editingService.tipe_service,
-                    harga_service: editingService.harga_service.toString(),
-                    status_service: editingService.status_service,
-                    catatan: editingService.catatan || '',
-                    spareparts: [],
-                    jasas: []
-                });
-            } else {
-                setActiveTab('existing');
-                setLineItems([]);
-                reset();
-            }
-        }
-    }, [isOpen, editingService]);
-
-    const handleClose = () => {
-        if (isDirty) {
-            if (window.confirm(t('confirm_unsaved_changes') || 'Anda memiliki perubahan yang belum disimpan. Yakin ingin menutup?')) {
-                onClose();
-            }
-        } else {
-            onClose();
-        }
-    };
-
-    useEffect(() => {
-        const jasas = lineItems.filter(li => li.type === 'jasa');
-        const sps = lineItems.filter(li => li.type === 'sparepart');
-        
-        const combinedTipeService = jasas.map(j => j.name).filter(Boolean).join(', ');
-        const totalHargaService = jasas.reduce((sum, j) => sum + (Number(j.price) * Number(j.qty)), 0);
-        
-        const mappedSpareparts = sps.map(sp => ({
-            id: sp.id,
-            jumlah: Number(sp.qty),
-            harga_satuan: Number(sp.price),
-            nama_sparepart: sp.name
-        }));
-
-        const mappedJasas = jasas.map(j => ({
-            nama_jasa: j.name,
-            harga_jasa: Number(j.price)
-        }));
-
-        setData(prev => ({
-            ...prev,
-            tipe_service: combinedTipeService,
-            harga_service: totalHargaService.toString(),
-            spareparts: mappedSpareparts,
-            jasas: mappedJasas
-        }));
-    }, [lineItems]);
-
-    const addJasa = () => {
-        setLineItems([...lineItems, { type: 'jasa', name: '', qty: 1, price: '' }]);
-    };
-
-    const addSparepart = () => {
-        setLineItems([...lineItems, {
-            type: 'sparepart',
-            id: '',
-            name: '',
-            qty: 1,
-            price: ''
-        }]);
-    };
-
-    const updateLineItem = (index: number, field: string, value: any) => {
-        const newItems = [...lineItems];
-        const item = newItems[index];
-        
-        if (item.type === 'sparepart' && field === 'id') {
-            const sp = spareparts.find(s => s.id === Number(value));
-
-            if (sp) {
-                item.id = sp.id;
-                item.name = sp.nama_sparepart;
-                item.price = Number(sp.harga_sparepart);
-            }
-        } else {
-            (item as any)[field] = value;
-        }
-
-        setLineItems(newItems);
-    };
-
-    const removeLineItem = (index: number) => {
-        const newItems = [...lineItems];
-        newItems.splice(index, 1);
-        setLineItems(newItems);
-    };
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        
-        if (!data.tipe_service) {
-            toast.error(t('msg_service_req', 'Tipe Service wajib diisi (Minimal 1 Jasa)'));
+            setError({
+                [`jasas.${wrongLine}.harga_jasa`]: t('svc_labour_decimals'),
+            } as never);
 
             return;
         }
 
+        transform(({ jasas, spareparts: parts, ...values }) => ({
+            ...values,
+            // Not on screen, so it must not cause an error.
+            ...(!isNewCustomer && {
+                customer_name: '',
+                customer_email: '',
+                customer_phone: '',
+            }),
+            no_polisi: values.no_polisi.toUpperCase(),
+            spareparts: partsPayload(parts),
+            ...(keepsOldLabour
+                ? {
+                      tipe_service: editingService.tipe_service,
+                      harga_service: Number(editingService.harga_service),
+                      jasas: [],
+                  }
+                : {
+                      tipe_service: jasas
+                          .map(({ name }) => name.trim())
+                          .filter(Boolean)
+                          .join(', '),
+                      harga_service: linesTotal(jasas),
+                      jasas: jasas.map(({ name, qty, price }) => ({
+                          nama_jasa: name,
+                          jumlah: Number(qty),
+                          harga_jasa: price === '' ? '' : Number(price),
+                      })),
+                  }),
+        }));
+
+        const options = {
+            preserveScroll: true,
+            onError: (received: Partial<Record<string, string>>) => {
+                // The server means the names of the labour lines, which have their own message.
+                if (!received.tipe_service?.endsWith('is required.')) {
+                    return;
+                }
+
+                if (data.jasas.length > 0) {
+                    clearErrors('tipe_service' as never);
+                } else {
+                    setError({
+                        tipe_service: t('svc_labour_needed'),
+                    } as never);
+                }
+            },
+            onSuccess: () => {
+                onClose();
+                toast.success(
+                    t(
+                        editingService
+                            ? 'dash_service_updated'
+                            : 'dash_service_created',
+                    ),
+                );
+            },
+        };
+
         if (editingService) {
-            put(`/admin/services/${editingService.id}`, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    onClose();
-                    toast.success(t('dash_service_updated', 'Service updated successfully'));
-                    reset();
-                },
-            });
+            put(`/admin/services/${editingService.id}`, options);
         } else {
-            const url = activeTab === 'new' ? '/admin/services/with-car' : '/admin/services';
-            post(url, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    onClose();
-                    toast.success(t('dash_service_created', 'Service created successfully'));
-                    reset();
-                },
-            });
+            post(
+                isNewCar ? '/admin/services/with-car' : '/admin/services',
+                options,
+            );
         }
     };
 
-    const totalHarga =
-        Number(data.harga_service || 0) +
-        data.spareparts.reduce(
-            (sum, sp) => sum + Number(sp.jumlah) * Number(sp.harga_satuan),
-            0
-        );
+    const labels: Record<string, string> = {
+        id_mobil: t('svc_car_pick'),
+        id_pelanggan: t('dash_customer'),
+        customer_name: t('cus_name'),
+        customer_email: t('dash_email'),
+        customer_phone: t('dash_phone_number'),
+        no_polisi: t('car_plate'),
+        merk: t('car_brand'),
+        tipe: t('car_model_name'),
+        warna: t('car_color'),
+        id_mekanik: t('dash_mechanic'),
+        tanggal_service: t('svc_date'),
+        status_service: t('dash_status'),
+        tipe_service: t('svc_labour'),
+        jasas: t('svc_labour'),
+        harga_service: t('dash_total'),
+        catatan: t('dash_notes'),
+        ...lineLabels(t, 'jasas', data.jasas.length, 'svc_labour_line', {
+            nama_jasa: t('svc_labour_name'),
+            jumlah: t('ui_line_qty'),
+            harga_jasa: t('ui_line_price'),
+        }),
+        ...partLabels(t, 'spareparts', data.spareparts.length),
+    };
+
+    /** The saved car or mechanic, when the list for new work no longer has it. */
+    const withSaved = (
+        options: { value: string; label: string }[],
+        savedId: number | undefined,
+        label: string,
+    ) =>
+        savedId === undefined ||
+        options.some(({ value }) => value === String(savedId))
+            ? options
+            : [{ value: String(savedId), label }, ...options];
+
+    const carOptions = withSaved(
+        mobils.map((car) => ({
+            value: String(car.id),
+            label: `${car.no_polisi} - ${[car.merk, car.model].filter(Boolean).join(' ')} - ${car.pelanggan?.nama_pelanggan ?? t('svc_customer_gone')}`,
+        })),
+        editingService?.id_mobil,
+        t('svc_car_gone'),
+    );
+
+    // The server sends 'Unknown' when the mechanic's account is deleted.
+    const savedMechanic = editingService?.mekanik?.nama_mekanik;
+    const mechanicOptions = withSaved(
+        mekaniks
+            .filter(({ nama_mekanik }) => nama_mekanik !== 'Unknown')
+            .map(({ id, nama_mekanik }) => ({
+                value: String(id),
+                label: nama_mekanik,
+            })),
+        editingService?.id_mekanik,
+        savedMechanic && savedMechanic !== 'Unknown'
+            ? savedMechanic
+            : t('svc_mechanic_gone'),
+    );
+
+    const labour = linesTotal(data.jasas);
+    const parts = linesTotal(data.spareparts);
+
+    // The server adds up the lines again. Deleted parts and old data can make that
+    // another total than the saved one.
+    const savedTotal = Number(editingService?.total_service ?? 0);
+    const openedTotal = editingService
+        ? linesTotal(labourOf(editingService)) +
+          linesTotal(partsOf(editingService))
+        : 0;
 
     return (
-        <ModalShell isDirty={isDirty} isOpen={isOpen} onClose={onClose} maxWidth="max-w-7xl">
-            <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-black tracking-tight text-[#1b1b18] uppercase dark:text-white">
-                    {editingService ? t('dash_edit_order') : t('dash_new_service')}
-                </h2>
-                <button
-                    type="button"
-                    onClick={handleClose}
-                    className="rounded-full p-2 transition-colors hover:bg-[#1b1b18]/10 dark:hover:bg-white/10 text-[#1b1b18] dark:text-white"
-                >
-                    <X className="size-6" />
-                </button>
-            </div>
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            isDirty={isDirty}
+            title={editingService ? t('svc_edit') : t('dash_new_service')}
+            subtitle={editingService && `SRV-${editingService.id}`}
+            maxWidthClassName="max-w-3xl"
+            onSubmit={handleSubmit}
+            processing={processing}
+            summary={
+                <>
+                    <p className="flex flex-wrap items-baseline justify-between gap-x-3 sm:justify-start">
+                        <span className="font-semibold">{t('dash_total')}</span>
+                        <span className="text-xl font-bold wrap-anywhere">
+                            {formatRupiah(labour + parts)}
+                        </span>
+                    </p>
+                    {parts > 0 && (
+                        <p className="text-sm text-ink-soft max-sm:hidden">
+                            {t('svc_labour')} {formatRupiah(labour)} +{' '}
+                            {t('svc_parts')} {formatRupiah(parts)}
+                        </p>
+                    )}
+                </>
+            }
+        >
+            <div className="space-y-5">
+                <ErrorSummary errors={errors} labels={labels} />
 
-            <form onSubmit={handleSubmit} autoComplete="off">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                    {/* Left Column: Basic Info */}
-                    <div className="lg:col-span-1 space-y-6">
-                        {!editingService && (
-                            <div className="flex rounded-2xl bg-[#1b1b18]/5 p-1 dark:bg-white/5">
-                                <button
-                                    type="button"
-                                    onClick={() => setActiveTab('existing')}
-                                    className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
-                                        activeTab === 'existing'
-                                            ? 'bg-white text-[#1b1b18] shadow-sm dark:bg-[#1b1b18] dark:text-white'
-                                            : 'text-[#1b1b18]/50 hover:text-[#1b1b18] dark:text-white/50 dark:hover:text-white'
-                                    }`}
-                                >
-                                    {t('dash_select_car', 'Pilih Mobil')}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setActiveTab('new')}
-                                    className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
-                                        activeTab === 'new'
-                                            ? 'bg-white text-[#1b1b18] shadow-sm dark:bg-[#1b1b18] dark:text-white'
-                                            : 'text-[#1b1b18]/50 hover:text-[#1b1b18] dark:text-white/50 dark:hover:text-white'
-                                    }`}
-                                >
-                                    {t('dash_new_car', 'Mobil Baru')}
-                                </button>
-                            </div>
-                        )}
+                {Math.abs(savedTotal - openedTotal) >= 1 && (
+                    <p className="rounded-xl border border-control bg-soft p-4">
+                        {fill(t('svc_total_changed'), {
+                            saved: formatRupiah(savedTotal),
+                            lines: formatRupiah(openedTotal),
+                        })}
+                    </p>
+                )}
 
-                        {activeTab === 'new' && !editingService ? (
-                            <div className="space-y-4">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                        {t('dash_customer', 'Pelanggan')}
-                                    </label>
-                                    <SearchableSelect
-                                        value={data.id_pelanggan}
-                                        onChange={(val) => setData('id_pelanggan', val)}
-                                        options={[
-                                            { value: 'new', label: t('dash_new_customer', '+ Pelanggan Baru') },
-                                            ...users.map((u) => ({
-                                                value: u.id.toString(),
-                                                label: `${u.nama_pelanggan} (${u.email})`,
-                                            })),
-                                        ]}
-                                    />
-                                </div>
+                <h3 className="text-lg font-bold">{t('svc_section_car')}</h3>
 
-                                {data.id_pelanggan === 'new' && (
-                                    <>
-                                        <div className="space-y-2">
-                                            <Input
-                                                placeholder={t('dash_customer_name', 'Nama Pelanggan')}
-                                                value={data.customer_name}
-                                                onChange={(e) => setData('customer_name', e.target.value)}
-                                                autoComplete="off"
-                                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                                required
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Input
-                                                type="email"
-                                                placeholder={t('dash_email', 'Email')}
-                                                value={data.customer_email}
-                                                onChange={(e) => setData('customer_email', e.target.value)}
-                                                autoComplete="off"
-                                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                                required
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Input
-                                                placeholder={t('dash_phone_optional', 'No. Telepon (Opsional)')}
-                                                value={data.customer_phone}
-                                                onChange={(e) => setData('customer_phone', e.target.value)}
-                                                autoComplete="off"
-                                                className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                            />
-                                        </div>
-                                    </>
-                                )}
+                {!editingService && (
+                    <ChoiceGroup
+                        label={t('svc_car_mode')}
+                        value={carMode}
+                        onChange={(mode) => {
+                            clearErrors();
+                            setCarMode(mode);
+                        }}
+                        options={[
+                            ['known', t('svc_car_known')],
+                            ['new', t('svc_car_new')],
+                        ]}
+                    />
+                )}
 
-                                <div className="space-y-2">
+                {isNewCar ? (
+                    <>
+                        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+                            <Field
+                                label={labels.no_polisi}
+                                required
+                                error={errors.no_polisi}
+                            >
+                                {(control) => (
                                     <Input
-                                        placeholder={t('dash_license_plate', 'Nomor Polisi')}
+                                        {...control}
                                         value={data.no_polisi}
-                                        onChange={(e) => setData('no_polisi', e.target.value.toUpperCase())}
+                                        onChange={(e) =>
+                                            setData('no_polisi', e.target.value)
+                                        }
+                                        placeholder={t('car_plate_example')}
                                         autoComplete="off"
-                                        className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5 uppercase"
-                                        required
+                                        autoCapitalize="characters"
+                                        className={`${control.className} not-placeholder-shown:uppercase`}
                                     />
-                                    {errors.no_polisi && <span className="text-xs text-red-600">{errors.no_polisi}</span>}
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
+                                )}
+                            </Field>
+                            <Field
+                                label={labels.merk}
+                                required
+                                error={errors.merk}
+                            >
+                                {(control) => (
                                     <Input
-                                        placeholder={t('dash_brand', 'Merk')}
+                                        {...control}
                                         value={data.merk}
-                                        onChange={(e) => setData('merk', e.target.value)}
+                                        onChange={(e) =>
+                                            setData('merk', e.target.value)
+                                        }
+                                        placeholder={t('car_brand_example')}
                                         autoComplete="off"
-                                        className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                        required
                                     />
+                                )}
+                            </Field>
+                            <Field
+                                label={labels.tipe}
+                                required
+                                error={errors.tipe}
+                            >
+                                {(control) => (
                                     <Input
-                                        placeholder={t('dash_car_type', 'Tipe Mobil')}
+                                        {...control}
                                         value={data.tipe}
-                                        onChange={(e) => setData('tipe', e.target.value)}
+                                        onChange={(e) =>
+                                            setData('tipe', e.target.value)
+                                        }
+                                        placeholder={t('car_model_example')}
                                         autoComplete="off"
-                                        className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                        required
                                     />
-                                </div>
-                                <Input
-                                    placeholder={t('dash_color_optional', 'Warna (Opsional)')}
-                                    value={data.warna}
-                                    onChange={(e) => setData('warna', e.target.value)}
-                                    className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                />
-                            </div>
-                        ) : (
-                            <div className="space-y-4">
-                                {activeTab === 'existing' || editingService ? (
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                            {t('dash_car', 'Mobil')}
-                                        </label>
-                                        <SearchableSelect
-                                            value={data.id_mobil}
-                                            onChange={(val) => setData('id_mobil', val)}
-                                            placeholder={t('dash_select_car', 'Pilih Mobil')}
-                                            options={mobils.map((m) => ({
-                                                value: m.id.toString(),
-                                                label: `${m.pelanggan?.nama_pelanggan} - ${m.merk} (${m.no_polisi})`,
-                                            }))}
-                                        />
-                                        {errors.id_mobil && <span className="text-xs text-red-600">{errors.id_mobil}</span>}
-                                    </div>
-                                ) : null}
-                            </div>
-                        )}
+                                )}
+                            </Field>
+                            <Field
+                                label={labels.warna}
+                                required={false}
+                                error={errors.warna}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        value={data.warna}
+                                        onChange={(e) =>
+                                            setData('warna', e.target.value)
+                                        }
+                                        placeholder={t('car_color_example')}
+                                        autoComplete="off"
+                                    />
+                                )}
+                            </Field>
+                        </div>
 
-                        <div className="space-y-4 mt-4">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                    {t('dash_mechanic', 'Mekanik')}
-                                </label>
-                                <SearchableSelect
-                                    value={data.id_mekanik}
-                                    onChange={(val) => setData('id_mekanik', val)}
-                                    placeholder={t('dash_select_mechanic', 'Pilih Mekanik')}
-                                    options={mekaniks.map((m) => ({
-                                        value: m.id.toString(),
-                                        label: m.nama_mekanik,
-                                    }))}
-                                />
-                                {errors.id_mekanik && <span className="text-xs text-red-600">{errors.id_mekanik}</span>}
-                            </div>
+                        <ChoiceGroup
+                            label={t('svc_owner_mode')}
+                            value={isNewCustomer ? 'new' : 'known'}
+                            onChange={(mode) => {
+                                clearErrors();
+                                setData(
+                                    'id_pelanggan',
+                                    mode === 'new' ? 'new' : '',
+                                );
+                            }}
+                            options={[
+                                ['new', t('car_owner_new')],
+                                ['known', t('car_owner_known')],
+                            ]}
+                        />
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                    {t('dash_service_date', 'Tanggal Service')}
-                                </label>
-                                <Input
-                                    type="date"
-                                    value={data.tanggal_service}
-                                    onChange={(e) => setData('tanggal_service', e.target.value)}
-                                    className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
+                        {isNewCustomer ? (
+                            <>
+                                <Field
+                                    label={labels.customer_name}
                                     required
-                                />
-                                {errors.tanggal_service && <span className="text-xs text-red-600">{errors.tanggal_service}</span>}
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                    {t('dash_status', 'Status')}
-                                </label>
-                                <SearchableSelect
-                                    value={data.status_service}
-                                    onChange={(val) => setData('status_service', val)}
-                                    options={[
-                                        { value: 'antri', label: t('dash_service_queue') },
-                                        { value: 'proses', label: t('dash_service_process') },
-                                        { value: 'selesai', label: t('dash_service_done') },
-                                        { value: 'batal', label: t('dash_service_cancel') },
-                                    ]}
-                                />
-                                {errors.status_service && <span className="text-xs text-red-600">{errors.status_service}</span>}
-                            </div>
-
-
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black tracking-widest text-[#1b1b18]/40 dark:text-white/60 uppercase">
-                                    {t('dash_additional_notes', 'Catatan Tambahan')}
-                                </label>
-                                <Input
-                                    value={data.catatan}
-                                    onChange={(e) => setData('catatan', e.target.value)}
-                                    className="h-12 rounded-2xl border-transparent bg-[#1b1b18]/5 dark:bg-white/5"
-                                    placeholder={t('dash_optional', 'Opsional')}
-                                />
-                                {errors.catatan && <span className="text-xs text-red-600">{errors.catatan}</span>}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Column: Invoice Editor */}
-                    <div className="lg:col-span-2 sticky top-6 self-start">
-                        <div className="rounded-3xl bg-[#1b1b18]/5 p-6 dark:bg-white/5 border border-[#1b1b18]/10 dark:border-white/10">
-                            <div className="flex items-center justify-between mb-6">
-                                <h3 className="text-lg font-black tracking-widest uppercase text-[#1b1b18] dark:text-white">
-                                    {t('dash_invoice_items', 'Invoice & Item Service')}
-                                </h3>
-                                <div className="flex gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={addJasa}
-                                        className="flex items-center gap-1 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 px-3 py-2 text-xs font-bold hover:bg-blue-500/20 transition-colors"
-                                    >
-                                        <PlusCircle className="size-4" /> {t('dash_jasa', 'Jasa')}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={addSparepart}
-                                        className="flex items-center gap-1 rounded-xl bg-green-500/10 text-green-600 dark:text-green-400 px-3 py-2 text-xs font-bold hover:bg-green-500/20 transition-colors"
-                                    >
-                                        <PlusCircle className="size-4" /> {t('dash_sparepart', 'Sparepart')}
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm text-[#1b1b18] dark:text-white border-collapse min-w-125">
-                                    <thead>
-                                        <tr className="border-b border-[#1b1b18]/10 dark:border-white/10 text-[10px] font-black uppercase tracking-wider text-[#1b1b18]/50 dark:text-white/50">
-                                            <th className="pb-3 w-5/12 pl-2">{t('dash_item', 'Item')}</th>
-                                            <th className="pb-3 text-right w-1/3">{t('dash_unit_price', 'Harga Satuan')}</th>
-                                            <th className="pb-3 text-right w-1/4">{t('dash_total', 'Total')}</th>
-                                            <th className="pb-3 text-center w-10"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-[#1b1b18]/5 dark:divide-white/5">
-                                        {lineItems.map((item, idx) => (
-                                            <tr key={idx} className="group hover:bg-[#1b1b18]/5 dark:hover:bg-white/5 transition-colors">
-                                                <td className="py-3 px-2">
-                                                    {item.type === 'jasa' ? (
-                                                        <div className="flex flex-col gap-1">
-                                                            <Input 
-                                                                placeholder={t('dash_jasa_name', 'Nama Jasa...')}
-                                                                value={item.name}
-                                                                onChange={(e) => updateLineItem(idx, 'name', e.target.value)}
-                                                                autoComplete="off"
-                                                                className="h-9 text-sm rounded-xl border-transparent bg-white dark:bg-[#121212] shadow-sm"
-                                                            />
-                                                            <div className="text-[10px] font-bold text-blue-500 uppercase tracking-widest ml-1">{t('dash_jasa', 'Jasa')}</div>
-                                                        </div>
-                                                    ) : (
-                                                        <div className="flex flex-col gap-1">
-                                                            <SearchableSelect
-                                                                value={item.id?.toString() || ''}
-                                                                onChange={(val) => updateLineItem(idx, 'id', val)}
-                                                                placeholder={t('dash_choose_sparepart', '- Pilih Sparepart -')}
-                                                                options={spareparts.map((part) => ({
-                                                                    value: part.id.toString(),
-                                                                    label: part.nama_sparepart,
-                                                                }))}
-                                                            />
-                                                            <div className="flex items-center gap-2 ml-1 mt-1">
-                                                                <span className="text-[10px] font-bold text-green-500 uppercase tracking-widest">{t('dash_part', 'Part')}</span>
-                                                                <div className="flex items-center gap-1">
-                                                                    <span className="text-xs text-[#1b1b18]/50 dark:text-white/50">{t('dash_qty', 'Qty:')}</span>
-                                                                    <Input
-                                                                        type="number"
-                                                                        min="1"
-                                                                        value={item.qty}
-                                                                        onChange={(e) => updateLineItem(idx, 'qty', e.target.value)}
-                                                                        className="h-7 w-16 text-xs px-2 py-0 rounded-lg border-transparent bg-white dark:bg-[#121212] shadow-sm"
-                                                                    />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </td>
-                                                <td className="py-3 px-2 text-right align-top pt-4">
-                                                    <div className="relative flex items-center justify-end">
-                                                        <span className="absolute left-3 text-[#1b1b18]/50 dark:text-white/50 text-xs">Rp</span>
-                                                        <Input 
-                                                            type="number"
-                                                            min="0"
-                                                            placeholder="0"
-                                                            value={item.price}
-                                                            onChange={(e) => updateLineItem(idx, 'price', e.target.value)}
-                                                            className="h-9 w-full text-right text-sm font-medium rounded-xl border-transparent bg-white dark:bg-[#121212] shadow-sm pl-8"
-                                                        />
-                                                    </div>
-                                                </td>
-                                                <td className="py-3 pl-2 text-right font-bold whitespace-nowrap align-top pt-5">
-                                                    Rp {(Number(item.qty) * Number(item.price)).toLocaleString('id-ID')}
-                                                </td>
-                                                <td className="py-3 text-center align-top pt-4">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeLineItem(idx)}
-                                                        className="p-2 text-red-500/50 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
-                                                    >
-                                                        <Trash className="size-4" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        {lineItems.length === 0 && (
-                                            <tr>
-                                                <td colSpan={4} className="py-8 text-center text-sm text-[#1b1b18]/40 dark:text-white/40">
-                                                    {t('dash_no_items', 'Belum ada item yang ditambahkan.')}<br/>
-                                                    {t('dash_click', 'Klik')} <strong>{t('dash_add_jasa', '+ Jasa')}</strong> {t('dash_or', 'atau')} <strong>{t('dash_add_sparepart', '+ Sparepart')}</strong> {t('dash_to_start', 'untuk memulai.')}
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                    <tfoot>
-                                        <tr className="border-t-2 border-dashed border-[#1b1b18]/20 dark:border-white/20">
-                                            <td colSpan={2} className="pt-6 pb-2 text-xs font-black tracking-widest uppercase text-[#1b1b18]/70 dark:text-white/70">
-                                                {t('dash_total', 'Total')}
-                                            </td>
-                                            <td colSpan={2} className="pt-6 pb-2 pr-10 text-right text-xl font-black text-red-600 dark:text-red-400 whitespace-nowrap">
-                                                Rp {totalHarga.toLocaleString('id-ID')}
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                            </div>
-                            
-                            {errors.tipe_service && <div className="mt-2 text-xs text-red-600">{errors.tipe_service}</div>}
-
-                            <div className="mt-8">
-                                <button
-                                    disabled={processing || lineItems.length === 0}
-                                    className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#1b1b18] text-sm font-black tracking-widest text-white uppercase shadow-xl transition-all hover:bg-black disabled:opacity-50 dark:bg-white dark:text-[#1b1b18]"
+                                    error={errors.customer_name}
                                 >
-                                    {processing ? (
-                                        <Loader2 className="size-5 animate-spin" />
-                                    ) : (
-                                        <>
-                                            <Wrench className="size-5" />
-                                            {t('dash_save_changes')}
-                                        </>
+                                    {(control) => (
+                                        <Input
+                                            {...control}
+                                            value={data.customer_name}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'customer_name',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder={t('placeholder_name')}
+                                            autoComplete="off"
+                                        />
                                     )}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                                </Field>
+                                <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+                                    <Field
+                                        label={labels.customer_email}
+                                        required
+                                        error={errors.customer_email}
+                                    >
+                                        {(control) => (
+                                            <Input
+                                                {...control}
+                                                type="email"
+                                                value={data.customer_email}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'customer_email',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder={t(
+                                                    'placeholder_email',
+                                                )}
+                                                autoComplete="off"
+                                            />
+                                        )}
+                                    </Field>
+                                    <Field
+                                        label={labels.customer_phone}
+                                        required={false}
+                                        error={errors.customer_phone}
+                                    >
+                                        {(control) => (
+                                            <Input
+                                                {...control}
+                                                type="tel"
+                                                value={data.customer_phone}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'customer_phone',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder={t(
+                                                    'ui_example_phone',
+                                                )}
+                                                autoComplete="off"
+                                            />
+                                        )}
+                                    </Field>
+                                </div>
+                                <p className="text-sm text-ink-soft">
+                                    {t('svc_customer_later')}
+                                </p>
+                            </>
+                        ) : (
+                            <Field
+                                label={labels.id_pelanggan}
+                                required
+                                hint={t('car_owner_hint')}
+                                error={errors.id_pelanggan}
+                            >
+                                {(control) => (
+                                    <SearchableSelect
+                                        {...control}
+                                        value={data.id_pelanggan}
+                                        // '' is a cleared field, never the choice 'new'.
+                                        onChange={(id) =>
+                                            setData('id_pelanggan', String(id))
+                                        }
+                                        options={users.map((user) => ({
+                                            value: String(user.id),
+                                            label: contactLabel(
+                                                user.name,
+                                                user.no_telp,
+                                                user.email,
+                                            ),
+                                        }))}
+                                    />
+                                )}
+                            </Field>
+                        )}
+                    </>
+                ) : (
+                    <Field
+                        label={labels.id_mobil}
+                        required
+                        hint={t('svc_car_pick_hint')}
+                        error={errors.id_mobil}
+                    >
+                        {(control) => (
+                            <SearchableSelect
+                                {...control}
+                                value={data.id_mobil}
+                                onChange={(id) =>
+                                    setData('id_mobil', String(id))
+                                }
+                                options={carOptions}
+                            />
+                        )}
+                    </Field>
+                )}
+
+                <h3 className="border-t border-line pt-5 text-lg font-bold">
+                    {t('svc_section_work')}
+                </h3>
+
+                <Field
+                    label={labels.id_mekanik}
+                    required
+                    error={errors.id_mekanik}
+                >
+                    {(control) => (
+                        <SearchableSelect
+                            {...control}
+                            value={data.id_mekanik}
+                            onChange={(id) => setData('id_mekanik', String(id))}
+                            options={mechanicOptions}
+                        />
+                    )}
+                </Field>
+
+                <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+                    <Field
+                        label={labels.tanggal_service}
+                        required
+                        error={errors.tanggal_service}
+                    >
+                        {(control) => (
+                            <Input
+                                {...control}
+                                type="date"
+                                value={data.tanggal_service}
+                                onChange={(e) =>
+                                    setData('tanggal_service', e.target.value)
+                                }
+                            />
+                        )}
+                    </Field>
+                    <Field
+                        label={labels.status_service}
+                        required
+                        error={errors.status_service}
+                    >
+                        {(control) => (
+                            <select
+                                {...control}
+                                value={data.status_service}
+                                onChange={(e) =>
+                                    setData(
+                                        'status_service',
+                                        e.target
+                                            .value as Service['status_service'],
+                                    )
+                                }
+                            >
+                                {STATUSES.map((status) => (
+                                    <option key={status} value={status}>
+                                        {t(`svc_status_${status}`)}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+                    </Field>
                 </div>
-            </form>
-        </ModalShell>
+
+                <LineList
+                    title={t('svc_labour')}
+                    hint={t('svc_labour_hint')}
+                    error={errors.tipe_service ?? errors.jasas}
+                    addLabel={t('svc_labour_add')}
+                    onAdd={() =>
+                        setData('jasas', [...data.jasas, newLabourLine()])
+                    }
+                >
+                    {data.jasas.map((line, index) => (
+                        <Line
+                            key={line.key}
+                            name={fill(t('svc_labour_line'), {
+                                number: index + 1,
+                            })}
+                            line={line}
+                            onChange={(values) =>
+                                updateLabour(line.key, values)
+                            }
+                            onRemove={() => {
+                                setData(
+                                    'jasas',
+                                    data.jasas.filter(
+                                        ({ key }) => key !== line.key,
+                                    ),
+                                );
+                                clearErrors();
+                            }}
+                            errors={{
+                                name: errors[`jasas.${index}.nama_jasa`],
+                                qty: errors[`jasas.${index}.jumlah`],
+                                price: errors[`jasas.${index}.harga_jasa`],
+                            }}
+                            nameLabel={t('svc_labour_name')}
+                        >
+                            {(control) => (
+                                <Input
+                                    {...control}
+                                    value={line.name}
+                                    onChange={(e) =>
+                                        updateLabour(line.key, {
+                                            name: e.target.value,
+                                        })
+                                    }
+                                    placeholder={t('svc_labour_example')}
+                                    autoComplete="off"
+                                />
+                            )}
+                        </Line>
+                    ))}
+                </LineList>
+
+                <PartLines
+                    lines={data.spareparts}
+                    onChange={(lines) => setData('spareparts', lines)}
+                    onRemove={() => clearErrors()}
+                    parts={spareparts}
+                    savedParts={(editingService?.spareparts ?? []).map(
+                        (part) => ({
+                            id: part.id,
+                            nama_sparepart: part.nama_sparepart,
+                            harga_sparepart: priceOnBill(part),
+                        }),
+                    )}
+                    errors={errors}
+                    field="spareparts"
+                    title={t('svc_parts')}
+                    hint={t('svc_parts_hint')}
+                />
+
+                <Field
+                    label={labels.catatan}
+                    required={false}
+                    error={errors.catatan}
+                >
+                    {(control) => (
+                        <textarea
+                            {...control}
+                            value={data.catatan}
+                            onChange={(e) => setData('catatan', e.target.value)}
+                        />
+                    )}
+                </Field>
+            </div>
+        </Modal>
     );
 }

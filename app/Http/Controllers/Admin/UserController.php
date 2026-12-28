@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,11 +23,13 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'username' => 'required|string|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', Password::default(), 'confirmed'],
             'role' => ['required', Rule::in(['admin', 'mekanik', 'customer'])],
         ]);
 
@@ -46,12 +49,14 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->lowercaseEmail($request);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'username' => ['required', 'string', 'max:255', Rule::unique('users')->ignore($user->id)],
             'role' => ['required', Rule::in(['admin', 'mekanik', 'customer'])],
-            'password' => 'nullable|string|min:8|confirmed',
+            'password' => ['nullable', 'string', Password::default(), 'confirmed'],
         ]);
 
         if ($user->id === auth()->id() && $validated['role'] !== $user->role) {
@@ -64,7 +69,9 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
-        $user->update($validated);
+        $user->fill($validated);
+        $user->unverifyChangedEmail();
+        $user->save();
 
         // Keep the role-specific profile in sync (same as store()), otherwise a
         // user promoted to mekanik/admin has no profile row to be assigned to.

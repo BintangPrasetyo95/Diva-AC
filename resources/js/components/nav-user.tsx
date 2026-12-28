@@ -13,12 +13,12 @@ import {
 } from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { useLanguage } from '@/hooks/use-language';
 
 export function NavUser() {
     const { auth } = usePage().props;
-    const { state } = useSidebar();
-    const isMobile = useIsMobile();
+    const { t } = useLanguage();
+    const { state, isMobile } = useSidebar();
 
     if (!auth.user) {
         return null;
@@ -31,22 +31,22 @@ export function NavUser() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
+                            aria-label={`${t('nav_user_menu')}: ${auth.user.name}`}
+                            className="gap-3 rounded-xl px-3 group-data-[collapsible=icon]:justify-center hover:bg-soft focus-visible:ring-ink data-[state=open]:bg-soft group-data-[collapsible=icon]:[&>:not(:first-child)]:hidden"
                             data-test="sidebar-menu-button"
                         >
                             <UserInfo user={auth.user} />
-                            <ChevronsUpDown className="ml-auto size-4" />
+                            <ChevronsUpDown
+                                aria-hidden="true"
+                                className="ml-auto size-5"
+                            />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-64 rounded-xl border-control bg-panel text-ink"
                         align="end"
                         side={
-                            isMobile
-                                ? 'bottom'
-                                : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
+                            !isMobile && state === 'collapsed' ? 'right' : 'top'
                         }
                     >
                         <UserMenuContent user={auth.user} />

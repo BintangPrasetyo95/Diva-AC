@@ -6,7 +6,6 @@ use App\Actions\UploadImageAction;
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class GalleryController extends Controller
@@ -58,8 +57,8 @@ class GalleryController extends Controller
     public function destroy($id)
     {
         $item = GalleryItem::findOrFail($id);
-        Storage::disk('public')->delete($item->image_path);
         $item->delete();
+        (new UploadImageAction)->delete($item->image_path);
 
         return back()->with('success', 'Image deleted successfully');
     }

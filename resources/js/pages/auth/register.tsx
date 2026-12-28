@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { Turnstile } from '@marsidev/react-turnstile';
-import { useState } from 'react';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
+import { useRef, useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import PrivacyNotice from '@/components/privacy-notice';
@@ -16,6 +17,7 @@ import { store } from '@/routes/register';
 export default function Register() {
     const { t } = useLanguage();
     const [turnstileToken, setTurnstileToken] = useState<string>('');
+    const turnstileRef = useRef<TurnstileInstance>(null);
 
     const tName = t('auth_name');
     const tNamePlaceholder = t('auth_name_placeholder');
@@ -35,6 +37,11 @@ export default function Register() {
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
+                // A token works once, so get a new one for the next attempt.
+                onFinish={() => {
+                    turnstileRef.current?.reset();
+                    setTurnstileToken('');
+                }}
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
@@ -132,9 +139,25 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Turnstile siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY} onSuccess={setTurnstileToken} />
-                                <input type="hidden" name="cf-turnstile-response" value={turnstileToken} />
-                                <InputError message={errors['cf-turnstile-response'] as string} />
+                                <Turnstile
+                                    ref={turnstileRef}
+                                    siteKey={
+                                        import.meta.env.VITE_TURNSTILE_SITE_KEY
+                                    }
+                                    onSuccess={setTurnstileToken}
+                                />
+                                <input
+                                    type="hidden"
+                                    name="cf-turnstile-response"
+                                    value={turnstileToken}
+                                />
+                                <InputError
+                                    message={
+                                        errors[
+                                            'cf-turnstile-response'
+                                        ] as string
+                                    }
+                                />
                             </div>
 
                             <PrivacyNotice />

@@ -1,14 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import {
-    AnimatePresence,
-    LazyMotion,
-    domAnimation,
-    m,
-} from 'framer-motion';
+import { AnimatePresence, LazyMotion, domAnimation, m } from 'framer-motion';
 import { ArrowLeft, Menu } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import AppearanceToggleTab from '@/components/appearance-tabs';
+import DecorationBoundary from '@/components/decoration-boundary';
 import { useLanguage } from '@/hooks/use-language';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -69,13 +65,15 @@ export default function AuthSplitLayout({
                 <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
                     {/* 3D bubbles background - covers full screen on mobile, left 50% on desktop */}
                     <div className="absolute inset-0 z-0 lg:w-1/2">
-                        <Suspense fallback={null}>
-                            <FluidBubblesScene />
-                        </Suspense>
+                        <DecorationBoundary>
+                            <Suspense fallback={null}>
+                                <FluidBubblesScene />
+                            </Suspense>
+                        </DecorationBoundary>
                     </div>
 
                     {/* Left Column (hidden on mobile, shown on desktop) */}
-                    <div className="relative hidden h-full flex-col p-10 text-[#1b1b18] lg:flex lg:border-r lg:border-[#1b1b18]/10 dark:lg:border-white/10 dark:text-white">
+                    <div className="relative hidden h-full flex-col p-10 text-[#1b1b18] lg:flex lg:border-r lg:border-[#1b1b18]/10 dark:text-white dark:lg:border-white/10">
                         <Link
                             href={home()}
                             className="relative z-20 flex items-center text-lg font-medium"
@@ -158,7 +156,7 @@ export default function AuthSplitLayout({
                         </div>
 
                         {/* Outer Form Container */}
-                        <div className="z-10 mx-auto flex w-full flex-col justify-center px-4 sm:px-6 sm:max-w-[440px] lg:w-[350px] lg:max-w-none lg:p-0">
+                        <div className="z-10 mx-auto flex w-full flex-col justify-center px-4 sm:max-w-[440px] sm:px-6 lg:w-[350px] lg:max-w-none lg:p-0">
                             {/* Logo at the top of the form */}
                             <div className="mb-4 flex justify-center">
                                 <Link
@@ -170,7 +168,7 @@ export default function AuthSplitLayout({
                             </div>
 
                             {/* Glassmorphic card for mobile/small screens, flat/simple layout for desktop */}
-                            <div className="flex flex-col space-y-6 rounded-3xl border border-zinc-200/50 bg-white/40 p-6 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-black/35 sm:p-8 lg:border-none lg:bg-transparent lg:p-0 lg:backdrop-blur-none lg:shadow-none">
+                            <div className="flex flex-col space-y-6 rounded-3xl border border-zinc-200/50 bg-white/40 p-6 shadow-2xl backdrop-blur-xl sm:p-8 lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none dark:border-white/10 dark:bg-black/35">
                                 <AuthPageHeading
                                     titleKey={title}
                                     descKey={description}

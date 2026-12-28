@@ -56,7 +56,10 @@ export default function Login({
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="email"
-                                    placeholder={t('placeholder_email') || 'email@example.com'}
+                                    placeholder={
+                                        t('placeholder_email') ||
+                                        'email@example.com'
+                                    }
                                 />
                                 <InputError message={errors.email} />
                             </div>

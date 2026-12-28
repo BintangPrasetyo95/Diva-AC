@@ -8,6 +8,7 @@
 export interface Customer {
     id: number;
     nama_pelanggan: string;
+    username?: string | null;
     no_telp?: string;
     email?: string;
     jenis_kelamin?: 'L' | 'P';
@@ -40,7 +41,7 @@ export interface User {
     /** Appended by App\Models\User::getNamaPelangganAttribute(). */
     nama_pelanggan?: string;
     email: string;
-    phone?: string;
+    no_telp?: string | null;
 }
 
 export interface Sparepart {
@@ -60,7 +61,9 @@ export interface Sparepart {
 export interface ServiceJasa {
     id?: number;
     nama_jasa: string;
+    /** Unit price; the line total is harga_jasa * jumlah. */
     harga_jasa: string | number;
+    jumlah?: number;
 }
 
 export interface ServiceSparepart extends Sparepart {

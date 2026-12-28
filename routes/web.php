@@ -36,7 +36,10 @@ Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('drive-image/{path}', [DriveImageController::class, 'show'])->where('path', '.*')->name('drive.image');
 
 // Admin Pages
-Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
+// Without the pattern, PostgreSQL gives an error page instead of a 404 for an id like "abc" or one that is too long.
+$ids = array_fill_keys(['id', 'service', 'sparepart', 'booking', 'customer', 'car', 'user'], '[0-9]{1,18}');
+
+Route::middleware(['auth', 'verified', 'private'])->prefix('admin')->where($ids)->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('my-account', [MyAccountController::class, 'index'])->name('admin.my-account');
     Route::get('services/{id}', [ServiceController::class, 'show'])->name('services.details');
@@ -60,6 +63,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->group(function () {
 
         // Booking Queue
         Route::get('booking-queue', [BookingQueueController::class, 'index'])->name('admin.booking-queue');
+        Route::post('booking-queue', [BookingQueueController::class, 'store'])->name('admin.booking-queue.store');
         Route::patch('booking-queue/{booking}/status', [BookingQueueController::class, 'updateStatus'])->name('admin.booking-queue.status');
         Route::patch('booking-queue/{booking}/reschedule', [BookingQueueController::class, 'reschedule'])->name('admin.booking-queue.reschedule');
         // Customers

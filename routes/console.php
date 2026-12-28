@@ -2,13 +2,15 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Schedule automatic daily backups (database and files)
-use Illuminate\Support\Facades\Schedule;
-
-Schedule::command('backup:run')->dailyAt('02:00'); // Runs every night at 2:00 AM
-Schedule::command('backup:clean')->dailyAt('01:30'); // Cleans old backups before running the new one
+// Daily backup, in APP_TIMEZONE. Cleaning comes after the backup because that creates the folder on
+// Drive, and the monitor last so it sees the result. A failing command is written to the log.
+// The lock expires after 6 hours, so a crashed run cannot block the next night.
+Schedule::command('backup:run')->dailyAt('02:00')->withoutOverlapping(360);
+Schedule::command('backup:clean')->dailyAt('03:00')->withoutOverlapping(360);
+Schedule::command('backup:monitor')->dailyAt('04:00')->withoutOverlapping(360);

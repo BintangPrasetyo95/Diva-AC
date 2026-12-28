@@ -1,5 +1,5 @@
-import { m,AnimatePresence } from 'framer-motion';
-import { X,ChevronLeft,ChevronRight } from 'lucide-react';
+import { m, AnimatePresence } from 'framer-motion';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/hooks/use-language';

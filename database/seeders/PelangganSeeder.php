@@ -3,12 +3,19 @@
 namespace Database\Seeders;
 
 use App\Models\Pelanggan;
+use Database\Seeders\Concerns\GuardsProduction;
 use Illuminate\Database\Seeder;
 
 class PelangganSeeder extends Seeder
 {
+    use GuardsProduction;
+
     public function run(): void
     {
+        if ($this->skipDemoData()) {
+            return;
+        }
+
         Pelanggan::create([
             'nama_pelanggan' => 'Budi Santoso',
             'no_telp' => '081234567890',
