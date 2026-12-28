@@ -62,4 +62,10 @@ class SystemCheck
     {
         return $date < now()->subDays(self::MAX_BACKUP_AGE_DAYS)->toDateString();
     }
+
+    /** Look again at the next check, such as after a new backup. */
+    public static function forget(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\CreateCustomerAndCarAction;
+use App\Actions\ServiceStockAction;
 use App\Actions\SyncJasasAction;
 use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
@@ -13,6 +14,7 @@ use App\Models\Service;
 use App\Models\Sparepart;
 use App\Models\User;
 use App\Support\ListQuery;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,16 +29,26 @@ class ServiceController extends Controller
 
     public function index(Request $request): Response
     {
-        $filters = ListQuery::filters($request, self::SORT_KEYS, 'date', 'desc', ['antri', 'proses', 'selesai', 'batal']);
+        $filters = ListQuery::filters($request, self::SORT_KEYS, 'date', 'desc', ['antri', 'proses', 'selesai', 'batal'])
+            + ListQuery::dates($request);
 
         $query = ListQuery::search(
             Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas']),
-            ['id'],
+            ['id', 'tipe_service'],
             $filters['search'],
-            fn ($group, string $like) => $group->orWhereHas('mobil', fn ($car) => $car
-                ->whereRaw(ListQuery::lowerLike('no_polisi'), [$like])
-                ->orWhereHas('pelanggan', fn ($owner) => $owner->whereRaw(ListQuery::lowerLike('name'), [$like]))),
+            fn ($group, string $like) => $group
+                ->orWhereHas('mobil', fn ($car) => $car->where(fn ($match) => $match
+                    ->whereRaw(ListQuery::lowerLike(ListQuery::PLATE), [$like])
+                    ->orWhereRaw(ListQuery::lowerLike('merk'), [$like])
+                    ->orWhereRaw(ListQuery::lowerLike('model'), [$like])
+                    ->orWhereHas('pelanggan', fn ($owner) => $owner->where(fn ($person) => $person
+                        ->whereRaw(ListQuery::lowerLike('name'), [$like])
+                        ->when(ListQuery::canBePhone($like), fn ($rows) => $rows->orWhereRaw(ListQuery::lowerLike('no_telp'), [$like]))))))
+                ->orWhereHas('mekanik.user', fn ($mechanic) => $mechanic->whereRaw(ListQuery::lowerLike('name'), [$like]))
+                ->orWhereHas('jasas', fn ($job) => $job->whereRaw(ListQuery::lowerLike('nama_jasa'), [$like])),
         );
+
+        ListQuery::between($query, 'tanggal_service', $filters);
 
         if ($filters['filter'] !== '') {
             $query->where('status_service', $filters['filter']);
@@ -101,7 +113,7 @@ class ServiceController extends Controller
             // The column is NOT NULL, so an explicit null means "nothing paid yet".
             $service = Service::create([...$validated, 'bayar_service' => $validated['bayar_service'] ?? 0]);
 
-            $this->syncLines($service, $validated);
+            $this->withStock($service, $validated, fn () => $this->syncLines($service, $validated));
 
             return back()->with('success', 'Service record created successfully');
         });
@@ -169,7 +181,7 @@ class ServiceController extends Controller
 
             $service = Service::create($serviceData);
 
-            $this->syncLines($service, $validated);
+            $this->withStock($service, $validated, fn () => $this->syncLines($service, $validated));
 
             return back()->with('success', 'Service and vehicle created successfully');
         });
@@ -179,7 +191,7 @@ class ServiceController extends Controller
     {
         $service = Service::with(['mobil.pelanggan', 'mekanik', 'spareparts', 'jasas'])->findOrFail($id);
 
-        if ($request->user()->role === 'customer' && $service->mobil->id_pelanggan !== $request->user()->id) {
+        if ($request->user()->role === 'customer' && $service->mobil?->id_pelanggan !== $request->user()->id) {
             abort(403, 'Unauthorized');
         }
 
@@ -211,19 +223,23 @@ class ServiceController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $service) {
-            $service->update([
-                'id_mobil' => $validated['id_mobil'],
-                'id_mekanik' => $validated['id_mekanik'],
-                'tanggal_service' => $validated['tanggal_service'],
-                'tipe_service' => $validated['tipe_service'],
-                'harga_service' => $validated['harga_service'],
-                'status_service' => $validated['status_service'],
-                // The edit form does not send a payment: keep the stored one unless given.
-                'bayar_service' => $validated['bayar_service'] ?? $service->bayar_service,
-                'catatan' => $validated['catatan'] ?? null,
-            ]);
+            $service = Service::lockForUpdate()->findOrFail($service->id);
 
-            $this->syncLines($service, $validated);
+            $this->withStock($service, $validated, function () use ($validated, $service) {
+                $service->update([
+                    'id_mobil' => $validated['id_mobil'],
+                    'id_mekanik' => $validated['id_mekanik'],
+                    'tanggal_service' => $validated['tanggal_service'],
+                    'tipe_service' => $validated['tipe_service'],
+                    'harga_service' => $validated['harga_service'],
+                    'status_service' => $validated['status_service'],
+                    // The edit form does not send a payment: keep the stored one unless given.
+                    'bayar_service' => $validated['bayar_service'] ?? $service->bayar_service,
+                    'catatan' => $validated['catatan'] ?? null,
+                ]);
+
+                $this->syncLines($service, $validated);
+            });
 
             return back()->with('success', 'Service record updated successfully');
         });
@@ -244,8 +260,11 @@ class ServiceController extends Controller
 
     public function destroy(Service $service): RedirectResponse
     {
+        DB::transaction(function () use ($service) {
+            $service = Service::lockForUpdate()->findOrFail($service->id);
 
-        $service->delete();
+            $this->withStock($service, [], fn () => $service->delete());
+        });
 
         return back()->with('success', 'Service record deleted successfully');
     }
@@ -268,6 +287,12 @@ class ServiceController extends Controller
             'jasas.*.harga_jasa' => 'required|numeric|min:0|max:2147483647', // an integer column
             'jasas.*.jumlah' => 'nullable|integer|min:1|max:'.SyncSparepartsAction::MAX_QUANTITY,
         ];
+    }
+
+    /** Save a service and take its parts from the stock, or give them back. */
+    private function withStock(Service $service, array $validated, Closure $save): void
+    {
+        (new ServiceStockAction)->execute($service, array_column($validated['spareparts'] ?? [], 'id'), $save);
     }
 
     /**

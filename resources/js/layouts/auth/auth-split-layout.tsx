@@ -5,7 +5,9 @@ import { lazy, Suspense, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import AppearanceToggleTab from '@/components/appearance-tabs';
 import DecorationBoundary from '@/components/decoration-boundary';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsLite } from '@/hooks/use-performance';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -43,17 +45,22 @@ export default function AuthSplitLayout({
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const { language, setLanguage, t } = useLanguage();
     const [isLoaded, setIsLoaded] = useState(false);
+    const isLite = useIsLite();
+    const has3d = useHydrated() && !isLite;
+    const isReady = isLite || isLoaded; // nothing to wait for without 3D
 
     return (
         <LazyMotion features={domAnimation}>
-            <Suspense fallback={null}>
-                <Preloader onLoadingComplete={() => setIsLoaded(true)} />
-            </Suspense>
+            {has3d && (
+                <Suspense fallback={null}>
+                    <Preloader onLoadingComplete={() => setIsLoaded(true)} />
+                </Suspense>
+            )}
             <m.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{
-                    opacity: isLoaded ? 1 : 0,
-                    y: isLoaded ? 0 : 20,
+                    opacity: isReady ? 1 : 0,
+                    y: isReady ? 0 : 20,
                 }}
                 transition={{
                     duration: 1.5,
@@ -65,11 +72,13 @@ export default function AuthSplitLayout({
                 <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
                     {/* 3D bubbles background - covers full screen on mobile, left 50% on desktop */}
                     <div className="absolute inset-0 z-0 lg:w-1/2">
-                        <DecorationBoundary>
-                            <Suspense fallback={null}>
-                                <FluidBubblesScene />
-                            </Suspense>
-                        </DecorationBoundary>
+                        {has3d && (
+                            <DecorationBoundary>
+                                <Suspense fallback={null}>
+                                    <FluidBubblesScene />
+                                </Suspense>
+                            </DecorationBoundary>
+                        )}
                     </div>
 
                     {/* Left Column (hidden on mobile, shown on desktop) */}

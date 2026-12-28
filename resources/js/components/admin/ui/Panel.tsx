@@ -7,6 +7,8 @@ interface PanelProps {
     aside?: React.ReactNode;
     /** Without the box, for content that has its own, such as a DataList. */
     plain?: boolean;
+    /** A picture behind the panel, which becomes a dark banner in both modes. For the dashboard only. */
+    banner?: React.ReactNode;
     className?: string;
     children: React.ReactNode;
 }
@@ -17,13 +19,15 @@ export function Panel({
     description,
     aside,
     plain = false,
+    banner,
     className = '',
     children,
 }: PanelProps) {
     return (
         <section
-            className={`flex min-w-0 flex-col gap-4 ${plain ? '' : 'rounded-3xl border border-line bg-panel p-4 sm:p-6'} ${className}`}
+            className={`flex min-w-0 flex-col gap-4 ${plain ? '' : 'rounded-3xl border border-line bg-panel p-4 sm:p-6'} ${banner ? 'dark relative isolate overflow-hidden bg-[#080808]! text-ink' : ''} ${className}`}
         >
+            {banner}
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
                     <h2 className="text-xl font-bold wrap-anywhere">{title}</h2>

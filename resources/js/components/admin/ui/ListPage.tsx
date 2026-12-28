@@ -2,11 +2,14 @@ import { Head, Link } from '@inertiajs/react';
 import type { Variants } from 'framer-motion';
 import { m, LazyMotion, domAnimation } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import React from 'react';
 import { Field } from '@/components/admin/ui/Field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/hooks/use-language';
+import { rescueFocus } from '@/lib/save-guard';
+import { cn } from '@/lib/utils';
 
 const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -41,7 +44,9 @@ export type Stat = [
 interface ListPageProps {
     /** The first word is black, the rest red. */
     title: string;
-    description: string;
+    description: React.ReactNode;
+    /** A picture behind the heading, which becomes a dark banner. For the dashboard only. */
+    banner?: React.ReactNode;
     /** The main button of the page; with `href` it is a link. */
     action?: {
         label: string;
@@ -63,6 +68,7 @@ interface ListPageProps {
 export function ListPage({
     title,
     description,
+    banner,
     action,
     tools,
     notice,
@@ -83,9 +89,10 @@ export function ListPage({
             >
                 <m.div
                     variants={itemVariants}
-                    className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between"
+                    className={`flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between ${banner ? 'relative overflow-hidden rounded-3xl bg-[#080808] p-4 text-white sm:p-6' : ''}`}
                 >
-                    <div>
+                    {banner}
+                    <div className="relative">
                         <h1 className="text-2xl font-black tracking-tight uppercase sm:text-3xl">
                             {firstWord}{' '}
                             <span className="text-red-600">
@@ -93,12 +100,18 @@ export function ListPage({
                             </span>
                         </h1>
                         {/* Only read aloud on phones: the list should start high. */}
-                        <p className="text-ink-soft max-sm:sr-only">
+                        <p
+                            className={
+                                banner
+                                    ? 'text-white/80'
+                                    : 'text-ink-soft max-sm:sr-only'
+                            }
+                        >
                             {description}
                         </p>
                     </div>
                     {(action || tools) && (
-                        <div className="flex flex-wrap items-center gap-3 max-sm:*:flex-auto">
+                        <div className="relative flex flex-wrap items-center gap-3 max-sm:*:flex-auto">
                             {tools}
                             {action && (
                                 <Button
@@ -174,12 +187,20 @@ interface ListToolsProps {
     searchLabel: string;
     /** The first option is "All". */
     filter?: Choice;
-    sort: {
+    /** Date range, both days included. */
+    dates?: {
+        from: string;
+        to: string;
+        onChange: (side: 'from' | 'to', value: string) => void;
+    };
+    sort?: {
         config: { key: string; direction: 'asc' | 'desc' };
         onChange: (config: { key: string; direction: 'asc' | 'desc' }) => void;
         /** "column:direction". Cards have no headings: list every sort of the table. */
         options: Choice['options'];
     };
+    /** Clears search, filter and dates; the button shows only when one is in use. */
+    onReset?: () => void;
 }
 
 /** Search, filter and sort above a list. */
@@ -188,57 +209,132 @@ export function ListTools({
     onSearch,
     searchLabel,
     filter,
+    dates,
     sort,
+    onReset,
 }: ListToolsProps) {
     const { t } = useLanguage();
+    // Five fields would push the list off a phone: there, only the search is always open.
+    const [isOpen, setIsOpen] = React.useState(false);
+    const folded = dates && !isOpen ? '@max-2xl:hidden' : undefined;
+    const isInUse =
+        search !== '' ||
+        (filter && filter.value !== 'All') ||
+        Boolean(dates?.from || dates?.to);
 
     return (
-        <div
-            className={`grid gap-3 @2xl:grid-cols-2 @2xl:gap-x-4 ${filter ? '@min-[340px]:grid-cols-2 @min-[62.5rem]:grid-cols-[1fr_16rem_18rem]' : '@min-[62.5rem]:grid-cols-[1fr_18rem]'}`}
-        >
-            <Field
-                label={searchLabel}
-                className={
-                    filter
-                        ? '@min-[340px]:col-span-2 @min-[62.5rem]:col-span-1'
-                        : undefined
-                }
+        <div className="flex flex-col gap-3">
+            <div
+                className={`grid gap-3 @2xl:grid-cols-2 @2xl:gap-x-4 ${filter && sort ? '@min-[340px]:grid-cols-2 @min-[62.5rem]:grid-cols-[1fr_16rem_18rem]' : '@min-[62.5rem]:grid-cols-[1fr_18rem]'}`}
             >
-                {(control) => (
-                    <Input
-                        {...control}
-                        type="search"
-                        value={search}
-                        onChange={(e) => onSearch(e.target.value)}
-                        autoComplete="off"
+                <Field
+                    label={searchLabel}
+                    className={
+                        filter && sort
+                            ? '@min-[340px]:col-span-2 @min-[62.5rem]:col-span-1'
+                            : undefined
+                    }
+                >
+                    {(control) => (
+                        <Input
+                            {...control}
+                            type="search"
+                            value={search}
+                            onChange={(e) => onSearch(e.target.value)}
+                            autoComplete="off"
+                        />
+                    )}
+                </Field>
+                {dates && (
+                    <Button
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        aria-expanded={isOpen}
+                        className="@min-[340px]:col-span-2 @2xl:hidden"
+                        onClick={() => setIsOpen(!isOpen)}
+                    >
+                        <SlidersHorizontal aria-hidden="true" />
+                        {t(isOpen ? 'ui_filters_close' : 'ui_filters_open')}
+                    </Button>
+                )}
+                {filter && (
+                    <ChoiceField
+                        label={t('ui_show')}
+                        className={folded}
+                        {...filter}
                     />
                 )}
-            </Field>
-            {filter && <ChoiceField label={t('ui_show')} {...filter} />}
-            <ChoiceField
-                label={t('dash_sort')}
-                value={`${sort.config.key}:${sort.config.direction}`}
-                onChange={(value) => {
-                    const [key, direction] = value.split(':');
-                    sort.onChange({
-                        key,
-                        direction: direction as 'asc' | 'desc',
-                    });
-                }}
-                options={sort.options}
-            />
+                {sort && (
+                    <ChoiceField
+                        label={t('dash_sort')}
+                        className={folded}
+                        value={`${sort.config.key}:${sort.config.direction}`}
+                        onChange={(value) => {
+                            const [key, direction] = value.split(':');
+                            sort.onChange({
+                                key,
+                                direction: direction as 'asc' | 'desc',
+                            });
+                        }}
+                        options={sort.options}
+                    />
+                )}
+            </div>
+            {(dates || (onReset && isInUse)) && (
+                <div className="flex flex-wrap items-end gap-3 @2xl:gap-x-4">
+                    {dates &&
+                        (['from', 'to'] as const).map((side) => (
+                            <Field
+                                key={side}
+                                label={t(`ui_date_${side}`)}
+                                className={cn(
+                                    'min-w-36 flex-1 @2xl:max-w-56',
+                                    folded,
+                                )}
+                            >
+                                {(control) => (
+                                    <Input
+                                        {...control}
+                                        type="date"
+                                        value={dates[side]}
+                                        onChange={(e) =>
+                                            dates.onChange(side, e.target.value)
+                                        }
+                                    />
+                                )}
+                            </Field>
+                        ))}
+                    {onReset && isInUse && (
+                        <Button
+                            type="button"
+                            variant="quiet"
+                            size="touch"
+                            className="max-sm:w-full"
+                            onClick={() => {
+                                onReset();
+                                rescueFocus(); // the button disappears
+                            }}
+                        >
+                            <X aria-hidden="true" />
+                            {t('ui_reset_filters')}
+                        </Button>
+                    )}
+                </div>
+            )}
         </div>
     );
 }
 
 function ChoiceField({
     label,
+    className,
     value,
     onChange,
     options,
-}: Choice & { label: string }) {
+}: Choice & { label: string; className?: string }) {
     return (
-        <Field label={label}>
+        <Field label={label} className={className}>
             {(control) => (
                 <select
                     {...control}

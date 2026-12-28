@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,31 +43,75 @@ final class ListQuery
     }
 
     /**
-     * Case-insensitive "contains" search across columns (OR), grouped so it
-     * can be combined with other where clauses. The `id` column is matched as text.
+     * The date range of the request, as Y-m-d; '' for a side that is missing or not a date.
+     *
+     * @return array{from: string, to: string}
+     */
+    public static function dates(Request $request): array
+    {
+        return array_map(function (string $key) use ($request) {
+            $value = self::text($request, $key);
+
+            return Carbon::hasFormat($value, 'Y-m-d') ? $value : '';
+        }, ['from' => 'from', 'to' => 'to']);
+    }
+
+    /**
+     * Keep the rows of the date range, both days included. Works for date and time columns.
+     *
+     * @param  array{from: string, to: string}  $dates
+     */
+    public static function between(Builder $query, string $column, array $dates): Builder
+    {
+        return $query
+            ->when($dates['from'], fn ($rows, $from) => $rows->where($column, '>=', $from))
+            ->when($dates['to'], fn ($rows, $to) => $rows->where($column, '<', Carbon::parse($to)->addDay()->toDateString()));
+    }
+
+    /**
+     * Case-insensitive "contains" search. Every word must be found in one of the
+     * columns, so "budi avanza" finds Budi's Avanza. Grouped so it
+     * can be combined with other where clauses. The `id` column is matched as text;
+     * written as on the pages (SRV-12, #12) it finds only that number.
      *
      * @param  array<int, string>  $columns
-     * @param  Closure(Builder, string): mixed|null  $extra  adds more orWhere clauses; receives the LIKE pattern
+     * @param  Closure(Builder, string): mixed|null  $extra  adds more orWhere clauses; receives the LIKE pattern of one word
      */
     public static function search(Builder $query, array $columns, string $term, ?Closure $extra = null): Builder
     {
-        if ($term === '') {
-            return $query;
-        }
-
-        $like = self::likePattern($term);
         $driver = $query->getConnection()->getDriverName();
 
-        return $query->where(function (Builder $group) use ($columns, $like, $driver, $extra) {
-            foreach ($columns as $column) {
-                $group->orWhereRaw($column === 'id' ? self::castLike('id', $driver) : self::lowerLike($column), [$like]);
+        foreach (preg_split('/\s+/u', $term, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            if (in_array('id', $columns, true) && preg_match('/^(?:srv-|#)(\d{1,18})$/i', $word, $number)) {
+                $query->where('id', $number[1]);
+
+                continue;
             }
 
-            if ($extra) {
-                $extra($group, $like);
-            }
-        });
+            $like = self::likePattern($word);
+
+            $query->where(function (Builder $group) use ($columns, $like, $driver, $extra) {
+                foreach ($columns as $column) {
+                    $group->orWhereRaw($column === 'id' ? self::castLike('id', $driver) : self::lowerLike($column), [$like]);
+                }
+
+                if ($extra) {
+                    $extra($group, $like);
+                }
+            });
+        }
+
+        return $query;
     }
+
+    /** Phone numbers contain nearly every short number: "12" should find record 12, not half of the list. */
+    public static function canBePhone(string $like): bool
+    {
+        return mb_strlen($like) >= 6; // 4 characters between the % signs
+    }
+
+    /** License plate without its spaces: people type both "BE 1234 AA" and "BE1234AA". */
+    public const PLATE = "REPLACE(no_polisi, ' ', '')";
 
     /** Escape character for LIKE patterns ('!' rather than a backslash, which some drivers mis-scan inside quotes). */
     private const LIKE_ESCAPE = '!';

@@ -106,7 +106,7 @@ export default function ServiceInfo({
 
             <div className="min-h-screen bg-[#FDFDFC] pb-24 text-[#1b1b18] selection:bg-red-600 selection:text-white dark:bg-[#0a0a0a] dark:text-[#EDEDEC]">
                 {/* Header */}
-                <header className="fixed top-0 right-0 left-0 z-50 flex items-center justify-between border-b border-[#1b1b18]/10 bg-white/50 px-6 py-4 backdrop-blur-md dark:border-white/10 dark:bg-black/50">
+                <header className="fixed top-0 right-0 left-0 z-50 flex items-center justify-between border-b border-[#1b1b18]/10 bg-white/50 px-6 py-4 backdrop-blur-md dark:border-white/10 dark:bg-black/50 lite:bg-panel">
                     <div className="flex items-center gap-4">
                         <Link
                             href="/#services"

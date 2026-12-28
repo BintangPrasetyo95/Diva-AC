@@ -6,6 +6,7 @@ use App\Actions\SyncSparepartsAction;
 use App\Http\Controllers\Controller;
 use App\Models\PenjualanSparepart;
 use App\Models\Sparepart;
+use App\Models\StockMovement;
 use App\Support\ListQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,12 +16,33 @@ use Inertia\Response;
 
 class PenjualanSparepartController extends Controller
 {
+    /** Sort keys accepted from the query string and their columns. */
+    private const SORTABLE = ['date' => 'created_at', 'customer' => 'customer_name', 'total' => 'total_harga'];
+
     public function index(Request $request): Response
     {
-        $orders = ListQuery::paginate(
-            PenjualanSparepart::with(['spareparts'])->orderByDesc('created_at')->orderByDesc('id'),
-            $request,
-        )
+        $filters = ListQuery::filters($request, array_keys(self::SORTABLE), 'date', 'desc', ['pending', 'selesai', 'batal'])
+            + ListQuery::dates($request);
+
+        $query = ListQuery::search(
+            PenjualanSparepart::with(['spareparts']),
+            ['id', 'customer_name', 'address'],
+            $filters['search'],
+            fn ($group, string $like) => $group
+                ->when(ListQuery::canBePhone($like), fn ($rows) => $rows->orWhereRaw(ListQuery::lowerLike('customer_phone'), [$like]))
+                ->orWhereHas('spareparts', fn ($part) => $part->whereRaw(ListQuery::lowerLike('nama_sparepart'), [$like])),
+        );
+
+        // The day the page shows with each order.
+        ListQuery::between($query, 'created_at', $filters);
+
+        if ($filters['filter'] !== '') {
+            $query->where('status', $filters['filter']);
+        }
+
+        $query->orderBy(self::SORTABLE[$filters['sort']], $filters['dir'])->orderBy('id', 'desc');
+
+        $orders = ListQuery::paginate($query, $request)
             ->through(function ($order) {
                 return [
                     'id' => $order->id,
@@ -44,7 +66,9 @@ class PenjualanSparepartController extends Controller
 
         return Inertia::render('spareparts/sell', [
             'orders' => $orders,
-            'spareparts' => Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get(),
+            'filters' => $filters,
+            // Closure: only evaluated on full page visits, not on list reloads (search/sort/page).
+            'spareparts' => fn () => Sparepart::where('stock_sparepart', '>', 0)->orderBy('nama_sparepart')->get(),
         ]);
     }
 
@@ -87,7 +111,7 @@ class PenjualanSparepartController extends Controller
             }
 
             foreach ($spareparts as $sparepart) {
-                $sparepart->decrement('stock_sparepart', $sparepart->pivot->jumlah);
+                $sparepart->moveStock(-$sparepart->pivot->jumlah, StockMovement::ORDER, $order);
             }
 
             // A verified order counts as fully paid.

@@ -10,6 +10,7 @@ import {
     ShoppingCart,
     Store,
     CircleUserRound,
+    DatabaseBackup,
     Calendar,
     Car,
     Wallet,
@@ -140,6 +141,11 @@ export function AppSidebar() {
                     title: t('dash_workshop_identity'),
                     href: '/admin/workshop-settings',
                     icon: Store,
+                },
+                isAdmin && {
+                    title: t('bak_title'),
+                    href: '/admin/backups',
+                    icon: DatabaseBackup,
                 },
                 {
                     title: t('dash_my_account'),

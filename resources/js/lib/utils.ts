@@ -58,3 +58,16 @@ export function formatRupiah(amount: number | string): string {
         maximumFractionDigits: 0,
     }).format(Number(amount));
 }
+
+/** Search in the browser, like ListQuery::search: every word must be in one of the values. */
+export function matchesSearch(
+    search: string,
+    values: (string | null | undefined)[],
+): boolean {
+    const text = values.join('\n').toLowerCase();
+
+    return search
+        .toLowerCase()
+        .split(/\s+/)
+        .every((word) => text.includes(word));
+}

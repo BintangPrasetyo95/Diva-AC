@@ -139,6 +139,22 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 `SystemProblems` on the dashboard tells admins what does not work (Google Drive, backups). Add a check in `app/Support/SystemCheck.php` with the texts `dash_problem_<name>` and `dash_problem_<name>_help`.
 
+### Pictures
+
+Only the dashboard has banners: `banner` of `ListPage` and of the workshop status `Panel`, with the car of the landing page as a picture. They are dark in both modes; the car of the workshop status is grey when closed. No 3D, moving backgrounds or blur in the admin pages, and no decoration in lists and forms. `DayStrip` shows how busy each day of the booking queue is; cancelled bookings do not count.
+
+### Performance mode
+
+`hooks/use-performance.ts` keeps Automatic, Normal or Performance on the device. Automatic follows "reduce motion" and data saver. Choosing another mode loads the page again. The mode puts `lite` on `<html>`, which stops animations, transitions and blur (`app.css`), and makes Framer Motion skip to the end.
+
+- Decoration that must not even be downloaded, such as 3D: leave it out with `useIsLite()`. `Preloader` needs the 3D library too; always load it with `lazy()`.
+- See-through parts above scrolling content need a solid background without the blur: `lite:bg-panel`.
+- Never put information or a function only in an animation.
+
+### Charts
+
+Bars are plain elements, no chart library: `IncomeBars.tsx` (income page and dashboard) and `dashboard/ServiceProgress.tsx`. The numbers are always written beside them, and stripes tell colours apart. Finished services count only for this month; all of them together would hide the few that are waiting.
+
 ### Lists
 
 ```tsx
@@ -153,7 +169,7 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 </ListPage>
 ```
 
-`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`.
+`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`. A list that is complete on the page, such as the transactions of one month, searches, filters and sorts in the browser with `matchesSearch` (`lib/utils.ts`). Both kinds of search look for every word separately, so "budi avanza" finds Budi's Avanza. For a date range, add `ListQuery::dates` to the filters and `ListQuery::between` to the query, and pass `dates` and `reset` of `useListQuery` to `ListTools`. Without `sort` there is no sort field. With `dates`, phones show only the search and a button that opens the rest.
 
 ```tsx
 <DataList

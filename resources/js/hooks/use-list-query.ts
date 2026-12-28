@@ -22,19 +22,26 @@ interface Query {
     sort: string;
     dir: 'asc' | 'desc';
     filter: string;
+    from: string;
+    to: string;
     page: number;
 }
 
+/** While a year is typed, the field gives 0002, 0020 and 0202 first. */
+const isDate = (value: string) => value >= '2000';
+
 /**
- * Keeps a list page's search / filter / sort / page in the URL and reloads
+ * Keeps a list page's search / filter / dates / sort / page in the URL and reloads
  * only the list props through Inertia. Search is applied 300 ms after typing
- * stops; any change to search, filter or sort goes back to page 1.
+ * stops; any change except the page goes back to page 1.
  */
 export function useListQuery({ path, filters, only, defaults }: Options) {
     const [search, setSearch] = useState(filters.search);
     const [sort, setSort] = useState(filters.sort);
     const [dir, setDir] = useState<'asc' | 'desc'>(filters.dir);
     const [filter, setFilterState] = useState(filters.filter);
+    const [from, setFrom] = useState(filters.from ?? '');
+    const [to, setTo] = useState(filters.to ?? '');
     const [pagesLoaded, setPagesLoaded] = useState(0);
     const debouncedSearch = useDebounce(search, 300);
     // Search term the server is currently showing (what page links must keep).
@@ -54,6 +61,14 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
 
             if (next.filter && next.filter !== 'All') {
                 params.filter = next.filter;
+            }
+
+            if (isDate(next.from)) {
+                params.from = next.from;
+            }
+
+            if (isDate(next.to)) {
+                params.to = next.to;
             }
 
             if (next.sort !== defaults.sort || next.dir !== defaults.dir) {
@@ -78,8 +93,16 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         }
 
         appliedSearch.current = debouncedSearch;
-        visit({ search: debouncedSearch, sort, dir, filter, page: 1 });
-    }, [debouncedSearch, sort, dir, filter, visit]);
+        visit({
+            search: debouncedSearch,
+            sort,
+            dir,
+            filter,
+            from,
+            to,
+            page: 1,
+        });
+    }, [debouncedSearch, sort, dir, filter, from, to, visit]);
 
     // Start reading at the top of a new page: as cards the list is long.
     useEffect(() => {
@@ -90,19 +113,26 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         }
     }, [pagesLoaded]);
 
+    /** Loads page 1 with these changes; the rest stays as it is. */
+    const change = (changes: Partial<Query>) =>
+        visit({
+            search: appliedSearch.current,
+            sort,
+            dir,
+            filter,
+            from,
+            to,
+            page: 1,
+            ...changes,
+        });
+
     const setSortConfig = (config: {
         key: string;
         direction: 'asc' | 'desc';
     }) => {
         setSort(config.key);
         setDir(config.direction);
-        visit({
-            search: appliedSearch.current,
-            sort: config.key,
-            dir: config.direction,
-            filter,
-            page: 1,
-        });
+        change({ sort: config.key, dir: config.direction });
     };
 
     const toggleSort = (key: string) => {
@@ -116,18 +146,37 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         const next = value === 'All' ? '' : value;
 
         setFilterState(next);
-        visit({
-            search: appliedSearch.current,
-            sort,
-            dir,
-            filter: next,
-            page: 1,
-        });
+        change({ filter: next });
+    };
+
+    const setDate = (side: 'from' | 'to', value: string) => {
+        (side === 'from' ? setFrom : setTo)(value);
+
+        if (value === '' || isDate(value)) {
+            change({ [side]: value });
+        }
+    };
+
+    const reset = () => {
+        setSearch('');
+        setFilterState('');
+        setFrom('');
+        setTo('');
+        change({ search: '', filter: '', from: '', to: '' });
     };
 
     const goToPage = (page: number) => {
-        visit({ search: appliedSearch.current, sort, dir, filter, page }, () =>
-            setPagesLoaded((count) => count + 1),
+        visit(
+            {
+                search: appliedSearch.current,
+                sort,
+                dir,
+                filter,
+                from,
+                to,
+                page,
+            },
+            () => setPagesLoaded((count) => count + 1),
         );
     };
 
@@ -139,6 +188,8 @@ export function useListQuery({ path, filters, only, defaults }: Options) {
         toggleSort,
         filter,
         setFilter,
+        dates: { from, to, onChange: setDate },
+        reset,
         goToPage,
     };
 }

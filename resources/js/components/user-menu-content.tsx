@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut, Settings, Zap } from 'lucide-react';
 import {
     DropdownMenuItem,
     DropdownMenuLabel,
@@ -10,6 +10,7 @@ import { UserInfo } from '@/components/user-info';
 import { useLanguage } from '@/hooks/use-language';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
+import { edit as editLook } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -36,6 +37,12 @@ export function UserMenuContent({ user }: { user: User }) {
                 <Link href={edit()} onClick={leave}>
                     <Settings aria-hidden="true" />
                     {t('nav_account_settings')}
+                </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className={itemClassName}>
+                <Link href={editLook()} onClick={leave}>
+                    <Zap aria-hidden="true" />
+                    {t('nav_look')}
                 </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className={itemClassName}>

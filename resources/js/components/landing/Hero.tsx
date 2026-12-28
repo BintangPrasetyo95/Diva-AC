@@ -31,7 +31,7 @@ export default function Hero() {
                     initial={{ y: 20 }}
                     animate={{ y: 0 }}
                     transition={{ duration: 0.8 }}
-                    className="mx-4 mb-16 max-w-3xl rounded-3xl border border-white/20 bg-white/5 p-6 backdrop-blur-md sm:mx-0 sm:rounded-4xl sm:p-8 dark:border-white/5 dark:bg-black/5"
+                    className="mx-4 mb-16 max-w-3xl rounded-3xl border border-white/20 bg-white/5 p-6 backdrop-blur-md sm:mx-0 sm:rounded-4xl sm:p-8 dark:border-white/5 dark:bg-black/5 lite:bg-panel/85"
                 >
                     <h1 className="mx-auto mb-6 text-sm font-medium text-[#1b1b18]/80 sm:mb-8 sm:text-lg dark:text-white/80">
                         {t('hero_tagline')}

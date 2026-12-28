@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { History, Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 import { toast } from 'sonner';
 import { InventoryFormModal } from '@/components/admin/inventory/InventoryFormModal';
@@ -172,6 +172,11 @@ export default function InventoryPage({
             icon: Pencil,
             primary: true,
             onSelect: () => openForm(part),
+        },
+        {
+            label: t('his_open'),
+            icon: History,
+            href: `/admin/inventory/${part.id}/history`,
         },
         {
             label: t('ui_delete'),

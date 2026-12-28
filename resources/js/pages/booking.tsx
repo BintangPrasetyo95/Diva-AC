@@ -86,7 +86,7 @@ export default function Booking() {
             <Head title="Booking Servis AC Mobil - Diva AC" />
             <div className="min-h-screen bg-[#FDFDFC] text-[#1b1b18] selection:bg-red-600 selection:text-white dark:bg-[#0a0a0a] dark:text-[#EDEDEC]">
                 {/* Header */}
-                <header className="fixed top-0 right-0 left-0 z-50 flex items-center justify-between border-b border-[#1b1b18]/10 bg-white/50 px-6 py-4 backdrop-blur-md dark:border-white/10 dark:bg-black/50">
+                <header className="fixed top-0 right-0 left-0 z-50 flex items-center justify-between border-b border-[#1b1b18]/10 bg-white/50 px-6 py-4 backdrop-blur-md dark:border-white/10 dark:bg-black/50 lite:bg-panel">
                     <div className="flex items-center gap-4">
                         <Link
                             href="/"
@@ -198,7 +198,7 @@ export default function Booking() {
                                             y: -20,
                                             scale: 0.95,
                                         }}
-                                        className="absolute top-16 right-0 flex min-w-[220px] flex-col gap-4 rounded-3xl border border-white/20 bg-white/50 p-6 shadow-2xl backdrop-blur-xl dark:bg-black/50"
+                                        className="absolute top-16 right-0 flex min-w-[220px] flex-col gap-4 rounded-3xl border border-white/20 bg-white/50 p-6 shadow-2xl backdrop-blur-xl dark:bg-black/50 lite:bg-panel"
                                     >
                                         <div className="flex flex-col gap-2">
                                             <span className="mb-2 text-[10px] font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">

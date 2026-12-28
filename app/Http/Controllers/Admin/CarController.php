@@ -28,7 +28,7 @@ class CarController extends Controller
 
         $query = ListQuery::search(
             Mobil::with(['pelanggan', 'services.spareparts']),
-            ['no_polisi', 'merk', 'model', 'id'],
+            [ListQuery::PLATE, 'merk', 'model', 'id'],
             $filters['search'],
             fn ($group, string $like) => $group->orWhereHas(
                 'pelanggan',

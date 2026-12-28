@@ -806,10 +806,13 @@ export const translations: Translations = {
         id: 'Antrean Booking',
         en: 'Booking Queue',
     },
-    dash_welcome: {
-        id: 'Selamat datang kembali, berikut perkembangan hari ini.',
-        en: "Welcome back, here's what's happening today.",
+    dash_morning: { id: 'Selamat pagi, {name}', en: 'Good morning, {name}' },
+    dash_noon: { id: 'Selamat siang, {name}', en: 'Good afternoon, {name}' },
+    dash_afternoon: {
+        id: 'Selamat sore, {name}',
+        en: 'Good afternoon, {name}',
     },
+    dash_evening: { id: 'Selamat malam, {name}', en: 'Good evening, {name}' },
     dash_new_service: {
         id: 'Servis Baru',
         en: 'New Service',
@@ -1011,6 +1014,10 @@ export const translations: Translations = {
     sell_address: { id: 'Alamat', en: 'Address' },
     sell_order_items: { id: 'Barang Dipesan', en: 'Order Items' },
     sell_total_price: { id: 'Total Harga', en: 'Total Price' },
+    err_stock_changed: {
+        id: 'Stok berubah menjadi {value} selagi formulir ini terbuka. Tutup formulir ini, buka lagi, lalu periksa jumlahnya.',
+        en: 'The stock changed to {value} while this form was open. Close the form, open it again and check the number.',
+    },
     err_part_two_prices: {
         id: 'Suku cadang yang sama tercantum dua kali dengan harga berbeda. Gunakan satu baris saja untuk tiap suku cadang.',
         en: 'The same part is listed twice with different prices. Keep one line per part.',
@@ -1138,6 +1145,8 @@ export const translations: Translations = {
     Cars: { id: 'Mobil', en: 'Cars' },
     'Laporan Pendapatan': { id: 'Laporan Pendapatan', en: 'Income Report' },
     Inventory: { id: 'Stok Suku Cadang', en: 'Parts Stock' },
+    Backups: { id: 'Backup Data', en: 'Data Backup' },
+    'Stock history': { id: 'Riwayat Stok', en: 'Stock History' },
     'Akun Saya': { id: 'Akun Saya', en: 'My Account' },
     Services: { id: 'Servis', en: 'Services' },
     'Workshop Identity': { id: 'Identitas Bengkel', en: 'Workshop Identity' },
@@ -1373,7 +1382,102 @@ export const translations: Translations = {
         id: 'Suku cadang ini hilang dari daftar stok dan katalog, dan tidak bisa dikembalikan dari halaman ini. Pesanan yang belum diverifikasi dan berisi barang ini harus diubah dulu.',
         en: 'This part disappears from the stock list and the catalogue, and cannot be restored from this page. Unverified orders that contain it must be edited first.',
     },
+    // Backups
+    bak_title: { id: 'Backup Data', en: 'Data Backup' },
+    bak_desc: {
+        id: 'Salinan data bengkel di Google Drive.',
+        en: 'Copies of the workshop data on Google Drive.',
+    },
+    bak_now: { id: 'Backup sekarang', en: 'Back up now' },
+    bak_running: { id: 'Sedang membuat backup...', en: 'Making a backup...' },
+    bak_done: {
+        id: 'Backup selesai dan tersimpan di Google Drive.',
+        en: 'The backup is finished and saved on Google Drive.',
+    },
+    bak_busy: {
+        id: 'Backup lain sedang berjalan. Coba lagi beberapa menit lagi.',
+        en: 'Another backup is running. Try again in a few minutes.',
+    },
+    bak_failed: {
+        id: 'Backup gagal. Periksa internet, lalu coba lagi. Kalau tetap gagal, penyebabnya tercatat di storage/logs/laravel.log.',
+        en: 'The backup failed. Check the internet, then try again. If it keeps failing, the cause is in storage/logs/laravel.log.',
+    },
+    bak_date: { id: 'Dibuat', en: 'Made on' },
+    bak_size: { id: 'Ukuran', en: 'Size' },
+    bak_download: { id: 'Unduh', en: 'Download' },
+    bak_download_failed: {
+        id: 'Backup tidak bisa diunduh dari Google Drive. Periksa internet, lalu coba lagi.',
+        en: 'The backup could not be downloaded from Google Drive. Check the internet, then try again.',
+    },
+    bak_download_unencrypted: {
+        id: 'Backup ini tidak diunduh karena tidak terkunci dengan kata sandi atau filenya rusak. Buat backup baru, lalu unduh yang itu.',
+        en: 'This backup was not downloaded, because it is not locked with a password or the file is damaged. Make a new backup and download that one.',
+    },
+    bak_loading: {
+        id: 'Mengambil daftar dari Google Drive...',
+        en: 'Getting the list from Google Drive...',
+    },
+    bak_no_list: {
+        id: 'Daftar backup tidak bisa diambil dari Google Drive.',
+        en: 'The list of backups could not be loaded from Google Drive.',
+    },
+    bak_empty: {
+        id: 'Belum ada backup. Tekan "Backup sekarang" untuk membuat yang pertama.',
+        en: 'No backups yet. Press "Back up now" to make the first one.',
+    },
+    bak_about: { id: 'Yang perlu diketahui', en: 'Good to know' },
+    bak_about_daily: {
+        id: 'Backup otomatis dijadwalkan setiap hari pukul {time}. Komputer, database, dan internet harus menyala pada jam itu.',
+        en: 'An automatic backup is planned every day at {time}. The computer, the database and the internet must be on at that time.',
+    },
+    bak_about_content: {
+        id: 'Isinya semua data bengkel. Foto yang tersimpan di Google Drive tidak ikut.',
+        en: 'It holds all workshop data. Photos that are stored on Google Drive are not included.',
+    },
+    bak_about_password: {
+        id: 'File yang diunduh hanya bisa dibuka dengan kata sandi backup (BACKUP_ARCHIVE_PASSWORD di file .env). Simpan kata sandi itu juga di luar komputer ini.',
+        en: 'A downloaded file only opens with the backup password (BACKUP_ARCHIVE_PASSWORD in the .env file). Keep that password outside this computer too.',
+    },
+    bak_about_restore: {
+        id: 'Mengembalikan data tidak bisa dari halaman ini. Caranya ada di readme.md.',
+        en: 'Data cannot be restored from this page. The steps are in readme.md.',
+    },
+    // Stock history of a part
+    his_open: { id: 'Riwayat', en: 'History' },
+    his_title: { id: 'Riwayat Stok', en: 'Stock History' },
+    his_back: { id: 'Daftar stok', en: 'Stock list' },
+    his_now: { id: 'Stok sekarang', en: 'Stock now' },
+    his_what: { id: 'Keterangan', en: 'What happened' },
+    his_date: { id: 'Tanggal', en: 'Date' },
+    his_change: { id: 'Perubahan', en: 'Change' },
+    his_after: { id: 'Sisa stok', en: 'Stock after' },
+    his_user: { id: 'Oleh', en: 'By' },
+    his_service: {
+        id: 'Dipakai di servis {number}',
+        en: 'Used in service {number}',
+    },
+    his_service_back: {
+        id: 'Dikembalikan dari servis {number}',
+        en: 'Returned from service {number}',
+    },
+    his_order: {
+        id: 'Terjual di pesanan {number}',
+        en: 'Sold in order {number}',
+    },
+    his_manual: { id: 'Stok diubah manual', en: 'Stock changed by hand' },
+    his_new: { id: 'Stok awal', en: 'Starting stock' },
+    his_deleted: { id: 'sudah dihapus', en: 'deleted' },
+    his_unknown: { id: 'Tidak tercatat', en: 'Not recorded' },
+    his_empty: {
+        id: 'Belum ada perubahan stok yang tercatat untuk barang ini.',
+        en: 'No stock changes have been recorded for this part yet.',
+    },
     // Admin lists
+    ui_date_from: { id: 'Dari tanggal', en: 'From date' },
+    ui_date_to: { id: 'Sampai tanggal', en: 'To date' },
+    ui_filters_open: { id: 'Filter dan urutkan', en: 'Filter and sort' },
+    ui_filters_close: { id: 'Tutup filter', en: 'Hide filters' },
+    ui_reset_filters: { id: 'Hapus pencarian', en: 'Clear search' },
     ui_show: { id: 'Tampilkan', en: 'Show' },
     ui_detail: { id: 'Detail', en: 'Details' },
     ui_not_filled: { id: 'Belum diisi', en: 'Not filled in' },
@@ -1427,6 +1531,8 @@ export const translations: Translations = {
     sort_brand_desc: { id: 'Merek, Z ke A', en: 'Brand, Z to A' },
     sort_status_asc: { id: 'Status, antre dulu', en: 'Status, waiting first' },
     sort_status_desc: { id: 'Status, selesai dulu', en: 'Status, done first' },
+    sort_amount_desc: { id: 'Jumlah terbesar', en: 'Highest amount' },
+    sort_amount_asc: { id: 'Jumlah terkecil', en: 'Lowest amount' },
     sort_total_desc: { id: 'Total terbesar', en: 'Highest total' },
     sort_total_asc: { id: 'Total terkecil', en: 'Lowest total' },
     sort_id_desc: { id: 'Nomor terbesar', en: 'Highest number' },
@@ -1460,8 +1566,8 @@ export const translations: Translations = {
         en: 'Mechanic account deleted',
     },
     svc_search: {
-        id: 'Cari nama atau nomor polisi',
-        en: 'Search by name or license plate',
+        id: 'Cari nama, telepon, nomor polisi, mobil, mekanik, atau pekerjaan',
+        en: 'Search by name, phone, license plate, car, mechanic or job',
     },
     svc_empty: {
         id: 'Belum ada servis. Tekan "Servis Baru" untuk mulai.',
@@ -1582,6 +1688,14 @@ export const translations: Translations = {
         id: 'Barangnya sudah dihapus dari stok',
         en: 'The parts have been deleted from the stock',
     },
+    sell_search: {
+        id: 'Cari nama, telepon, alamat, nomor pesanan, atau suku cadang',
+        en: 'Search by name, phone, address, order number or part',
+    },
+    sell_not_found: {
+        id: 'Tidak ada pesanan yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching orders. Change the search or the filter.',
+    },
     sell_empty: {
         id: 'Belum ada pesanan suku cadang.',
         en: 'No part orders yet.',
@@ -1699,8 +1813,8 @@ export const translations: Translations = {
     },
     svc_parts: { id: 'Suku cadang', en: 'Parts' },
     svc_parts_hint: {
-        id: 'Boleh kosong kalau tidak ada barang yang dipakai. Kalau gratis, isi harga 0.',
-        en: 'May stay empty if no parts were used. If a part is free, enter 0 as its price.',
+        id: 'Stok berkurang begitu servis disimpan, dan kembali kalau servisnya dibatalkan. Boleh kosong. Kalau gratis, isi harga 0.',
+        en: 'The stock goes down when you save, and comes back if the service is cancelled. May stay empty. If a part is free, enter 0 as its price.',
     },
     svc_part_line: { id: 'Suku cadang {number}', en: 'Part {number}' },
     svc_part_pick: { id: 'Nama barang', en: 'Part' },
@@ -1788,8 +1902,8 @@ export const translations: Translations = {
         en: 'The booking for {name} cannot be moved to a past date.',
     },
     svc_delete_desc: {
-        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Stok suku cadang tidak berubah. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
-        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. The parts stock does not change. If it was only cancelled, press "Edit" and change the status.',
+        id: 'Servis ini hilang dari daftar, dari riwayat mobil, dan dari pendapatan, dan tidak bisa dikembalikan dari halaman ini. Suku cadangnya dikembalikan ke stok. Kalau servisnya hanya batal, tekan "Ubah" dan ganti statusnya.',
+        en: 'This service disappears from the list, the car\'s history and the income, and cannot be brought back from this page. Its parts go back into the stock. If it was only cancelled, press "Edit" and change the status.',
     },
     cus_delete_desc: {
         id: 'Data pelanggan ini hilang dari daftar dan orangnya tidak bisa masuk ke akunnya lagi. Data ini tidak bisa dikembalikan dari halaman ini, dan emailnya tidak bisa didaftarkan lagi.',
@@ -2156,6 +2270,56 @@ export const translations: Translations = {
         en: 'Open the parts stock',
     },
 
+    dash_store: { id: 'Status bengkel', en: 'Workshop status' },
+    store_closes_at: { id: 'Tutup pukul {time}', en: 'Closes at {time}' },
+    store_opens_today: {
+        id: 'Buka hari ini pukul {time}',
+        en: 'Opens today at {time}',
+    },
+    store_opens_tomorrow: {
+        id: 'Buka lagi besok pukul {time}',
+        en: 'Opens again tomorrow at {time}',
+    },
+    store_opens_day: {
+        id: 'Buka lagi hari {day} pukul {time}',
+        en: 'Opens again on {day} at {time}',
+    },
+    store_no_hours: {
+        id: 'Jam buka belum diatur.',
+        en: 'The opening hours are not set.',
+    },
+    store_follows_hours: {
+        id: 'Mengikuti jam buka biasa.',
+        en: 'Follows the normal opening hours.',
+    },
+    store_manual: {
+        id: 'Diubah manual, berlaku sampai tengah malam.',
+        en: 'Changed by hand, until midnight.',
+    },
+    store_usual_hours: {
+        id: 'Jam buka biasa hari ini: {open} sampai {close}.',
+        en: 'Normal hours today: {open} to {close}.',
+    },
+    store_usual_closed: {
+        id: 'Menurut jam buka biasa, hari ini tutup.',
+        en: 'By the normal hours, today is closed.',
+    },
+    store_reset: { id: 'Kembali ke jam biasa', en: 'Back to normal hours' },
+    store_reset_done: {
+        id: 'Status bengkel mengikuti jam buka biasa lagi.',
+        en: 'The workshop follows the normal opening hours again.',
+    },
+    dash_work: { id: 'Status servis', en: 'Service status' },
+    dash_work_done: { id: 'Selesai bulan ini', en: 'Done this month' },
+    dash_work_empty: {
+        id: 'Belum ada servis bulan ini.',
+        en: 'No services this month yet.',
+    },
+    dash_income_months: {
+        id: 'Pendapatan 6 bulan terakhir',
+        en: 'Income of the last 6 months',
+    },
+
     // Income
     income_year: { id: 'Tahun', en: 'Year' },
     income_per_month: { id: 'Pendapatan per bulan', en: 'Income per month' },
@@ -2172,6 +2336,15 @@ export const translations: Translations = {
         en: '{percent}% lower than {month}',
     },
     income_same: { id: 'Sama dengan {month}', en: 'Same as {month}' },
+    income_search: {
+        id: 'Cari pelanggan atau keterangan',
+        en: 'Search by customer or description',
+    },
+    income_shown_total: { id: 'Total yang tampil', en: 'Total shown' },
+    income_empty_filter: {
+        id: 'Tidak ada transaksi yang cocok di bulan ini. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching transactions this month. Change the search or the filter.',
+    },
     income_part_sale: { id: 'Penjualan suku cadang', en: 'Parts sale' },
 
     // Booking board
@@ -2180,12 +2353,41 @@ export const translations: Translations = {
         en: 'Bookings for today and the next 14 days.',
     },
     bkg_today: { id: 'Hari ini', en: 'Today' },
-    bkg_previous: { id: 'Minggu sebelumnya', en: 'Previous week' },
-    bkg_next: { id: 'Minggu berikutnya', en: 'Next week' },
+    bkg_previous: { id: '7 hari sebelumnya', en: 'Previous 7 days' },
+    bkg_next: { id: '7 hari berikutnya', en: 'Next 7 days' },
+    bkg_next_last: { id: 'Hari terakhir', en: 'Last day' },
+    bkg_go_today: { id: 'Kembali ke hari ini', en: 'Back to today' },
+    bkg_range_0: { id: '7 hari, mulai hari ini', en: '7 days, from today' },
+    bkg_range_7: {
+        id: '7 hari, mulai 1 minggu lagi',
+        en: '7 days, starting 1 week from now',
+    },
+    bkg_range_14: {
+        id: 'Hari terakhir di antrean, 2 minggu lagi',
+        en: 'Last day of the queue, 2 weeks from now',
+    },
+    bkg_open_all: { id: 'Buka semua hari', en: 'Open all days' },
+    bkg_close_all: { id: 'Tutup semua hari', en: 'Close all days' },
+    bkg_search: {
+        id: 'Cari nama, telepon, mobil, atau pekerjaan',
+        en: 'Search by name, phone, car or job',
+    },
+    bkg_found: {
+        id: '{count} cocok, dari hari ini sampai 14 hari ke depan',
+        en: '{count} found, from today to 14 days ahead',
+    },
+    bkg_not_found: {
+        id: 'Tidak ada booking yang cocok. Ubah kata pencarian atau pilihannya.',
+        en: 'No matching bookings. Change the search or the filter.',
+    },
     bkg_choose_day: { id: 'Pilih hari', en: 'Choose a day' },
     bkg_none: { id: 'Belum ada booking', en: 'No bookings' },
     bkg_count_one: { id: '{count} booking', en: '{count} booking' },
     bkg_count: { id: '{count} booking', en: '{count} bookings' },
+    bkg_count_cancelled: {
+        id: '{count} dibatalkan',
+        en: '{count} cancelled',
+    },
     bkg_phone: { id: 'Telepon', en: 'Phone' },
     bkg_notes: { id: 'Catatan', en: 'Notes' },
     bkg_status_pending: { id: 'Belum dikonfirmasi', en: 'Not confirmed yet' },
@@ -2234,8 +2436,6 @@ export const translations: Translations = {
     },
     dash_stock_low: { id: 'Barang hampir habis', en: 'Parts running low' },
     dash_stock_gone: { id: '{count} sudah habis', en: '{count} out of stock' },
-    bkg_previous_short: { id: 'Sebelumnya', en: 'Previous' },
-    bkg_next_short: { id: 'Berikutnya', en: 'Next' },
 
     // Service details and my account
     svc_line_name: { id: 'Jasa atau barang', en: 'Work or part' },
@@ -2363,6 +2563,19 @@ export const translations: Translations = {
         id: 'Ikut pengaturan perangkat',
         en: 'Same as this device',
     },
+    perf_mode: { id: 'Mode performa', en: 'Performance mode' },
+    perf_auto: { id: 'Otomatis', en: 'Automatic' },
+    perf_normal: { id: 'Normal', en: 'Normal' },
+    perf_performance: { id: 'Ringan', en: 'Performance' },
+    perf_hint: {
+        id: 'Mode ringan mematikan animasi dan gambar 3D di perangkat ini. Semua fitur tetap sama.',
+        en: 'Performance turns off animations and 3D on this device. Every feature stays the same.',
+    },
+    perf_auto_now: {
+        id: 'Otomatis sekarang memakai mode {mode}.',
+        en: 'Automatic now uses: {mode}.',
+    },
+    nav_look: { id: 'Tampilan dan performa', en: 'Look and performance' },
     set_password: { id: 'Ganti kata sandi', en: 'Change password' },
     set_password_show: { id: 'Tampilkan kata sandi', en: 'Show the passwords' },
     set_email_hint: {

@@ -1,12 +1,20 @@
 import { router } from '@inertiajs/react';
 import React from 'react';
+import {
+    describeIncome,
+    highestTotal,
+    INCOME_ROW,
+    IncomeLegend,
+    IncomeRow,
+} from '@/components/admin/IncomeBars';
+import type { IncomeMonth } from '@/components/admin/IncomeBars';
 import { DataList } from '@/components/admin/ui/DataList';
 import type { Column } from '@/components/admin/ui/DataList';
 import { Field } from '@/components/admin/ui/Field';
-import { ListPage } from '@/components/admin/ui/ListPage';
+import { ListPage, ListTools } from '@/components/admin/ui/ListPage';
 import { Panel } from '@/components/admin/ui/Panel';
 import { useLanguage } from '@/hooks/use-language';
-import { fill, formatDate, formatRupiah } from '@/lib/utils';
+import { fill, formatDate, formatRupiah, matchesSearch } from '@/lib/utils';
 
 interface Transaction {
     /** Services and sales are numbered separately: not unique without the type. */
@@ -18,30 +26,24 @@ interface Transaction {
     type: 'service' | 'sparepart';
 }
 
-interface MonthData {
-    month: number;
-    service: number;
-    sparepart: number;
-    total: number;
-}
+/** All transactions of the month are on the page, so it sorts and filters them itself. */
+const compare = {
+    date: (a: Transaction, b: Transaction) => a.date.localeCompare(b.date),
+    customer: (a: Transaction, b: Transaction) =>
+        a.customer.localeCompare(b.customer, 'id'),
+    amount: (a: Transaction, b: Transaction) => a.amount - b.amount,
+};
 
 interface Props {
     transactions: Transaction[];
     serviceTotal: number;
     spareTotal: number;
     grandTotal: number;
-    monthlyChart: MonthData[];
+    monthlyChart: IncomeMonth[];
     currentYear: number;
     currentMonth: number;
     availableYears: number[];
 }
-
-/** Parts have stripes too, so that the bar can be read without its colours. */
-const FILLS = {
-    service: 'bg-red-600',
-    sparepart:
-        'bg-blue-600 bg-[repeating-linear-gradient(135deg,transparent_0_4px,rgb(255_255_255/0.45)_4px_6px)] dark:bg-blue-500',
-};
 
 export default function IncomePage({
     transactions,
@@ -59,6 +61,12 @@ export default function IncomePage({
         year: number;
         month: number;
     } | null>(null);
+    const [search, setSearch] = React.useState('');
+    const [type, setType] = React.useState('All');
+    const [sort, setSort] = React.useState<{
+        key: string;
+        direction: 'asc' | 'desc';
+    }>({ key: 'date', direction: 'desc' });
     const { year, month } = choice ?? {
         year: currentYear,
         month: currentMonth,
@@ -91,13 +99,31 @@ export default function IncomePage({
             ? ((grandTotal - previousTotal) / previousTotal) * 100
             : null;
 
-    const rows = transactions.map((transaction) => ({
+    const labelOf = (transaction: Transaction) =>
+        transaction.type === 'service'
+            ? transaction.label
+            : t('income_part_sale');
+
+    const direction = sort.direction === 'asc' ? 1 : -1;
+    const shown = transactions
+        .filter(
+            (transaction) =>
+                (type === 'All' || transaction.type === type) &&
+                matchesSearch(search, [
+                    labelOf(transaction),
+                    transaction.customer,
+                ]),
+        )
+        .sort(
+            (a, b) =>
+                direction * compare[sort.key as keyof typeof compare](a, b),
+        );
+    const shownTotal = shown.reduce((sum, { amount }) => sum + amount, 0);
+
+    const rows = shown.map((transaction) => ({
         ...transaction,
         id: `${transaction.type}-${transaction.id}`,
-        label:
-            transaction.type === 'service'
-                ? transaction.label
-                : t('income_part_sale'),
+        label: labelOf(transaction),
     }));
 
     const columns: Column<(typeof rows)[number]>[] = [
@@ -110,12 +136,14 @@ export default function IncomePage({
         {
             key: 'date',
             header: t('income_col_date'),
+            sortKey: 'date',
             nowrap: true,
             cell: ({ date }) => formatDate(date, language),
         },
         {
             key: 'customer',
             header: t('income_col_customer'),
+            sortKey: 'customer',
             cell: ({ customer }) =>
                 customer === '-' ? t('ui_not_filled') : customer,
         },
@@ -128,6 +156,7 @@ export default function IncomePage({
         {
             key: 'amount',
             header: t('income_col_amount'),
+            sortKey: 'amount',
             nowrap: true,
             cell: ({ amount }) => (
                 <span className="font-semibold">{formatRupiah(amount)}</span>
@@ -205,19 +234,7 @@ export default function IncomePage({
             <Panel
                 title={`${t('income_per_month')} ${currentYear}`}
                 description={t('income_month_hint')}
-                aside={
-                    <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                        {(['service', 'sparepart'] as const).map((type) => (
-                            <li key={type} className="flex items-center gap-2">
-                                <span
-                                    aria-hidden="true"
-                                    className={`size-4 rounded-sm ${FILLS[type]}`}
-                                />
-                                {t(`category_${type}`)}
-                            </li>
-                        ))}
-                    </ul>
-                }
+                aside={<IncomeLegend />}
             >
                 <MonthChart
                     data={monthlyChart}
@@ -231,17 +248,70 @@ export default function IncomePage({
                 plain
                 title={`${t('income_transactions_title')} ${monthName(currentMonth)} ${currentYear}`}
             >
+                {transactions.length > 0 && (
+                    <ListTools
+                        search={search}
+                        onSearch={setSearch}
+                        searchLabel={t('income_search')}
+                        onReset={() => {
+                            setSearch('');
+                            setType('All');
+                        }}
+                        filter={{
+                            value: type,
+                            onChange: setType,
+                            options: [
+                                ['All', t('dash_filter_all')],
+                                ['service', t('category_service')],
+                                ['sparepart', t('category_sparepart')],
+                            ],
+                        }}
+                        sort={{
+                            config: sort,
+                            onChange: setSort,
+                            options: [
+                                ['date:desc', t('sort_date_desc')],
+                                ['date:asc', t('sort_date_asc')],
+                                ['amount:desc', t('sort_amount_desc')],
+                                ['amount:asc', t('sort_amount_asc')],
+                                ['customer:asc', t('sort_customer_asc')],
+                                ['customer:desc', t('sort_customer_desc')],
+                            ],
+                        }}
+                    />
+                )}
                 <DataList
                     rows={rows}
                     columns={columns}
                     rowName={({ label }) => label}
                     tableFrom="md"
-                    empty={t('income_empty')}
+                    sort={{
+                        ...sort,
+                        onToggle: (key) =>
+                            setSort({
+                                key,
+                                direction:
+                                    key === sort.key && sort.direction === 'asc'
+                                        ? 'desc'
+                                        : 'asc',
+                            }),
+                    }}
+                    empty={t(
+                        transactions.length > 0
+                            ? 'income_empty_filter'
+                            : 'income_empty',
+                    )}
                     footer={
                         rows.length > 0 && (
                             <p className="flex flex-wrap justify-between gap-x-4 border-t border-line px-4 py-4 text-lg font-bold">
-                                <span>{t('income_col_total')}</span>
-                                <span>{formatRupiah(grandTotal)}</span>
+                                <span>
+                                    {t(
+                                        shown.length < transactions.length
+                                            ? 'income_shown_total'
+                                            : 'income_col_total',
+                                    )}
+                                </span>
+                                <span>{formatRupiah(shownTotal)}</span>
                             </p>
                         )
                     }
@@ -258,60 +328,35 @@ function MonthChart({
     onSelect,
     monthName,
 }: {
-    data: MonthData[];
+    data: IncomeMonth[];
     selected: number;
     onSelect: (month: number) => void;
     monthName: (month: number) => string;
 }) {
     const { t } = useLanguage();
-    const max = Math.max(...data.map(({ total }) => total), 1);
+    const max = highestTotal(data);
 
     return (
         <ol className="grid gap-2 @5xl:grid-flow-col @5xl:grid-cols-2 @5xl:grid-rows-6 @5xl:gap-x-6">
-            {data.map(({ month, service, sparepart, total }) => {
-                const parts = `${t('category_service')} ${formatRupiah(service)}, ${t('category_sparepart')} ${formatRupiah(sparepart)}`;
+            {data.map((item) => {
+                const { month } = item;
+                const text = describeIncome(item, monthName(month), t);
 
                 return (
                     <li key={month}>
                         <button
                             type="button"
                             aria-pressed={month === selected}
-                            aria-label={`${monthName(month)}: ${formatRupiah(total)}. ${parts}`}
-                            title={parts}
+                            aria-label={text}
+                            title={text}
                             onClick={() => onSelect(month)}
-                            className="flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-line px-3 py-2 text-left outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-panel aria-pressed:border-ink aria-pressed:bg-soft aria-pressed:font-bold aria-pressed:ring-1 aria-pressed:ring-ink"
+                            className={`${INCOME_ROW} cursor-pointer aria-pressed:border-ink aria-pressed:bg-soft aria-pressed:font-bold aria-pressed:ring-1 aria-pressed:ring-ink`}
                         >
-                            <span className="w-24">{monthName(month)}</span>
-                            <span className="ml-auto text-right whitespace-nowrap sm:order-last sm:w-36">
-                                {formatRupiah(total)}
-                            </span>
-                            <span className="h-3 basis-full sm:flex-1 sm:basis-0">
-                                {total > 0 && (
-                                    <span
-                                        className="flex h-full min-w-1 gap-0.5 overflow-hidden rounded-r"
-                                        style={{
-                                            width: `${(total / max) * 100}%`,
-                                        }}
-                                    >
-                                        {service > 0 && (
-                                            <span
-                                                className={FILLS.service}
-                                                style={{
-                                                    flex: service / total,
-                                                }}
-                                            />
-                                        )}
-                                        {sparepart > 0 && (
-                                            <span
-                                                className={FILLS.sparepart}
-                                                style={{
-                                                    flex: sparepart / total,
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                )}
-                            </span>
+                            <IncomeRow
+                                name={monthName(month)}
+                                data={item}
+                                max={max}
+                            />
                         </button>
                     </li>
                 );
