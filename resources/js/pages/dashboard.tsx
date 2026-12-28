@@ -1,6 +1,8 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { FileText, Loader2, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
+import { SystemProblems } from '@/components/admin/SystemProblems';
+import type { SystemProblem } from '@/components/admin/SystemProblems';
 import { DataList } from '@/components/admin/ui/DataList';
 import type { Column } from '@/components/admin/ui/DataList';
 import { ListPage } from '@/components/admin/ui/ListPage';
@@ -37,6 +39,8 @@ interface Props {
     /** At most five. */
     stockAlerts: { name: string; stock: number }[];
     isStoreOpen: boolean;
+    /** Admins only; comes after the page itself. */
+    problems?: SystemProblem[];
 }
 
 export default function Dashboard({
@@ -50,6 +54,7 @@ export default function Dashboard({
     recentServices,
     stockAlerts,
     isStoreOpen,
+    problems,
 }: Props) {
     const { t, language } = useLanguage();
     const isSaving = useIsSaving();
@@ -185,6 +190,7 @@ export default function Dashboard({
                 icon: Wrench,
                 href: '/admin/services',
             }}
+            notice={isAdmin && <SystemProblems problems={problems} />}
             stats={stats}
         >
             <div className="grid gap-6 @5xl:grid-cols-3">

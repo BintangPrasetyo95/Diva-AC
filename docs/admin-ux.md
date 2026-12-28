@@ -137,6 +137,8 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 `Panel.tsx` has `<Panel title description aside plain>`, a part of a page with its own heading (`plain` leaves out the box, for a `DataList`), and `<Facts items={[[label, value]]} />` for labels with values. `CopyButton` copies a text and says whether that worked. `<ImageLightbox src name />` (`components/ui`) is a small photo that opens large.
 
+`SystemProblems` on the dashboard tells admins what does not work (Google Drive, backups). Add a check in `app/Support/SystemCheck.php` with the texts `dash_problem_<name>` and `dash_problem_<name>_help`.
+
 ### Lists
 
 ```tsx

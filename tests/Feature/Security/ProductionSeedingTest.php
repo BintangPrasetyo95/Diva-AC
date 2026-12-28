@@ -23,6 +23,9 @@ class ProductionSeedingTest extends TestCase
 
     private const DEMO_TABLES = ['users', 'admins', 'mekanik', 'mobil', 'sparepart', 'service', 'penjualan_sparepart'];
 
+    /** Not filled by a plain db:seed anywhere. */
+    private const EXAMPLE_TABLES = ['pelanggan', 'mobil', 'sparepart', 'service', 'penjualan_sparepart'];
+
     private function seedAs(string $env, array $options = []): void
     {
         $this->app['env'] = $env;
@@ -41,7 +44,7 @@ class ProductionSeedingTest extends TestCase
 
         $this->assertDatabaseCount('gallery_items', 10);
         $this->assertDatabaseCount('store_settings', 1);
-        $this->assertGreaterThan(0, ServiceItem::count());
+        $this->assertDatabaseCount('service_items', 8);
     }
 
     /** @return array<string, array{string, class-string}> */
@@ -91,13 +94,13 @@ class ProductionSeedingTest extends TestCase
         $this->assertSame(9, GalleryItem::count());
     }
 
-    public function test_local_seeding_still_creates_the_demo_data(): void
+    public function test_local_seeding_creates_accounts_and_site_content_but_no_example_data(): void
     {
         $this->seedAs('local');
 
         $this->assertDatabaseHas('users', ['email' => 'admin@diva-ac.com', 'role' => 'admin']);
 
-        foreach (['users' => 5, 'admins' => 1, 'mekanik' => 2, 'mobil' => 2, 'sparepart' => 3, 'service' => 1, 'penjualan_sparepart' => 1, 'gallery_items' => 10] as $table => $count) {
+        foreach (['users' => 3, 'admins' => 1, 'mekanik' => 2, 'gallery_items' => 10, 'service_items' => 8, 'store_settings' => 1, ...array_fill_keys(self::EXAMPLE_TABLES, 0)] as $table => $count) {
             $this->assertDatabaseCount($table, $count);
         }
     }

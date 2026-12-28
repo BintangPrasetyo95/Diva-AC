@@ -19,6 +19,9 @@ $backupDisks = ['google'];
 
 return [
 
+    // When the daily backup starts, in APP_TIMEZONE (see routes/console.php). The computer must be on then.
+    'time' => env('BACKUP_TIME') ?: '12:00',
+
     'backup' => [
         /*
          * The folder the backups are written to. The monitor below checks the same one.

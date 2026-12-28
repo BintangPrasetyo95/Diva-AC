@@ -106,6 +106,7 @@ class AppServiceProvider extends ServiceProvider
         return new HttpClient([
             // Force IPv4 to prevent hanging on Windows/certain networks
             'force_ip_resolve' => 'v4',
+            'connect_timeout' => 10,
             'handler' => $handler,
         ]);
     }

@@ -98,6 +98,7 @@ Start from `.env.example`, which explains each setting, and change at least thes
 | `MAIL_*` | A real mail server. The default `log` sends nothing, so new customers could not verify their email and get into their account, and password resets and backup alerts would never arrive. |
 | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Your own keys. Set the site key **before** building the frontend. |
 | `GOOGLE_DRIVE_*` | Drive credentials. Read the note about `GOOGLE_DRIVE_FOLDER_ID` before touching it. |
+| `BACKUP_TIME` | `02:00` on a server that is always on |
 | `BACKUP_ARCHIVE_PASSWORD` | A long random password |
 | `BACKUP_NOTIFICATION_EMAIL` | Who receives backup alerts |
 | `LOG_STACK`, `LOG_LEVEL` | `daily` and `warning` |
@@ -165,14 +166,14 @@ Point the uptime monitor at `https://your-domain/up`. Use the domain, not the IP
 
 ## 💾 Backups
 
-Every night (`APP_TIMEZONE`) the scheduler makes a backup at 02:00, removes old ones at 03:00 and checks the result at 04:00. Backups are kept for about 28 days in the `diva-ac-backups` folder on Google Drive, inside the `GOOGLE_DRIVE_FOLDER_ID` folder. Removed backups go to Drive's trash, where they still use storage until Google empties it after 30 days. Failed, missing or unencrypted backups are emailed to `BACKUP_NOTIFICATION_EMAIL` and written to the log. There is no mail when all is well, and none if the cron job itself stops, so look in the folder now and then.
+Every day at `BACKUP_TIME` (`APP_TIMEZONE`, 12:00 if empty) the scheduler makes a backup. It removes old ones half an hour later and checks the result an hour later. If the computer is off at that time, that day has no backup. Backups are kept for about 28 days in the `diva-ac-backups` folder on Google Drive, inside the `GOOGLE_DRIVE_FOLDER_ID` folder. Removed backups go to Drive's trash, where they still use storage until Google empties it after 30 days. Failed, missing or unencrypted backups are emailed to `BACKUP_NOTIFICATION_EMAIL` and written to the log. There is no mail when all is well, and none if the cron job itself stops, so look in the folder now and then.
 
 - **Included:** the database and `storage/app/public` (images from before Google Drive was used).
 - **Not included:** images on Google Drive (there is no second copy), `.env` and the code.
 
 Keep `BACKUP_ARCHIVE_PASSWORD` and `APP_KEY` in a password manager, not only on the server. Without the first, the backups cannot be opened; without the second, users with two-factor login cannot log in after a restore.
 
-After deploying, run `php artisan backup:run` and `php artisan backup:monitor` once by hand, as the web server user (files created by root can block the nightly run), to see that they work.
+After deploying, run `php artisan backup:run` and `php artisan backup:monitor` once by hand, as the web server user (files created by root can block the daily run), to see that they work.
 
 **Test a restore** after the first backup and every few months, on another computer and never on the live database:
 
