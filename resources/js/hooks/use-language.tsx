@@ -2196,6 +2196,42 @@ export const translations: Translations = {
         id: 'Booking {name} dipindah ke {date}. Papan ini hanya memuat 14 hari ke depan, jadi booking ini baru terlihat lagi nanti.',
         en: 'The booking for {name} is moved to {date}. This board only shows the next 14 days, so the booking comes back into view later.',
     },
+    dash_problems: {
+        id: 'Ada yang perlu diperbaiki',
+        en: 'Something needs fixing',
+    },
+    dash_problem_drive: {
+        id: 'Google Drive tidak bisa dihubungi.',
+        en: 'Google Drive cannot be reached.',
+    },
+    dash_problem_drive_help: {
+        id: 'Foto baru tidak bisa disimpan dan backup tidak berjalan. Periksa internet, lalu buka lagi halaman ini setelah satu menit. Kalau pesan ini masih muncul, kunci Google Drive (GOOGLE_DRIVE_REFRESH_TOKEN di file .env) perlu diganti.',
+        en: 'New photos cannot be saved and backups do not run. Check the internet, then open this page again after a minute. If this message stays, the Google Drive key (GOOGLE_DRIVE_REFRESH_TOKEN in the .env file) needs to be replaced.',
+    },
+    dash_problem_no_backup: {
+        id: 'Belum ada backup data bengkel.',
+        en: 'There is no backup of the workshop data yet.',
+    },
+    dash_problem_no_backup_help: {
+        id: 'Kalau komputer ini rusak, semua data hilang. Pastikan backup harian sudah dinyalakan.',
+        en: 'If this computer breaks, all data is lost. Make sure that the daily backup is switched on.',
+    },
+    dash_problem_old_backup: {
+        id: 'Backup terakhir dibuat {date}.',
+        en: 'The last backup was made on {date}.',
+    },
+    dash_problem_old_backup_help: {
+        id: 'Data setelah tanggal itu belum aman. Pastikan komputer, database, dan internet menyala pada jam backup.',
+        en: 'Data after that date is not safe yet. Make sure that the computer, the database and the internet are on at backup time.',
+    },
+    dash_problem_backup_password: {
+        id: 'Backup belum memakai kata sandi.',
+        en: 'Backups have no password yet.',
+    },
+    dash_problem_backup_password_help: {
+        id: 'Siapa pun yang bisa membuka Google Drive ini bisa membaca data pelanggan. Isi BACKUP_ARCHIVE_PASSWORD di file .env, dan simpan salinannya di tempat lain.',
+        en: 'Anyone who can open this Google Drive can read the customer data. Fill in BACKUP_ARCHIVE_PASSWORD in the .env file, and keep a copy somewhere else.',
+    },
     dash_stock_low: { id: 'Barang hampir habis', en: 'Parts running low' },
     dash_stock_gone: { id: '{count} sudah habis', en: '{count} out of stock' },
     bkg_previous_short: { id: 'Sebelumnya', en: 'Previous' },

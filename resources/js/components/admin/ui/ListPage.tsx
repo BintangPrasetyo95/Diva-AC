@@ -51,6 +51,8 @@ interface ListPageProps {
     };
     /** Other controls of the whole page, before the main button. */
     tools?: React.ReactNode;
+    /** Shown under the heading, above the summary. */
+    notice?: React.ReactNode;
     /** Label and value of each summary tile. */
     stats?: Stat[];
     /** Lists and panels. Put dialogs outside the page. */
@@ -63,6 +65,7 @@ export function ListPage({
     description,
     action,
     tools,
+    notice,
     stats,
     children,
 }: ListPageProps) {
@@ -121,6 +124,8 @@ export function ListPage({
                         </div>
                     )}
                 </m.div>
+
+                {notice}
 
                 {/* Two tiles in a row on phones, so that the list starts higher up. */}
                 {stats && (

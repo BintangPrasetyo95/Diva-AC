@@ -8,6 +8,7 @@ use App\Models\PenjualanSparepart;
 use App\Models\Service;
 use App\Models\Sparepart;
 use App\Models\StoreSetting;
+use App\Support\SystemCheck;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -111,6 +112,8 @@ class DashboardController extends Controller
             'recentServices' => $recentServices,
             'stockAlerts' => $stockAlerts,
             'isStoreOpen' => $isStoreOpen,
+            // Loads after the page, because asking Google Drive takes a moment.
+            ...(auth()->user()->role === 'admin' ? ['problems' => Inertia::defer(fn () => SystemCheck::problems())] : []),
         ]);
     }
 }
