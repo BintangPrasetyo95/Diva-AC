@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { FileText, Wrench } from 'lucide-react';
+import { BannerCar, Greeting } from '@/components/admin/dashboard/Greeting';
 import { ServiceProgress } from '@/components/admin/dashboard/ServiceProgress';
 import type { ServiceCounts } from '@/components/admin/dashboard/ServiceProgress';
 import { StoreStatusPanel } from '@/components/admin/dashboard/StoreStatusPanel';
@@ -156,7 +157,8 @@ export default function Dashboard({
     return (
         <ListPage
             title={t('dash_title')}
-            description={t('dash_welcome')}
+            description={<Greeting />}
+            banner={<BannerCar />}
             action={{
                 label: t('dash_open_services'),
                 icon: Wrench,

@@ -41,7 +41,9 @@ export type Stat = [
 interface ListPageProps {
     /** The first word is black, the rest red. */
     title: string;
-    description: string;
+    description: React.ReactNode;
+    /** A picture behind the heading, which becomes a dark banner. For the dashboard only. */
+    banner?: React.ReactNode;
     /** The main button of the page; with `href` it is a link. */
     action?: {
         label: string;
@@ -63,6 +65,7 @@ interface ListPageProps {
 export function ListPage({
     title,
     description,
+    banner,
     action,
     tools,
     notice,
@@ -83,9 +86,10 @@ export function ListPage({
             >
                 <m.div
                     variants={itemVariants}
-                    className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between"
+                    className={`flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:justify-between ${banner ? 'relative overflow-hidden rounded-3xl bg-[#080808] p-4 text-white sm:p-6' : ''}`}
                 >
-                    <div>
+                    {banner}
+                    <div className="relative">
                         <h1 className="text-2xl font-black tracking-tight uppercase sm:text-3xl">
                             {firstWord}{' '}
                             <span className="text-red-600">
@@ -93,12 +97,18 @@ export function ListPage({
                             </span>
                         </h1>
                         {/* Only read aloud on phones: the list should start high. */}
-                        <p className="text-ink-soft max-sm:sr-only">
+                        <p
+                            className={
+                                banner
+                                    ? 'text-white/80'
+                                    : 'text-ink-soft max-sm:sr-only'
+                            }
+                        >
                             {description}
                         </p>
                     </div>
                     {(action || tools) && (
-                        <div className="flex flex-wrap items-center gap-3 max-sm:*:flex-auto">
+                        <div className="relative flex flex-wrap items-center gap-3 max-sm:*:flex-auto">
                             {tools}
                             {action && (
                                 <Button
@@ -168,10 +178,11 @@ interface Choice {
 }
 
 interface ListToolsProps {
-    search: string;
-    onSearch: (value: string) => void;
+    /** Leave the three search props out for a short list without search. */
+    search?: string;
+    onSearch?: (value: string) => void;
     /** Says what can be searched: "Cari nama atau kategori". */
-    searchLabel: string;
+    searchLabel?: string;
     /** The first option is "All". */
     filter?: Choice;
     sort: {
@@ -194,26 +205,28 @@ export function ListTools({
 
     return (
         <div
-            className={`grid gap-3 @2xl:grid-cols-2 @2xl:gap-x-4 ${filter ? '@min-[340px]:grid-cols-2 @min-[62.5rem]:grid-cols-[1fr_16rem_18rem]' : '@min-[62.5rem]:grid-cols-[1fr_18rem]'}`}
+            className={`grid gap-3 @2xl:grid-cols-2 @2xl:gap-x-4 ${!onSearch ? '@min-[340px]:grid-cols-2' : filter ? '@min-[340px]:grid-cols-2 @min-[62.5rem]:grid-cols-[1fr_16rem_18rem]' : '@min-[62.5rem]:grid-cols-[1fr_18rem]'}`}
         >
-            <Field
-                label={searchLabel}
-                className={
-                    filter
-                        ? '@min-[340px]:col-span-2 @min-[62.5rem]:col-span-1'
-                        : undefined
-                }
-            >
-                {(control) => (
-                    <Input
-                        {...control}
-                        type="search"
-                        value={search}
-                        onChange={(e) => onSearch(e.target.value)}
-                        autoComplete="off"
-                    />
-                )}
-            </Field>
+            {onSearch && (
+                <Field
+                    label={searchLabel ?? ''}
+                    className={
+                        filter
+                            ? '@min-[340px]:col-span-2 @min-[62.5rem]:col-span-1'
+                            : undefined
+                    }
+                >
+                    {(control) => (
+                        <Input
+                            {...control}
+                            type="search"
+                            value={search}
+                            onChange={(e) => onSearch(e.target.value)}
+                            autoComplete="off"
+                        />
+                    )}
+                </Field>
+            )}
             {filter && <ChoiceField label={t('ui_show')} {...filter} />}
             <ChoiceField
                 label={t('dash_sort')}

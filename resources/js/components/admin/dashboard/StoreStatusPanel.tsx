@@ -133,6 +133,7 @@ export function StoreStatusPanel({ status }: { status: StoreStatus }) {
     return (
         <Panel
             title={t('dash_store')}
+            banner={<StatusCar isOpen={isOpen} />}
             aside={
                 <StatusBadge tone={isOpen ? 'success' : 'neutral'}>
                     {t(isOpen ? 'store_open' : 'store_closed')}
@@ -170,6 +171,17 @@ export function StoreStatusPanel({ status }: { status: StoreStatus }) {
                 )}
             </div>
         </Panel>
+    );
+}
+
+/** The car stands in the light while the workshop is open. The badge says it in words. */
+function StatusCar({ isOpen }: { isOpen: boolean }) {
+    return (
+        <img
+            src="/img/car-tall-dark.webp"
+            alt=""
+            className={`pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-3/5 mask-l-from-20% object-cover object-[50%_45%] ${isOpen ? 'opacity-60' : 'opacity-25 grayscale'}`}
+        />
     );
 }
 

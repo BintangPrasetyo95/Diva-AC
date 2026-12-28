@@ -139,6 +139,10 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 `SystemProblems` on the dashboard tells admins what does not work (Google Drive, backups). Add a check in `app/Support/SystemCheck.php` with the texts `dash_problem_<name>` and `dash_problem_<name>_help`.
 
+### Pictures
+
+Only the dashboard has banners: `banner` of `ListPage` and of the workshop status `Panel`, with the car of the landing page as a picture. They are dark in both modes; the car of the workshop status is grey when closed. No 3D, moving backgrounds or blur in the admin pages, and no decoration in lists and forms. `DayStrip` shows how busy each day of the booking queue is; cancelled bookings do not count.
+
 ### Performance mode
 
 `hooks/use-performance.ts` keeps Automatic, Normal or Performance on the device. Automatic follows "reduce motion" and data saver. Choosing another mode loads the page again. The mode puts `lite` on `<html>`, which stops animations, transitions and blur (`app.css`), and makes Framer Motion skip to the end.
@@ -165,7 +169,7 @@ Bars are plain elements, no chart library: `IncomeBars.tsx` (income page and das
 </ListPage>
 ```
 
-`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`.
+`ListPage` is the frame: heading, main button, summary tiles. `action` can have `href` instead of `onClick`; `tools` holds quiet controls before the main button; a tile can have a note or the full width on phones: `[label, value, { note, wide: true }]`. Put dialogs after it, not inside (`ImageLightbox` brings its own). `ListTools` has the search, filter and sort fields and works with `useListQuery`. A list that is complete on the page, such as the transactions of one month, filters and sorts in the browser and can leave the search out.
 
 ```tsx
 <DataList

@@ -3,16 +3,21 @@ import { addDays, format } from 'date-fns';
 import {
     CalendarMinus,
     CalendarPlus,
-    Car,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
+    ChevronsDownUp,
+    ChevronsUpDown,
     CircleCheck,
     CircleX,
     Plus,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import { BookingFormModal } from '@/components/admin/bookings/BookingFormModal';
+import { DayStrip } from '@/components/admin/bookings/DayStrip';
 import { confirmAction } from '@/components/admin/ui/confirm-action';
 import { RowActions } from '@/components/admin/ui/DataList';
 import type { RowAction } from '@/components/admin/ui/DataList';
@@ -72,6 +77,9 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
     /** Phones show one day at a time. */
     const [chosen, setChosen] = useState(0);
 
+    /** Dates whose bookings are folded away. */
+    const [closed, setClosed] = useState<string[]>([]);
+
     const showFrom = (offset: number) => {
         setStart(offset);
         setChosen(offset);
@@ -81,15 +89,41 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
         { length: Math.min(7, LAST_DAY - start + 1) },
         (_, index) => {
             const date = dayOf(start + index);
+            const ofDay = bookings
+                .filter((booking) => booking.booking_date === date)
+                .sort((a, b) => a.queue_order - b.queue_order);
 
             return {
                 offset: start + index,
                 date,
-                bookings: bookings
-                    .filter((booking) => booking.booking_date === date)
-                    .sort((a, b) => a.queue_order - b.queue_order),
+                bookings: ofDay,
+                count: ofDay.filter(({ status }) => status !== 'cancelled')
+                    .length,
             };
         },
+    );
+
+    const datesWithBookings = days
+        .filter((day) => day.bookings.length > 0)
+        .map(({ date }) => date);
+    const isAllClosed = datesWithBookings.every((date) =>
+        closed.includes(date),
+    );
+
+    const toggleDay = (date: string) =>
+        setClosed((dates) =>
+            dates.includes(date)
+                ? dates.filter((other) => other !== date)
+                : [...dates, date],
+        );
+
+    /** The first and last day on screen, with the year. */
+    const range = new Intl.DateTimeFormat(
+        language === 'id' ? 'id-ID' : 'en-GB',
+        { day: 'numeric', month: 'long', year: 'numeric' },
+    ).formatRange(
+        new Date(`${days[0].date}T00:00`),
+        new Date(`${days[days.length - 1].date}T00:00`),
     );
 
     /** Date as text; T00:00 makes it a local date. */
@@ -103,6 +137,23 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
         count === 0
             ? t('bkg_none')
             : fill(t(count === 1 ? 'bkg_count_one' : 'bkg_count'), { count });
+
+    /** Wide screens show every day below each other: go to the chosen one. */
+    const choose = (offset: number) => {
+        // At once: the page can only scroll far enough when the day is unfolded.
+        flushSync(() => {
+            setChosen(offset);
+            setClosed((dates) =>
+                dates.filter((date) => date !== dayOf(offset)),
+            );
+        });
+
+        const section = document.getElementById(`day-${offset}`);
+
+        if (section?.checkVisibility()) {
+            section.scrollIntoView();
+        }
+    };
 
     const setStatus = (
         booking: Booking,
@@ -229,94 +280,118 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
                     onClick: () => setIsCreateOpen(true),
                 }}
             >
-                <div className="grid grid-cols-2 gap-2 max-sm:*:px-3 sm:flex">
-                    <Button
-                        type="button"
-                        variant="quiet"
-                        size="touch"
-                        disabled={start === 0}
-                        aria-label={t('bkg_previous')}
-                        onClick={() => showFrom(start - 7)}
-                    >
-                        <ChevronLeft aria-hidden="true" />
-                        {t('bkg_previous_short')}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="quiet"
-                        size="touch"
-                        className="max-sm:order-last max-sm:col-span-2"
-                        onClick={() => showFrom(0)}
-                    >
-                        {t('bkg_today')}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="quiet"
-                        size="touch"
-                        disabled={start + 7 > LAST_DAY}
-                        aria-label={t('bkg_next')}
-                        onClick={() => showFrom(start + 7)}
-                    >
-                        {t('bkg_next_short')}
-                        <ChevronRight aria-hidden="true" />
-                    </Button>
-                </div>
-
-                <div
-                    role="group"
-                    aria-label={t('bkg_choose_day')}
-                    className="grid grid-cols-4 gap-2 @xl:grid-cols-7 @4xl:hidden"
-                >
-                    {days.map(({ offset, date, bookings: { length } }) => (
-                        <button
-                            key={date}
+                <div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center @4xl:justify-between">
+                    <div aria-live="polite">
+                        <h2 className="text-xl font-bold">{range}</h2>
+                        <p className="text-ink-soft">
+                            {t(`bkg_range_${start}`)}
+                        </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 max-sm:*:px-3 sm:flex">
+                        <Button
                             type="button"
-                            aria-pressed={offset === chosen}
-                            aria-label={`${written(date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${countOf(length)}`}
-                            onClick={() => setChosen(offset)}
-                            className="flex cursor-pointer flex-col items-center gap-0.5 rounded-xl border border-control bg-panel px-1 py-2 leading-tight outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-panel aria-pressed:border-red-600 aria-pressed:bg-red-600 aria-pressed:text-white"
+                            variant="quiet"
+                            size="touch"
+                            disabled={start === 0}
+                            onClick={() => showFrom(start - 7)}
                         >
-                            <span className="text-sm">
-                                {written(date, { weekday: 'short' })}
-                            </span>
-                            <span className="font-bold whitespace-nowrap">
-                                {written(date, {
-                                    day: 'numeric',
-                                    month: 'short',
-                                })}
-                            </span>
-                            <span className="flex items-center gap-1 text-sm">
-                                <Car aria-hidden="true" className="size-4" />
-                                {length}
-                            </span>
-                        </button>
-                    ))}
+                            <ChevronLeft aria-hidden="true" />
+                            {t('bkg_previous')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="quiet"
+                            size="touch"
+                            className="max-sm:order-last max-sm:col-span-2"
+                            onClick={() => showFrom(0)}
+                        >
+                            {t('bkg_go_today')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="quiet"
+                            size="touch"
+                            disabled={start + 7 > LAST_DAY}
+                            onClick={() => showFrom(start + 7)}
+                        >
+                            {t(
+                                start + 7 === LAST_DAY
+                                    ? 'bkg_next_last'
+                                    : 'bkg_next',
+                            )}
+                            <ChevronRight aria-hidden="true" />
+                        </Button>
+                    </div>
                 </div>
 
-                {days.map(({ offset, date, bookings: ofDay }) => (
+                <DayStrip
+                    days={days}
+                    chosen={chosen}
+                    onChoose={choose}
+                    describe={({ date, count }) =>
+                        `${written(date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${countOf(count)}`
+                    }
+                />
+
+                {datesWithBookings.length > 0 && (
+                    <Button
+                        type="button"
+                        variant="quiet"
+                        size="touch"
+                        className="hidden self-end @4xl:inline-flex"
+                        onClick={() =>
+                            setClosed(isAllClosed ? [] : datesWithBookings)
+                        }
+                    >
+                        {isAllClosed ? (
+                            <ChevronsUpDown aria-hidden="true" />
+                        ) : (
+                            <ChevronsDownUp aria-hidden="true" />
+                        )}
+                        {t(isAllClosed ? 'bkg_open_all' : 'bkg_close_all')}
+                    </Button>
+                )}
+
+                {days.map(({ offset, date, bookings: ofDay, count }) => (
                     <section
                         key={date}
-                        className={`flex flex-col gap-3 @4xl:flex ${offset === chosen ? '' : 'hidden'}`}
+                        id={`day-${offset}`}
+                        className={`flex scroll-mt-4 flex-col gap-3 border-t-2 border-line pt-3 @4xl:flex ${offset === chosen ? '' : 'hidden'}`}
                     >
-                        <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-bold">
-                            {written(date, {
-                                weekday: 'long',
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                            })}
-                            {offset === 0 && (
-                                <StatusBadge tone="danger">
-                                    {t('bkg_today')}
-                                </StatusBadge>
-                            )}
-                            <span className="text-base font-normal text-ink-soft">
-                                {countOf(ofDay.length)}
-                            </span>
+                        <h2 className="text-lg font-bold">
+                            <DayHeading
+                                listId={`bookings-${date}`}
+                                isOpen={!closed.includes(date)}
+                                onToggle={
+                                    ofDay.length > 0
+                                        ? () => toggleDay(date)
+                                        : undefined
+                                }
+                            >
+                                {written(date, {
+                                    weekday: 'long',
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                })}
+                                {offset === 0 && (
+                                    <StatusBadge tone="danger">
+                                        {t('bkg_today')}
+                                    </StatusBadge>
+                                )}
+                                <span className="text-base font-normal text-ink-soft">
+                                    {countOf(count)}
+                                    {ofDay.length > count &&
+                                        `, ${fill(t('bkg_count_cancelled'), { count: ofDay.length - count })}`}
+                                </span>
+                            </DayHeading>
                         </h2>
                         {ofDay.length > 0 && (
-                            <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
+                            <ul
+                                id={`bookings-${date}`}
+                                hidden={closed.includes(date)}
+                                className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4"
+                            >
                                 {ofDay.map((booking) => (
                                     <li
                                         key={booking.id}
@@ -391,6 +466,45 @@ export default function BookingQueue({ bookings }: { bookings: Booking[] }) {
                 onClose={() => setIsCreateOpen(false)}
             />
         </>
+    );
+}
+
+/** The heading of a day; a button that folds its bookings away when there are any. */
+function DayHeading({
+    listId,
+    isOpen,
+    onToggle,
+    children,
+}: {
+    listId: string;
+    isOpen: boolean;
+    onToggle?: () => void;
+    children: ReactNode;
+}) {
+    const text = (
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {children}
+        </span>
+    );
+
+    if (!onToggle) {
+        return <span className="flex min-h-12 items-center">{text}</span>;
+    }
+
+    return (
+        <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={listId}
+            onClick={onToggle}
+            className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-xl text-left outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-ink"
+        >
+            {text}
+            <ChevronDown
+                aria-hidden="true"
+                className={`mr-2 size-6 shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+            />
+        </button>
     );
 }
 

@@ -159,6 +159,15 @@
     --line: #30302d;
     --control: #7c7c75;
     --danger: #f87171;
+
+    /* Again, so that `dark` also works on a part of a light page (dashboard banners). */
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-panel: var(--panel);
+    --color-soft: var(--soft);
+    --color-line: var(--line);
+    --color-control: var(--control);
+    --color-danger: var(--danger);
 }
 
 @layer base {

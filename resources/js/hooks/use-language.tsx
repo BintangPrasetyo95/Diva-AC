@@ -806,10 +806,13 @@ export const translations: Translations = {
         id: 'Antrean Booking',
         en: 'Booking Queue',
     },
-    dash_welcome: {
-        id: 'Selamat datang kembali, berikut perkembangan hari ini.',
-        en: "Welcome back, here's what's happening today.",
+    dash_morning: { id: 'Selamat pagi, {name}', en: 'Good morning, {name}' },
+    dash_noon: { id: 'Selamat siang, {name}', en: 'Good afternoon, {name}' },
+    dash_afternoon: {
+        id: 'Selamat sore, {name}',
+        en: 'Good afternoon, {name}',
     },
+    dash_evening: { id: 'Selamat malam, {name}', en: 'Good evening, {name}' },
     dash_new_service: {
         id: 'Servis Baru',
         en: 'New Service',
@@ -1523,6 +1526,8 @@ export const translations: Translations = {
     sort_brand_desc: { id: 'Merek, Z ke A', en: 'Brand, Z to A' },
     sort_status_asc: { id: 'Status, antre dulu', en: 'Status, waiting first' },
     sort_status_desc: { id: 'Status, selesai dulu', en: 'Status, done first' },
+    sort_amount_desc: { id: 'Jumlah terbesar', en: 'Highest amount' },
+    sort_amount_asc: { id: 'Jumlah terkecil', en: 'Lowest amount' },
     sort_total_desc: { id: 'Total terbesar', en: 'Highest total' },
     sort_total_asc: { id: 'Total terkecil', en: 'Lowest total' },
     sort_id_desc: { id: 'Nomor terbesar', en: 'Highest number' },
@@ -2318,6 +2323,10 @@ export const translations: Translations = {
         en: '{percent}% lower than {month}',
     },
     income_same: { id: 'Sama dengan {month}', en: 'Same as {month}' },
+    income_empty_filter: {
+        id: 'Tidak ada transaksi jenis ini di bulan ini.',
+        en: 'No transactions of this kind this month.',
+    },
     income_part_sale: { id: 'Penjualan suku cadang', en: 'Parts sale' },
 
     // Booking board
@@ -2326,12 +2335,29 @@ export const translations: Translations = {
         en: 'Bookings for today and the next 14 days.',
     },
     bkg_today: { id: 'Hari ini', en: 'Today' },
-    bkg_previous: { id: 'Minggu sebelumnya', en: 'Previous week' },
-    bkg_next: { id: 'Minggu berikutnya', en: 'Next week' },
+    bkg_previous: { id: '7 hari sebelumnya', en: 'Previous 7 days' },
+    bkg_next: { id: '7 hari berikutnya', en: 'Next 7 days' },
+    bkg_next_last: { id: 'Hari terakhir', en: 'Last day' },
+    bkg_go_today: { id: 'Kembali ke hari ini', en: 'Back to today' },
+    bkg_range_0: { id: '7 hari, mulai hari ini', en: '7 days, from today' },
+    bkg_range_7: {
+        id: '7 hari, mulai 1 minggu lagi',
+        en: '7 days, starting 1 week from now',
+    },
+    bkg_range_14: {
+        id: 'Hari terakhir di antrean, 2 minggu lagi',
+        en: 'Last day of the queue, 2 weeks from now',
+    },
+    bkg_open_all: { id: 'Buka semua hari', en: 'Open all days' },
+    bkg_close_all: { id: 'Tutup semua hari', en: 'Close all days' },
     bkg_choose_day: { id: 'Pilih hari', en: 'Choose a day' },
     bkg_none: { id: 'Belum ada booking', en: 'No bookings' },
     bkg_count_one: { id: '{count} booking', en: '{count} booking' },
     bkg_count: { id: '{count} booking', en: '{count} bookings' },
+    bkg_count_cancelled: {
+        id: '{count} dibatalkan',
+        en: '{count} cancelled',
+    },
     bkg_phone: { id: 'Telepon', en: 'Phone' },
     bkg_notes: { id: 'Catatan', en: 'Notes' },
     bkg_status_pending: { id: 'Belum dikonfirmasi', en: 'Not confirmed yet' },
@@ -2380,8 +2406,6 @@ export const translations: Translations = {
     },
     dash_stock_low: { id: 'Barang hampir habis', en: 'Parts running low' },
     dash_stock_gone: { id: '{count} sudah habis', en: '{count} out of stock' },
-    bkg_previous_short: { id: 'Sebelumnya', en: 'Previous' },
-    bkg_next_short: { id: 'Berikutnya', en: 'Next' },
 
     // Service details and my account
     svc_line_name: { id: 'Jasa atau barang', en: 'Work or part' },

@@ -11,7 +11,7 @@ import type { IncomeMonth } from '@/components/admin/IncomeBars';
 import { DataList } from '@/components/admin/ui/DataList';
 import type { Column } from '@/components/admin/ui/DataList';
 import { Field } from '@/components/admin/ui/Field';
-import { ListPage } from '@/components/admin/ui/ListPage';
+import { ListPage, ListTools } from '@/components/admin/ui/ListPage';
 import { Panel } from '@/components/admin/ui/Panel';
 import { useLanguage } from '@/hooks/use-language';
 import { fill, formatDate, formatRupiah } from '@/lib/utils';
@@ -25,6 +25,14 @@ interface Transaction {
     amount: number;
     type: 'service' | 'sparepart';
 }
+
+/** All transactions of the month are on the page, so it sorts and filters them itself. */
+const compare = {
+    date: (a: Transaction, b: Transaction) => a.date.localeCompare(b.date),
+    customer: (a: Transaction, b: Transaction) =>
+        a.customer.localeCompare(b.customer, 'id'),
+    amount: (a: Transaction, b: Transaction) => a.amount - b.amount,
+};
 
 interface Props {
     transactions: Transaction[];
@@ -53,6 +61,11 @@ export default function IncomePage({
         year: number;
         month: number;
     } | null>(null);
+    const [type, setType] = React.useState('All');
+    const [sort, setSort] = React.useState<{
+        key: string;
+        direction: 'asc' | 'desc';
+    }>({ key: 'date', direction: 'desc' });
     const { year, month } = choice ?? {
         year: currentYear,
         month: currentMonth,
@@ -85,7 +98,16 @@ export default function IncomePage({
             ? ((grandTotal - previousTotal) / previousTotal) * 100
             : null;
 
-    const rows = transactions.map((transaction) => ({
+    const direction = sort.direction === 'asc' ? 1 : -1;
+    const shown = transactions
+        .filter((transaction) => type === 'All' || transaction.type === type)
+        .sort(
+            (a, b) =>
+                direction * compare[sort.key as keyof typeof compare](a, b),
+        );
+    const shownTotal = shown.reduce((sum, { amount }) => sum + amount, 0);
+
+    const rows = shown.map((transaction) => ({
         ...transaction,
         id: `${transaction.type}-${transaction.id}`,
         label:
@@ -104,12 +126,14 @@ export default function IncomePage({
         {
             key: 'date',
             header: t('income_col_date'),
+            sortKey: 'date',
             nowrap: true,
             cell: ({ date }) => formatDate(date, language),
         },
         {
             key: 'customer',
             header: t('income_col_customer'),
+            sortKey: 'customer',
             cell: ({ customer }) =>
                 customer === '-' ? t('ui_not_filled') : customer,
         },
@@ -122,6 +146,7 @@ export default function IncomePage({
         {
             key: 'amount',
             header: t('income_col_amount'),
+            sortKey: 'amount',
             nowrap: true,
             cell: ({ amount }) => (
                 <span className="font-semibold">{formatRupiah(amount)}</span>
@@ -213,17 +238,61 @@ export default function IncomePage({
                 plain
                 title={`${t('income_transactions_title')} ${monthName(currentMonth)} ${currentYear}`}
             >
+                {transactions.length > 0 && (
+                    <ListTools
+                        filter={{
+                            value: type,
+                            onChange: setType,
+                            options: [
+                                ['All', t('dash_filter_all')],
+                                ['service', t('category_service')],
+                                ['sparepart', t('category_sparepart')],
+                            ],
+                        }}
+                        sort={{
+                            config: sort,
+                            onChange: setSort,
+                            options: [
+                                ['date:desc', t('sort_date_desc')],
+                                ['date:asc', t('sort_date_asc')],
+                                ['amount:desc', t('sort_amount_desc')],
+                                ['amount:asc', t('sort_amount_asc')],
+                                ['customer:asc', t('sort_customer_asc')],
+                                ['customer:desc', t('sort_customer_desc')],
+                            ],
+                        }}
+                    />
+                )}
                 <DataList
                     rows={rows}
                     columns={columns}
                     rowName={({ label }) => label}
                     tableFrom="md"
-                    empty={t('income_empty')}
+                    sort={{
+                        ...sort,
+                        onToggle: (key) =>
+                            setSort({
+                                key,
+                                direction:
+                                    key === sort.key && sort.direction === 'asc'
+                                        ? 'desc'
+                                        : 'asc',
+                            }),
+                    }}
+                    empty={t(
+                        transactions.length > 0
+                            ? 'income_empty_filter'
+                            : 'income_empty',
+                    )}
                     footer={
                         rows.length > 0 && (
                             <p className="flex flex-wrap justify-between gap-x-4 border-t border-line px-4 py-4 text-lg font-bold">
-                                <span>{t('income_col_total')}</span>
-                                <span>{formatRupiah(grandTotal)}</span>
+                                <span>
+                                    {t('income_col_total')}
+                                    {type !== 'All' &&
+                                        ` ${t(`category_${type}`)}`}
+                                </span>
+                                <span>{formatRupiah(shownTotal)}</span>
                             </p>
                         )
                     }
