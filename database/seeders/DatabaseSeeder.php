@@ -7,8 +7,8 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Login accounts (local only), the gallery and the workshop's own details.
-     * The other seeders hold example data; run one with: php artisan db:seed --class=ServiceItemSeeder
+     * Login accounts (local only), the gallery, the website's service list and the workshop's own details.
+     * The other seeders hold example data; run one with: php artisan db:seed --class=SparepartSeeder
      */
     public function run(): void
     {
@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             MekanikSeeder::class,
             GalleryItemSeeder::class,
+            ServiceItemSeeder::class,
             StoreSettingSeeder::class,
         ]);
     }

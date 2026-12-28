@@ -9,7 +9,6 @@ use Database\Seeders\MekanikSeeder;
 use Database\Seeders\MobilSeeder;
 use Database\Seeders\PelangganSeeder;
 use Database\Seeders\PenjualanSparepartSeeder;
-use Database\Seeders\ServiceItemSeeder;
 use Database\Seeders\ServiceSeeder;
 use Database\Seeders\SparepartSeeder;
 use Database\Seeders\UserSeeder;
@@ -25,7 +24,7 @@ class ProductionSeedingTest extends TestCase
     private const DEMO_TABLES = ['users', 'admins', 'mekanik', 'mobil', 'sparepart', 'service', 'penjualan_sparepart'];
 
     /** Not filled by a plain db:seed anywhere. */
-    private const EXAMPLE_TABLES = ['pelanggan', 'mobil', 'sparepart', 'service', 'penjualan_sparepart', 'service_items'];
+    private const EXAMPLE_TABLES = ['pelanggan', 'mobil', 'sparepart', 'service', 'penjualan_sparepart'];
 
     private function seedAs(string $env, array $options = []): void
     {
@@ -45,7 +44,7 @@ class ProductionSeedingTest extends TestCase
 
         $this->assertDatabaseCount('gallery_items', 10);
         $this->assertDatabaseCount('store_settings', 1);
-        $this->assertDatabaseCount('service_items', 0);
+        $this->assertDatabaseCount('service_items', 8);
     }
 
     /** @return array<string, array{string, class-string}> */
@@ -85,25 +84,23 @@ class ProductionSeedingTest extends TestCase
     {
         $this->seedAs('production');
         StoreSetting::first()->update(['phone' => '0800']);
-        $this->seedAs('production', ['--class' => ServiceItemSeeder::class]);
         ServiceItem::firstWhere('slug', 'ac-service')->update(['title_id' => 'Diubah']);
         GalleryItem::first()->delete();
 
         $this->seedAs('production');
-        $this->seedAs('production', ['--class' => ServiceItemSeeder::class]);
 
         $this->assertSame('0800', StoreSetting::first()->phone);
         $this->assertSame('Diubah', ServiceItem::firstWhere('slug', 'ac-service')->title_id);
         $this->assertSame(9, GalleryItem::count());
     }
 
-    public function test_local_seeding_creates_accounts_and_gallery_but_no_example_data(): void
+    public function test_local_seeding_creates_accounts_and_site_content_but_no_example_data(): void
     {
         $this->seedAs('local');
 
         $this->assertDatabaseHas('users', ['email' => 'admin@diva-ac.com', 'role' => 'admin']);
 
-        foreach (['users' => 3, 'admins' => 1, 'mekanik' => 2, 'gallery_items' => 10, 'store_settings' => 1, ...array_fill_keys(self::EXAMPLE_TABLES, 0)] as $table => $count) {
+        foreach (['users' => 3, 'admins' => 1, 'mekanik' => 2, 'gallery_items' => 10, 'service_items' => 8, 'store_settings' => 1, ...array_fill_keys(self::EXAMPLE_TABLES, 0)] as $table => $count) {
             $this->assertDatabaseCount($table, $count);
         }
     }
