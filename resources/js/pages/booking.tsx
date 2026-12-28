@@ -30,6 +30,8 @@ export default function Booking() {
     const [isDesktopMenuOpen, setIsDesktopMenuOpen] = useState(false);
     const turnstileRef = useRef<TurnstileInstance>(null);
 
+    const [sendError, setSendError] = useState<string | null>(null);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         customer_name: '',
         customer_phone: '',
@@ -43,7 +45,28 @@ export default function Booking() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        setSendError(null);
         post('/booking', {
+            // Returning false keeps the form on screen instead of an error page.
+            onHttpException: ({ status }) => {
+                if (status === 419) {
+                    // Any page renews the security cookie, so that the next try works.
+                    fetch('/booking').catch(() => {});
+                }
+
+                setSendError(
+                    status === 419
+                        ? 'booking_err_not_sent'
+                        : 'booking_err_unsure',
+                );
+
+                return false;
+            },
+            onNetworkError: () => {
+                setSendError('booking_err_unsure');
+
+                return false;
+            },
             onSuccess: () => {
                 reset();
                 toast.success(
@@ -512,6 +535,15 @@ export default function Booking() {
                             </div>
 
                             <PrivacyNotice className="mt-4" />
+
+                            {sendError && (
+                                <p
+                                    role="alert"
+                                    className="rounded-xl border border-red-600/30 bg-red-600/5 p-4 text-base text-red-700 dark:text-red-300"
+                                >
+                                    {t(sendError)}
+                                </p>
+                            )}
 
                             <m.button
                                 whileHover={{ scale: 1.01 }}
