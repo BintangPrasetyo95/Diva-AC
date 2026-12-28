@@ -67,7 +67,7 @@ class ProductionSeedingTest extends TestCase
         $this->seed([UserSeeder::class, PelangganSeeder::class, MekanikSeeder::class, SparepartSeeder::class]);
         $this->seed(MobilSeeder::class);
         DB::table('users')->update(['email' => null, 'username' => null]);
-        DB::table('mobil')->update(['no_polisi' => DB::raw("'OLD ' || id")]);
+        DB::table('mobil')->pluck('id')->each(fn ($id) => DB::table('mobil')->where('id', $id)->update(['no_polisi' => "OLD {$id}"]));
         $counts = fn () => array_map(fn ($table) => DB::table($table)->count(), self::DEMO_TABLES);
         $before = $counts();
 
@@ -81,13 +81,13 @@ class ProductionSeedingTest extends TestCase
     {
         $this->seedAs('production');
         StoreSetting::first()->update(['phone' => '0800']);
-        ServiceItem::first()->update(['title_id' => 'Diubah']);
+        ServiceItem::firstWhere('slug', 'ac-service')->update(['title_id' => 'Diubah']);
         GalleryItem::first()->delete();
 
         $this->seedAs('production');
 
         $this->assertSame('0800', StoreSetting::first()->phone);
-        $this->assertSame('Diubah', ServiceItem::first()->title_id);
+        $this->assertSame('Diubah', ServiceItem::firstWhere('slug', 'ac-service')->title_id);
         $this->assertSame(9, GalleryItem::count());
     }
 
