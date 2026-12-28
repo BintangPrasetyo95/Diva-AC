@@ -40,6 +40,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);
+
+        // Pages with customer data: the browser keeps them encrypted, and logging out throws the key away.
+        $middleware->group('private', ['inertia.encrypt', 'cache.headers:no_store']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

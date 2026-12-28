@@ -39,7 +39,7 @@ Route::get('drive-image/{path}', [DriveImageController::class, 'show'])->where('
 // Without the pattern, PostgreSQL gives an error page instead of a 404 for an id like "abc" or one that is too long.
 $ids = array_fill_keys(['id', 'service', 'sparepart', 'booking', 'customer', 'car', 'user'], '[0-9]{1,18}');
 
-Route::middleware(['auth', 'verified'])->prefix('admin')->where($ids)->group(function () {
+Route::middleware(['auth', 'verified', 'private'])->prefix('admin')->where($ids)->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('my-account', [MyAccountController::class, 'index'])->name('admin.my-account');
     Route::get('services/{id}', [ServiceController::class, 'show'])->name('services.details');
