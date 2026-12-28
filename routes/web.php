@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BookingQueueController;
 use App\Http\Controllers\Admin\CarController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -102,6 +103,11 @@ Route::middleware(['auth', 'verified', 'private'])->prefix('admin')->where($ids)
         Route::post('users', [UserController::class, 'store'])->name('admin.users.store');
         Route::put('users/{user}', [UserController::class, 'update'])->name('admin.users.update');
         Route::delete('users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
+
+        // Backups
+        Route::get('backups', [BackupController::class, 'index'])->name('admin.backups');
+        Route::post('backups', [BackupController::class, 'store'])->name('admin.backups.store');
+        Route::get('backups/{file}', [BackupController::class, 'download'])->where('file', '[0-9-]+\.zip')->name('admin.backups.download');
 
         // Income
         Route::get('income', [IncomeController::class, 'index'])->name('admin.income');

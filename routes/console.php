@@ -13,6 +13,7 @@ Artisan::command('inspire', function () {
 // Drive, and the monitor last so it sees the result. A failing command is written to the log.
 // The lock expires after 6 hours, so a crashed run cannot block the next day.
 $backupTime = Carbon::createFromFormat('H:i', config('backup.time'));
-Schedule::command('backup:run')->dailyAt($backupTime->format('H:i'))->withoutOverlapping(360);
+// Isolated: not while someone makes a backup on the backup page.
+Schedule::command('backup:run --isolated')->dailyAt($backupTime->format('H:i'))->withoutOverlapping(360);
 Schedule::command('backup:clean')->dailyAt($backupTime->addMinutes(30)->format('H:i'))->withoutOverlapping(360);
 Schedule::command('backup:monitor')->dailyAt($backupTime->addMinutes(30)->format('H:i'))->withoutOverlapping(360);

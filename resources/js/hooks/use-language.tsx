@@ -1142,6 +1142,7 @@ export const translations: Translations = {
     Cars: { id: 'Mobil', en: 'Cars' },
     'Laporan Pendapatan': { id: 'Laporan Pendapatan', en: 'Income Report' },
     Inventory: { id: 'Stok Suku Cadang', en: 'Parts Stock' },
+    Backups: { id: 'Backup Data', en: 'Data Backup' },
     'Stock history': { id: 'Riwayat Stok', en: 'Stock History' },
     'Akun Saya': { id: 'Akun Saya', en: 'My Account' },
     Services: { id: 'Servis', en: 'Services' },
@@ -1377,6 +1378,66 @@ export const translations: Translations = {
     inv_delete_desc: {
         id: 'Suku cadang ini hilang dari daftar stok dan katalog, dan tidak bisa dikembalikan dari halaman ini. Pesanan yang belum diverifikasi dan berisi barang ini harus diubah dulu.',
         en: 'This part disappears from the stock list and the catalogue, and cannot be restored from this page. Unverified orders that contain it must be edited first.',
+    },
+    // Backups
+    bak_title: { id: 'Backup Data', en: 'Data Backup' },
+    bak_desc: {
+        id: 'Salinan data bengkel di Google Drive.',
+        en: 'Copies of the workshop data on Google Drive.',
+    },
+    bak_now: { id: 'Backup sekarang', en: 'Back up now' },
+    bak_running: { id: 'Sedang membuat backup...', en: 'Making a backup...' },
+    bak_done: {
+        id: 'Backup selesai dan tersimpan di Google Drive.',
+        en: 'The backup is finished and saved on Google Drive.',
+    },
+    bak_busy: {
+        id: 'Backup lain sedang berjalan. Coba lagi beberapa menit lagi.',
+        en: 'Another backup is running. Try again in a few minutes.',
+    },
+    bak_failed: {
+        id: 'Backup gagal. Periksa internet, lalu coba lagi. Kalau tetap gagal, penyebabnya tercatat di storage/logs/laravel.log.',
+        en: 'The backup failed. Check the internet, then try again. If it keeps failing, the cause is in storage/logs/laravel.log.',
+    },
+    bak_date: { id: 'Dibuat', en: 'Made on' },
+    bak_size: { id: 'Ukuran', en: 'Size' },
+    bak_download: { id: 'Unduh', en: 'Download' },
+    bak_download_failed: {
+        id: 'Backup tidak bisa diunduh dari Google Drive. Periksa internet, lalu coba lagi.',
+        en: 'The backup could not be downloaded from Google Drive. Check the internet, then try again.',
+    },
+    bak_download_unencrypted: {
+        id: 'Backup ini tidak diunduh karena tidak terkunci dengan kata sandi atau filenya rusak. Buat backup baru, lalu unduh yang itu.',
+        en: 'This backup was not downloaded, because it is not locked with a password or the file is damaged. Make a new backup and download that one.',
+    },
+    bak_loading: {
+        id: 'Mengambil daftar dari Google Drive...',
+        en: 'Getting the list from Google Drive...',
+    },
+    bak_no_list: {
+        id: 'Daftar backup tidak bisa diambil dari Google Drive.',
+        en: 'The list of backups could not be loaded from Google Drive.',
+    },
+    bak_empty: {
+        id: 'Belum ada backup. Tekan "Backup sekarang" untuk membuat yang pertama.',
+        en: 'No backups yet. Press "Back up now" to make the first one.',
+    },
+    bak_about: { id: 'Yang perlu diketahui', en: 'Good to know' },
+    bak_about_daily: {
+        id: 'Backup otomatis dijadwalkan setiap hari pukul {time}. Komputer, database, dan internet harus menyala pada jam itu.',
+        en: 'An automatic backup is planned every day at {time}. The computer, the database and the internet must be on at that time.',
+    },
+    bak_about_content: {
+        id: 'Isinya semua data bengkel. Foto yang tersimpan di Google Drive tidak ikut.',
+        en: 'It holds all workshop data. Photos that are stored on Google Drive are not included.',
+    },
+    bak_about_password: {
+        id: 'File yang diunduh hanya bisa dibuka dengan kata sandi backup (BACKUP_ARCHIVE_PASSWORD di file .env). Simpan kata sandi itu juga di luar komputer ini.',
+        en: 'A downloaded file only opens with the backup password (BACKUP_ARCHIVE_PASSWORD in the .env file). Keep that password outside this computer too.',
+    },
+    bak_about_restore: {
+        id: 'Mengembalikan data tidak bisa dari halaman ini. Caranya ada di readme.md.',
+        en: 'Data cannot be restored from this page. The steps are in readme.md.',
     },
     // Stock history of a part
     his_open: { id: 'Riwayat', en: 'History' },

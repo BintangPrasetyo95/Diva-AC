@@ -67,6 +67,9 @@ class RoleAccessTest extends TestCase
         'PUT admin/users/{user}',
         'DELETE admin/users/{user}',
         'GET admin/income',
+        'GET admin/backups',
+        'POST admin/backups',
+        'GET admin/backups/{file}',
         'GET admin/landing-services',
         'PATCH admin/landing-services',
         'GET admin/workshop-settings',
@@ -87,7 +90,7 @@ class RoleAccessTest extends TestCase
         foreach ([...self::EVERYONE, ...self::STAFF, ...self::ADMIN] as $route) {
             [$method, $uri] = explode(' ', $route);
 
-            $response = $this->call($method, '/'.preg_replace('/\{\w+\}/', '1', $uri));
+            $response = $this->call($method, '/'.preg_replace('/\{\w+\}/', '1', str_replace('{file}', '1.zip', $uri)));
 
             $this->assertTrue($response->isRedirect(route('login')), "A guest got {$response->status()} from {$route}.");
         }
@@ -178,6 +181,7 @@ class RoleAccessTest extends TestCase
             '{customer}' => $customer->id,
             '{car}' => $car->id,
             '{user}' => $customer->id,
+            '{file}' => '2026-01-01-12-00-00.zip',
         ];
         $sale = $this->makeSale()->id;
         $image = GalleryItem::create(['image_path' => '/img/a.png', 'order' => 1])->id;
