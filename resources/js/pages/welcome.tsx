@@ -20,6 +20,7 @@ import Description from '@/components/landing/Description';
 import Footer from '@/components/landing/Footer';
 import Gallery from '@/components/landing/Gallery';
 import Hero from '@/components/landing/Hero';
+import PerformanceSelect from '@/components/landing/PerformanceSelect';
 import Services from '@/components/landing/Services';
 import Sparepart from '@/components/landing/Sparepart';
 import Testimonials from '@/components/landing/Testimonials';
@@ -85,7 +86,7 @@ function LandingPage({
 
             <nav className="fixed top-6 right-6 z-50 flex items-center gap-4">
                 {/* Desktop Navigation */}
-                <div className="hidden items-center gap-4 lg:flex">
+                <div className="hidden items-center gap-4 xl:flex">
                     <AnimatePresence mode="wait">
                         {isDesktopMenuOpen && (
                             <m.div
@@ -111,6 +112,7 @@ function LandingPage({
                                 </div>
 
                                 <AppearanceToggleTab />
+                                <PerformanceSelect />
 
                                 {auth.user ? (
                                     <Link
@@ -152,7 +154,7 @@ function LandingPage({
                 </div>
 
                 {/* Mobile Menu Toggle */}
-                <div className="flex flex-col items-end gap-2 lg:hidden">
+                <div className="flex flex-col items-end gap-2 xl:hidden">
                     <button
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
                         className={`flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-md transition-all active:scale-95 ${isMenuOpen ? 'border-red-600 bg-red-600 text-white' : 'border-[#1b1b18]/10 bg-[#1b1b18]/5 text-[#1b1b18] hover:bg-[#1b1b18]/10 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 lite:bg-panel'}`}
@@ -168,7 +170,7 @@ function LandingPage({
                                 initial={{ opacity: 0, y: -20, scale: 0.95 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                                className="flex min-w-[220px] flex-col gap-4 rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-xl dark:bg-black/40 lite:bg-panel"
+                                className="flex max-w-[calc(100vw-3rem)] min-w-[220px] flex-col gap-4 rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-xl dark:bg-black/40 lite:bg-panel"
                             >
                                 <div className="flex flex-col gap-2">
                                     <span className="mb-2 text-[10px] font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
@@ -194,7 +196,14 @@ function LandingPage({
                                     <span className="mb-2 text-[10px] font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
                                         {t('appearance')}
                                     </span>
-                                    <AppearanceToggleTab />
+                                    <AppearanceToggleTab className="max-[400px]:justify-between max-[400px]:[&_button]:px-2.5 max-[400px]:[&_span]:ml-0 max-[400px]:[&_svg]:hidden" />
+                                </div>
+
+                                <div className="flex flex-col gap-2">
+                                    <span className="mb-2 text-[10px] font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
+                                        {t('perf_mode')}
+                                    </span>
+                                    <PerformanceSelect />
                                 </div>
 
                                 <div className="h-px w-full bg-[#1b1b18]/10 dark:bg-white/10" />
@@ -269,12 +278,20 @@ export default function Welcome({
     const [isLoaded, setIsLoaded] = React.useState(false);
     const mounted = useHydrated();
     const isLite = useIsLite();
-    const isReady = isLite || isLoaded; // nothing to wait for without 3D
+    // Without 3D there is nothing to wait for. Someone who then switches to the normal
+    // mode keeps the page: the 3D appears behind it, without the preloader.
+    const [wasLite, setWasLite] = React.useState(isLite);
+
+    if (isLite && !wasLite) {
+        setWasLite(true);
+    }
+
+    const isReady = wasLite || isLoaded;
 
     return (
         <LazyMotion features={domAnimation}>
             <Head title="Diva AC" />
-            {mounted && !isLite && (
+            {mounted && !isLite && !wasLite && (
                 <Suspense fallback={null}>
                     <Preloader onLoadingComplete={() => setIsLoaded(true)} />
                 </Suspense>
