@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { PerformanceMenu } from '@/components/performance-menu';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -51,6 +52,9 @@ export function AppSidebarHeader({
                             </button>
                         ))}
                     </div>
+
+                    {/* Phones have no room; there it is in the account menu, under Look. */}
+                    <PerformanceMenu className="hidden px-3 @lg:inline-flex" />
 
                     {/* The word is the look that the button switches to. */}
                     <Button

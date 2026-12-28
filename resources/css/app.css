@@ -7,6 +7,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Performance mode of this device, see hooks/use-performance.ts. After `dark`, so that it wins. */
+@custom-variant lite (&:is(.lite *));
+
 /* For parts shared with the public pages: applies only where the admin layout is on the page. */
 @custom-variant admin (body:has([data-slot='sidebar-inset']) &);
 
@@ -183,6 +186,20 @@
     html:has([data-save-bar]) {
         scroll-padding-bottom: 8rem;
     }
+}
+
+/* Performance mode: nothing moves or blurs, except the sign that a save is running. */
+html.lite {
+    scroll-behavior: auto;
+}
+
+html.lite,
+html.lite :not(.animate-spin),
+html.lite ::before,
+html.lite ::after {
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
 }
 
 [data-sonner-toast][data-styled='true'] {

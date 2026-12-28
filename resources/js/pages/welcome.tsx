@@ -14,21 +14,25 @@ import AppearanceToggleTab from '@/components/appearance-tabs';
 import DecorationBoundary from '@/components/decoration-boundary';
 import Booking from '@/components/landing/Booking';
 import Brands from '@/components/landing/Brands';
+import CarStill from '@/components/landing/CarStill';
 import Contact from '@/components/landing/Contact';
 import Description from '@/components/landing/Description';
 import Footer from '@/components/landing/Footer';
 import Gallery from '@/components/landing/Gallery';
 import Hero from '@/components/landing/Hero';
-import Preloader from '@/components/landing/Preloader';
 import Services from '@/components/landing/Services';
 import Sparepart from '@/components/landing/Sparepart';
 import Testimonials from '@/components/landing/Testimonials';
+import { useHydrated } from '@/hooks/use-hydrated';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsLite } from '@/hooks/use-performance';
 import { login, register } from '@/routes';
 
 // Lazy-load the heavy Three.js scene — deferred to a separate chunk,
 // preventing Three.js/fiber/drei from blocking the main thread on initial load.
 const ThreeScene = React.lazy(() => import('@/components/ThreeScene'));
+// Follows the 3D files, so it needs the 3D library too.
+const Preloader = React.lazy(() => import('@/components/landing/Preloader'));
 
 function LandingPage({
     canRegister,
@@ -46,19 +50,16 @@ function LandingPage({
     const [isMenuOpen, setIsMenuOpen] = React.useState(false);
     const [isDesktopMenuOpen, setIsDesktopMenuOpen] = React.useState(false);
     const { language, setLanguage, t } = useLanguage();
-    const [mounted, setMounted] = React.useState(false);
-
-    React.useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setMounted(true);
-    }, []);
+    const mounted = useHydrated();
+    const isLite = useIsLite();
 
     const opacityValue = useTransform(scrollY, [0, 500], [1, 0.3]);
 
     return (
         <div className="relative w-full">
             {/* Fixed Background Scene — lazy loaded to avoid blocking the main thread */}
-            {mounted && (
+            {mounted && isLite && <CarStill />}
+            {mounted && !isLite && (
                 <m.div
                     style={{ opacity: opacityValue }}
                     className="pointer-events-none fixed inset-0 z-0"
@@ -77,7 +78,7 @@ function LandingPage({
 
             {/* Sticky Branding Title */}
             <div className="fixed top-6 left-6 z-50">
-                <div className="flex items-center gap-2 rounded-full bg-white/10 px-6 py-2 backdrop-blur-md dark:bg-black/20">
+                <div className="flex items-center gap-2 rounded-full bg-white/10 px-6 py-2 backdrop-blur-md dark:bg-black/20 lite:bg-panel">
                     <AppLogo />
                 </div>
             </div>
@@ -91,7 +92,7 @@ function LandingPage({
                                 initial={{ opacity: 0, x: 50, scale: 0.9 }}
                                 animate={{ opacity: 1, x: 0, scale: 1 }}
                                 exit={{ opacity: 0, x: 50, scale: 0.9 }}
-                                className="flex items-center gap-4"
+                                className="flex items-center gap-4 lite:rounded-full lite:bg-panel lite:p-2"
                             >
                                 {/* Language Switcher */}
                                 <div className="flex items-center gap-1 rounded-full border border-[#1b1b18]/10 bg-[#1b1b18]/5 p-1 backdrop-blur-md dark:border-white/20 dark:bg-white/10">
@@ -142,7 +143,7 @@ function LandingPage({
 
                     <button
                         onClick={() => setIsDesktopMenuOpen(!isDesktopMenuOpen)}
-                        className={`flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-md transition-all active:scale-95 ${isDesktopMenuOpen ? 'border-red-600 bg-red-600 text-white' : 'border-[#1b1b18]/10 bg-[#1b1b18]/5 text-[#1b1b18] hover:bg-[#1b1b18]/10 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'}`}
+                        className={`flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-md transition-all active:scale-95 ${isDesktopMenuOpen ? 'border-red-600 bg-red-600 text-white' : 'border-[#1b1b18]/10 bg-[#1b1b18]/5 text-[#1b1b18] hover:bg-[#1b1b18]/10 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 lite:bg-panel'}`}
                     >
                         <Menu
                             className={`size-6 transition-transform ${isDesktopMenuOpen ? 'rotate-90' : ''}`}
@@ -154,7 +155,7 @@ function LandingPage({
                 <div className="flex flex-col items-end gap-2 lg:hidden">
                     <button
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        className={`flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-md transition-all active:scale-95 ${isMenuOpen ? 'border-red-600 bg-red-600 text-white' : 'border-[#1b1b18]/10 bg-[#1b1b18]/5 text-[#1b1b18] hover:bg-[#1b1b18]/10 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'}`}
+                        className={`flex h-12 w-12 items-center justify-center rounded-full border shadow-xl backdrop-blur-md transition-all active:scale-95 ${isMenuOpen ? 'border-red-600 bg-red-600 text-white' : 'border-[#1b1b18]/10 bg-[#1b1b18]/5 text-[#1b1b18] hover:bg-[#1b1b18]/10 dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 lite:bg-panel'}`}
                     >
                         <Menu
                             className={`size-6 transition-transform ${isMenuOpen ? 'rotate-90' : ''}`}
@@ -167,7 +168,7 @@ function LandingPage({
                                 initial={{ opacity: 0, y: -20, scale: 0.95 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                                className="flex min-w-[220px] flex-col gap-4 rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-xl dark:bg-black/40"
+                                className="flex min-w-[220px] flex-col gap-4 rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur-xl dark:bg-black/40 lite:bg-panel"
                             >
                                 <div className="flex flex-col gap-2">
                                     <span className="mb-2 text-[10px] font-bold tracking-widest text-[#1b1b18]/40 uppercase dark:text-white/40">
@@ -266,17 +267,24 @@ export default function Welcome({
     settings: any;
 }) {
     const [isLoaded, setIsLoaded] = React.useState(false);
+    const mounted = useHydrated();
+    const isLite = useIsLite();
+    const isReady = isLite || isLoaded; // nothing to wait for without 3D
 
     return (
         <LazyMotion features={domAnimation}>
             <Head title="Diva AC" />
-            <Preloader onLoadingComplete={() => setIsLoaded(true)} />
+            {mounted && !isLite && (
+                <Suspense fallback={null}>
+                    <Preloader onLoadingComplete={() => setIsLoaded(true)} />
+                </Suspense>
+            )}
 
             <m.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{
-                    opacity: isLoaded ? 1 : 0,
-                    y: isLoaded ? 0 : 20,
+                    opacity: isReady ? 1 : 0,
+                    y: isReady ? 0 : 20,
                 }}
                 transition={{
                     duration: 1.5,

@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { LanguageProvider } from '@/hooks/use-language';
+import { initializePerformance } from '@/hooks/use-performance';
 import AuthLayout from '@/layouts/auth-layout';
 import { startHistoryGuard } from '@/lib/leave-guard';
 
@@ -37,6 +38,7 @@ const loadAdminLayouts = async () => {
     adminLayouts = { app: app.default, settings: settings.default };
 };
 
+initializePerformance();
 startHistoryGuard(); // before Inertia listens too
 
 createInertiaApp({

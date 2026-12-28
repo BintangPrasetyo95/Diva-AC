@@ -2509,6 +2509,19 @@ export const translations: Translations = {
         id: 'Ikut pengaturan perangkat',
         en: 'Same as this device',
     },
+    perf_mode: { id: 'Mode performa', en: 'Performance mode' },
+    perf_auto: { id: 'Otomatis', en: 'Automatic' },
+    perf_normal: { id: 'Normal', en: 'Normal' },
+    perf_performance: { id: 'Ringan', en: 'Performance' },
+    perf_hint: {
+        id: 'Mode ringan mematikan animasi dan gambar 3D di perangkat ini. Semua fitur tetap sama.',
+        en: 'Performance turns off animations and 3D on this device. Every feature stays the same.',
+    },
+    perf_auto_now: {
+        id: 'Otomatis sekarang memakai mode {mode}.',
+        en: 'Automatic now uses: {mode}.',
+    },
+    nav_look: { id: 'Tampilan dan performa', en: 'Look and performance' },
     set_password: { id: 'Ganti kata sandi', en: 'Change password' },
     set_password_show: { id: 'Tampilkan kata sandi', en: 'Show the passwords' },
     set_email_hint: {

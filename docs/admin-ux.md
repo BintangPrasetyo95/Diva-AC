@@ -139,6 +139,14 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 `SystemProblems` on the dashboard tells admins what does not work (Google Drive, backups). Add a check in `app/Support/SystemCheck.php` with the texts `dash_problem_<name>` and `dash_problem_<name>_help`.
 
+### Performance mode
+
+`hooks/use-performance.ts` keeps Automatic, Normal or Performance on the device. Automatic follows "reduce motion" and data saver. The mode puts `lite` on `<html>`, which stops animations, transitions and blur (`app.css`), and makes Framer Motion skip to the end.
+
+- Decoration that must not even be downloaded, such as 3D: leave it out with `useIsLite()`. `Preloader` needs the 3D library too; always load it with `lazy()`.
+- See-through parts above scrolling content need a solid background without the blur: `lite:bg-panel`.
+- Never put information or a function only in an animation.
+
 ### Charts
 
 Bars are plain elements, no chart library: `IncomeBars.tsx` (income page and dashboard) and `dashboard/ServiceProgress.tsx`. The numbers are always written beside them, and stripes tell colours apart. Finished services count only for this month; all of them together would hide the few that are waiting.

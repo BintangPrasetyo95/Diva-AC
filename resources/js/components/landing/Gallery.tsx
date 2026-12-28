@@ -3,6 +3,7 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/hooks/use-language';
+import { useIsLite } from '@/hooks/use-performance';
 
 function Lightbox({
     images,
@@ -106,13 +107,22 @@ const MarqueeRow = ({
     isFirst?: boolean;
     onImageClick: (globalIndex: number) => void;
 }) => {
+    const isLite = useIsLite();
+
+    // Without movement people scroll the row themselves, and need no second copy.
     return (
-        <div className="flex w-full overflow-hidden pb-4">
+        <div
+            className={`flex w-full pb-4 ${isLite ? 'overflow-x-auto' : 'overflow-hidden'}`}
+        >
             <m.div
                 className="flex w-max"
-                style={{ willChange: 'transform' }}
+                style={isLite ? undefined : { willChange: 'transform' }}
                 animate={{
-                    x: direction === 'left' ? ['0%', '-50%'] : ['-50%', '0%'],
+                    x: isLite
+                        ? '0%'
+                        : direction === 'left'
+                          ? ['0%', '-50%']
+                          : ['-50%', '0%'],
                 }}
                 transition={{
                     duration: 40,
@@ -120,7 +130,7 @@ const MarqueeRow = ({
                     repeat: Infinity,
                 }}
             >
-                {[0, 1].map((i) => (
+                {(isLite ? [0] : [0, 1]).map((i) => (
                     <div key={i} className="flex flex-nowrap">
                         {images.map((src, idx) => (
                             <div key={idx} className="shrink-0 px-2">
