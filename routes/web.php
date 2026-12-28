@@ -92,6 +92,7 @@ Route::middleware(['auth', 'verified', 'private'])->prefix('admin')->where($ids)
         Route::patch('spareparts/sell/{id}/cancel', [PenjualanSparepartController::class, 'cancel'])->name('spareparts.sell.cancel');
 
         Route::post('store-status', [StoreStatusController::class, 'toggle'])->name('store-status.toggle');
+        Route::delete('store-status', [StoreStatusController::class, 'reset'])->name('store-status.reset');
         // Gallery
         Route::get('gallery', [GalleryController::class, 'index'])->name('admin.gallery');
         Route::post('gallery', [GalleryController::class, 'store'])->name('admin.gallery.store');

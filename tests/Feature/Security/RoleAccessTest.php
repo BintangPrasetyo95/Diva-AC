@@ -58,6 +58,7 @@ class RoleAccessTest extends TestCase
         'PATCH admin/spareparts/sell/{id}/verify',
         'PATCH admin/spareparts/sell/{id}/cancel',
         'POST admin/store-status',
+        'DELETE admin/store-status',
         'GET admin/gallery',
         'POST admin/gallery',
         'PATCH admin/gallery/{id}',

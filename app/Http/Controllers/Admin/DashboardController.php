@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
-use App\Models\PenjualanSparepart;
 use App\Models\Service;
 use App\Models\Sparepart;
 use App\Models\StoreSetting;
+use App\Support\Income;
 use App\Support\SystemCheck;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -23,40 +23,21 @@ class DashboardController extends Controller
 
         $now = now();
 
-        // Month boundaries as ranges so the date columns can use indexes
-        // (whereYear/whereMonth wrap the column in a function).
-        $monthStart = $now->copy()->startOfMonth()->toDateString();
-        $monthEnd = $now->copy()->endOfMonth()->toDateString();
-        $prevMonthStart = $now->copy()->subMonthNoOverflow()->startOfMonth()->toDateString();
-        $prevMonthEnd = $now->copy()->subMonthNoOverflow()->endOfMonth()->toDateString();
-
-        // ── Monthly Revenue (service + sparepart sales) ──────────────────
-        $serviceRevenue = Service::whereBetween('tanggal_service', [$monthStart, $monthEnd])
-            ->where('bayar_service', '>', 0)
-            ->sum('bayar_service');
-
-        $spareRevenue = PenjualanSparepart::whereBetween('tanggal_penjualan', [$monthStart, $monthEnd])
-            ->where('bayar', '>', 0)
-            ->sum('bayar');
-
-        $monthlyRevenue = $serviceRevenue + $spareRevenue;
-
-        // Previous month for delta
-        $prevServiceRevenue = Service::whereBetween('tanggal_service', [$prevMonthStart, $prevMonthEnd])
-            ->sum('bayar_service');
-
-        $prevSpareRevenue = PenjualanSparepart::whereBetween('tanggal_penjualan', [$prevMonthStart, $prevMonthEnd])
-            ->sum('bayar');
-
-        $prevMonthRevenue = $prevServiceRevenue + $prevSpareRevenue;
-
-        $revenueDelta = $prevMonthRevenue > 0
-            ? round((($monthlyRevenue - $prevMonthRevenue) / $prevMonthRevenue) * 100, 1)
-            : null;
+        $isAdmin = auth()->user()->role === 'admin';
 
         // ── Total Services ───────────────────────────────────────────────
         $totalServices = Service::count();
-        $urgentServices = Service::where('status_service', 'antri')->count();
+
+        // Waiting and running work of any date; finished work of this month only,
+        // because years of finished services would hide the rest.
+        $countOf = fn (string $status) => Service::where('status_service', $status);
+        $serviceCounts = [
+            'antri' => $countOf('antri')->count(),
+            'proses' => $countOf('proses')->count(),
+            'selesai' => $countOf('selesai')
+                ->whereBetween('tanggal_service', [$now->copy()->startOfMonth()->toDateString(), $now->copy()->endOfMonth()->toDateString()])
+                ->count(),
+        ];
 
         // ── Low Stock Parts ───────────────────────────────────────────────
         $lowStockParts = Sparepart::where('stock_sparepart', '<', 5)->count();
@@ -97,23 +78,33 @@ class DashboardController extends Controller
                 'stock' => $sp->stock_sparepart,
             ]);
 
-        $storeSetting = StoreSetting::first();
-        $isStoreOpen = $storeSetting ? $storeSetting->isOpenNow() : false;
-
         return Inertia::render('dashboard', [
-            'monthlyRevenue' => (float) $monthlyRevenue,
-            'revenueDelta' => $revenueDelta,
             'totalServices' => $totalServices,
-            'urgentServices' => $urgentServices,
+            'serviceCounts' => $serviceCounts,
             'lowStockParts' => $lowStockParts,
             'outOfStockParts' => $outOfStockParts,
             'newCustomers' => $newCustomers,
             'customerDelta' => $customerDelta,
             'recentServices' => $recentServices,
             'stockAlerts' => $stockAlerts,
-            'isStoreOpen' => $isStoreOpen,
-            // Loads after the page, because asking Google Drive takes a moment.
-            ...(auth()->user()->role === 'admin' ? ['problems' => Inertia::defer(fn () => SystemCheck::problems())] : []),
+            ...($isAdmin ? $this->forAdmins() : []),
         ]);
+    }
+
+    /** What mechanics do not get to see. */
+    private function forAdmins(): array
+    {
+        $incomeMonths = Income::byMonth(now()->startOfMonth()->subMonths(5), 6);
+        $revenue = $incomeMonths[5]['total'];
+        $previous = $incomeMonths[4]['total'];
+
+        return [
+            'monthlyRevenue' => $revenue,
+            'revenueDelta' => $previous > 0 ? round((($revenue - $previous) / $previous) * 100, 1) : null,
+            'incomeMonths' => $incomeMonths,
+            'storeStatus' => (StoreSetting::first() ?? new StoreSetting)->status(),
+            // Loads after the page, because asking Google Drive takes a moment.
+            'problems' => Inertia::defer(fn () => SystemCheck::problems()),
+        ];
     }
 }

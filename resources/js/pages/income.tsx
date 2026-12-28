@@ -1,5 +1,13 @@
 import { router } from '@inertiajs/react';
 import React from 'react';
+import {
+    describeIncome,
+    highestTotal,
+    INCOME_ROW,
+    IncomeLegend,
+    IncomeRow,
+} from '@/components/admin/IncomeBars';
+import type { IncomeMonth } from '@/components/admin/IncomeBars';
 import { DataList } from '@/components/admin/ui/DataList';
 import type { Column } from '@/components/admin/ui/DataList';
 import { Field } from '@/components/admin/ui/Field';
@@ -18,30 +26,16 @@ interface Transaction {
     type: 'service' | 'sparepart';
 }
 
-interface MonthData {
-    month: number;
-    service: number;
-    sparepart: number;
-    total: number;
-}
-
 interface Props {
     transactions: Transaction[];
     serviceTotal: number;
     spareTotal: number;
     grandTotal: number;
-    monthlyChart: MonthData[];
+    monthlyChart: IncomeMonth[];
     currentYear: number;
     currentMonth: number;
     availableYears: number[];
 }
-
-/** Parts have stripes too, so that the bar can be read without its colours. */
-const FILLS = {
-    service: 'bg-red-600',
-    sparepart:
-        'bg-blue-600 bg-[repeating-linear-gradient(135deg,transparent_0_4px,rgb(255_255_255/0.45)_4px_6px)] dark:bg-blue-500',
-};
 
 export default function IncomePage({
     transactions,
@@ -205,19 +199,7 @@ export default function IncomePage({
             <Panel
                 title={`${t('income_per_month')} ${currentYear}`}
                 description={t('income_month_hint')}
-                aside={
-                    <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                        {(['service', 'sparepart'] as const).map((type) => (
-                            <li key={type} className="flex items-center gap-2">
-                                <span
-                                    aria-hidden="true"
-                                    className={`size-4 rounded-sm ${FILLS[type]}`}
-                                />
-                                {t(`category_${type}`)}
-                            </li>
-                        ))}
-                    </ul>
-                }
+                aside={<IncomeLegend />}
             >
                 <MonthChart
                     data={monthlyChart}
@@ -258,60 +240,35 @@ function MonthChart({
     onSelect,
     monthName,
 }: {
-    data: MonthData[];
+    data: IncomeMonth[];
     selected: number;
     onSelect: (month: number) => void;
     monthName: (month: number) => string;
 }) {
     const { t } = useLanguage();
-    const max = Math.max(...data.map(({ total }) => total), 1);
+    const max = highestTotal(data);
 
     return (
         <ol className="grid gap-2 @5xl:grid-flow-col @5xl:grid-cols-2 @5xl:grid-rows-6 @5xl:gap-x-6">
-            {data.map(({ month, service, sparepart, total }) => {
-                const parts = `${t('category_service')} ${formatRupiah(service)}, ${t('category_sparepart')} ${formatRupiah(sparepart)}`;
+            {data.map((item) => {
+                const { month } = item;
+                const text = describeIncome(item, monthName(month), t);
 
                 return (
                     <li key={month}>
                         <button
                             type="button"
                             aria-pressed={month === selected}
-                            aria-label={`${monthName(month)}: ${formatRupiah(total)}. ${parts}`}
-                            title={parts}
+                            aria-label={text}
+                            title={text}
                             onClick={() => onSelect(month)}
-                            className="flex min-h-12 w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-line px-3 py-2 text-left outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-panel aria-pressed:border-ink aria-pressed:bg-soft aria-pressed:font-bold aria-pressed:ring-1 aria-pressed:ring-ink"
+                            className={`${INCOME_ROW} cursor-pointer aria-pressed:border-ink aria-pressed:bg-soft aria-pressed:font-bold aria-pressed:ring-1 aria-pressed:ring-ink`}
                         >
-                            <span className="w-24">{monthName(month)}</span>
-                            <span className="ml-auto text-right whitespace-nowrap sm:order-last sm:w-36">
-                                {formatRupiah(total)}
-                            </span>
-                            <span className="h-3 basis-full sm:flex-1 sm:basis-0">
-                                {total > 0 && (
-                                    <span
-                                        className="flex h-full min-w-1 gap-0.5 overflow-hidden rounded-r"
-                                        style={{
-                                            width: `${(total / max) * 100}%`,
-                                        }}
-                                    >
-                                        {service > 0 && (
-                                            <span
-                                                className={FILLS.service}
-                                                style={{
-                                                    flex: service / total,
-                                                }}
-                                            />
-                                        )}
-                                        {sparepart > 0 && (
-                                            <span
-                                                className={FILLS.sparepart}
-                                                style={{
-                                                    flex: sparepart / total,
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                )}
-                            </span>
+                            <IncomeRow
+                                name={monthName(month)}
+                                data={item}
+                                max={max}
+                            />
                         </button>
                     </li>
                 );

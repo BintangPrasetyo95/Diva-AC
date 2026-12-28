@@ -2252,6 +2252,56 @@ export const translations: Translations = {
         en: 'Open the parts stock',
     },
 
+    dash_store: { id: 'Status bengkel', en: 'Workshop status' },
+    store_closes_at: { id: 'Tutup pukul {time}', en: 'Closes at {time}' },
+    store_opens_today: {
+        id: 'Buka hari ini pukul {time}',
+        en: 'Opens today at {time}',
+    },
+    store_opens_tomorrow: {
+        id: 'Buka lagi besok pukul {time}',
+        en: 'Opens again tomorrow at {time}',
+    },
+    store_opens_day: {
+        id: 'Buka lagi hari {day} pukul {time}',
+        en: 'Opens again on {day} at {time}',
+    },
+    store_no_hours: {
+        id: 'Jam buka belum diatur.',
+        en: 'The opening hours are not set.',
+    },
+    store_follows_hours: {
+        id: 'Mengikuti jam buka biasa.',
+        en: 'Follows the normal opening hours.',
+    },
+    store_manual: {
+        id: 'Diubah manual, berlaku sampai tengah malam.',
+        en: 'Changed by hand, until midnight.',
+    },
+    store_usual_hours: {
+        id: 'Jam buka biasa hari ini: {open} sampai {close}.',
+        en: 'Normal hours today: {open} to {close}.',
+    },
+    store_usual_closed: {
+        id: 'Menurut jam buka biasa, hari ini tutup.',
+        en: 'By the normal hours, today is closed.',
+    },
+    store_reset: { id: 'Kembali ke jam biasa', en: 'Back to normal hours' },
+    store_reset_done: {
+        id: 'Status bengkel mengikuti jam buka biasa lagi.',
+        en: 'The workshop follows the normal opening hours again.',
+    },
+    dash_work: { id: 'Status servis', en: 'Service status' },
+    dash_work_done: { id: 'Selesai bulan ini', en: 'Done this month' },
+    dash_work_empty: {
+        id: 'Belum ada servis bulan ini.',
+        en: 'No services this month yet.',
+    },
+    dash_income_months: {
+        id: 'Pendapatan 6 bulan terakhir',
+        en: 'Income of the last 6 months',
+    },
+
     // Income
     income_year: { id: 'Tahun', en: 'Year' },
     income_per_month: { id: 'Pendapatan per bulan', en: 'Income per month' },

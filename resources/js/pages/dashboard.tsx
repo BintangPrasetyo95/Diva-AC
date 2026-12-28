@@ -1,6 +1,17 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { FileText, Loader2, Wrench } from 'lucide-react';
-import { toast } from 'sonner';
+import { Link, usePage } from '@inertiajs/react';
+import { FileText, Wrench } from 'lucide-react';
+import { ServiceProgress } from '@/components/admin/dashboard/ServiceProgress';
+import type { ServiceCounts } from '@/components/admin/dashboard/ServiceProgress';
+import { StoreStatusPanel } from '@/components/admin/dashboard/StoreStatusPanel';
+import type { StoreStatus } from '@/components/admin/dashboard/StoreStatusPanel';
+import {
+    describeIncome,
+    highestTotal,
+    INCOME_ROW,
+    IncomeLegend,
+    IncomeRow,
+} from '@/components/admin/IncomeBars';
+import type { IncomeMonth } from '@/components/admin/IncomeBars';
 import { SystemProblems } from '@/components/admin/SystemProblems';
 import type { SystemProblem } from '@/components/admin/SystemProblems';
 import { DataList } from '@/components/admin/ui/DataList';
@@ -12,7 +23,6 @@ import { ServiceStatusBadge } from '@/components/admin/ui/ServiceStatusBadge';
 import { StatusBadge } from '@/components/admin/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { useIsSaving } from '@/hooks/use-save-guard';
 import { fill, formatDate, formatRupiah } from '@/lib/utils';
 import type { Service } from '@/types/admin';
 
@@ -27,10 +37,8 @@ interface RecentService {
 }
 
 interface Props {
-    monthlyRevenue: number;
-    /** Percentage compared with last month, null when there is nothing to compare. */
-    revenueDelta: number | null;
     totalServices: number;
+    serviceCounts: ServiceCounts;
     lowStockParts: number;
     outOfStockParts: number;
     newCustomers: number;
@@ -38,48 +46,35 @@ interface Props {
     recentServices: RecentService[];
     /** At most five. */
     stockAlerts: { name: string; stock: number }[];
-    isStoreOpen: boolean;
-    /** Admins only; comes after the page itself. */
+
+    // Admins only.
+    monthlyRevenue?: number;
+    /** Percentage compared with last month, null when there is nothing to compare. */
+    revenueDelta?: number | null;
+    /** The last six months, the oldest first. */
+    incomeMonths?: IncomeMonth[];
+    storeStatus?: StoreStatus;
+    /** Comes after the page itself. */
     problems?: SystemProblem[];
 }
 
 export default function Dashboard({
-    monthlyRevenue,
-    revenueDelta,
+    monthlyRevenue = 0,
+    revenueDelta = null,
     totalServices,
+    serviceCounts,
     lowStockParts,
     outOfStockParts,
     newCustomers,
     customerDelta,
     recentServices,
     stockAlerts,
-    isStoreOpen,
+    incomeMonths,
+    storeStatus,
     problems,
 }: Props) {
     const { t, language } = useLanguage();
-    const isSaving = useIsSaving();
     const isAdmin = usePage().props.auth.user.role === 'admin';
-
-    const toggleStoreStatus = () => {
-        const isOpen = !isStoreOpen;
-
-        router.post(
-            '/admin/store-status',
-            { is_open: isOpen },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    toast.success(
-                        t(isOpen ? 'store_opened' : 'store_closed_done'),
-                        { id: 'store-status' }, // replaces the message of the last change
-                    );
-                },
-                onError: () => {
-                    toast.error(t('store_failed'), { id: 'store-status' });
-                },
-            },
-        );
-    };
 
     /** "Naik 12% dari bulan lalu" */
     const change = (delta: number | null) =>
@@ -162,29 +157,6 @@ export default function Dashboard({
         <ListPage
             title={t('dash_title')}
             description={t('dash_welcome')}
-            tools={
-                isAdmin && (
-                    <div className="flex flex-wrap items-center gap-3">
-                        <StatusBadge tone={isStoreOpen ? 'success' : 'neutral'}>
-                            {t(isStoreOpen ? 'store_open' : 'store_closed')}
-                        </StatusBadge>
-                        <Button
-                            type="button"
-                            variant="quiet"
-                            size="touch"
-                            disabled={isSaving}
-                            onClick={toggleStoreStatus}
-                        >
-                            {isSaving && <Loader2 className="animate-spin" />}
-                            {t(
-                                isStoreOpen
-                                    ? 'store_set_closed'
-                                    : 'store_set_open',
-                            )}
-                        </Button>
-                    </div>
-                )
-            }
             action={{
                 label: t('dash_open_services'),
                 icon: Wrench,
@@ -193,6 +165,16 @@ export default function Dashboard({
             notice={isAdmin && <SystemProblems problems={problems} />}
             stats={stats}
         >
+            <div className="grid items-start gap-4 sm:gap-6 @4xl:grid-cols-2">
+                {storeStatus && <StoreStatusPanel status={storeStatus} />}
+                <ServiceProgress
+                    counts={serviceCounts}
+                    className={storeStatus ? '' : '@4xl:col-span-2'}
+                />
+            </div>
+
+            {incomeMonths && <RecentIncome months={incomeMonths} />}
+
             <div className="grid gap-6 @5xl:grid-cols-3">
                 <Panel
                     plain
@@ -267,6 +249,44 @@ export default function Dashboard({
                 </Panel>
             </div>
         </ListPage>
+    );
+}
+
+/** Bars per month; each row opens that month in the income report. */
+function RecentIncome({ months }: { months: IncomeMonth[] }) {
+    const { t, language } = useLanguage();
+    const max = highestTotal(months);
+
+    return (
+        <Panel
+            title={t('dash_income_months')}
+            description={t('income_month_hint')}
+            aside={<IncomeLegend />}
+        >
+            <ol className="grid gap-2">
+                {months.map((item) => {
+                    const { year, month } = item;
+                    const name = new Intl.DateTimeFormat(
+                        language === 'id' ? 'id-ID' : 'en-GB',
+                        { month: 'short', year: 'numeric' },
+                    ).format(new Date(year, month - 1, 1));
+                    const text = describeIncome(item, name, t);
+
+                    return (
+                        <li key={`${year}-${month}`}>
+                            <Link
+                                href={`/admin/income?year=${year}&month=${month}`}
+                                aria-label={text}
+                                title={text}
+                                className={INCOME_ROW}
+                            >
+                                <IncomeRow name={name} data={item} max={max} />
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ol>
+        </Panel>
     );
 }
 

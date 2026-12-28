@@ -139,6 +139,10 @@ Ask only before something that is hard to undo. Do not ask before harmless actio
 
 `SystemProblems` on the dashboard tells admins what does not work (Google Drive, backups). Add a check in `app/Support/SystemCheck.php` with the texts `dash_problem_<name>` and `dash_problem_<name>_help`.
 
+### Charts
+
+Bars are plain elements, no chart library: `IncomeBars.tsx` (income page and dashboard) and `dashboard/ServiceProgress.tsx`. The numbers are always written beside them, and stripes tell colours apart. Finished services count only for this month; all of them together would hide the few that are waiting.
+
 ### Lists
 
 ```tsx
